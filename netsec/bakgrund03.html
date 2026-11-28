@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 03 // Det lokala nätet och varför det litar på alla</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · LÄS FÖRE LEKTION 3</div>
+  <h1><span class="tag">BAKGRUND</span>Det lokala nätet och varför det litar på alla</h1>
+  <div class="status">läsning · ca 25 min · bygger på bakgrund 2<span class="cursor">_</span></div>
+  <p>Lektion 3 handlar om det lokala nätet, det som finns innanför brandväggen och bakom varje nätverksuttag. Här sker en överraskande stor del av alla angrepp, eftersom protokollen på den här nivån byggdes för att lita på alla. Texten förklarar hur en switch, ARP, DHCP och VLAN fungerar när allt går rätt, så att det blir tydligt hur en angripare kan få dem att gå fel.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>förklara hur en switch vet vart den ska skicka trafik</li>
+    <li>förklara vad ARP gör och varför det är lätt att förfalska</li>
+    <li>förklara vad en gateway och DHCP är</li>
+    <li>förklara vad ett VLAN och en trunk är</li>
+    <li>förstå idén bakom switchens skydd: port security, DHCP snooping och ARP-inspektion</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Switchen: en brevsorterare</a><br>
+    <a href="#k2">2. ARP: att ropa i rummet</a><br>
+    <a href="#k3">3. Gateway och DHCP</a><br>
+    <a href="#k4">4. VLAN: väggar i samma hus</a><br>
+    <a href="#k5">5. När switchen slutar lita på alla</a><br>
+    <a href="#k6">6. Den glömda dörren: IPv6</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. SWITCHEN: EN BREVSORTERARE</h2>
+  <p>Alla datorer på Nordviks kontor sitter kopplade till en <strong>switch</strong>, core-sw01. Switchen har en enkel uppgift: ta emot en ram på en port och skicka den vidare på rätt port. (På lager 2 kallas paketen <em>ramar</em>.)</p>
+  <p>För att veta vilken port som är rätt bygger switchen en tabell, en <strong>MAC-tabell</strong>. Varje gång en ram kommer in noterar den: "MAC-adressen <code>f8:bc:…</code> sitter på port 5." Nästa gång någon skickar till den adressen vet switchen var den ska lägga ramen. Om den inte vet skickar den ramen på alla portar, och den som är rätt svarar.</p>
+  <p>Allt som switchen kan nå så här, utan att gå genom en router, kallas ett <strong>segment</strong> eller ett <strong>broadcast-område</strong>. Ett meddelande till "alla" (<em>broadcast</em>) når varenda dator på segmentet, men inte längre.</p>
+  <p>Lägg märke till vad switchen <em>inte</em> gör: den kontrollerar aldrig om en MAC-adress är äkta. Den antecknar bara det den ser. Det här är kärnan i lektionen. Lager 2 byggdes för att vara snabbt och enkelt, och då ansåg man att alla som satt kopplade till nätet var vänner.</p>
+
+  <h2 id="k2">// 2. ARP: ATT ROPA I RUMMET</h2>
+  <p>Anna ska skicka något till ERP-servern. Hennes dator vet serverns IP-adress, men för att switchen ska kunna leverera ramen behövs en MAC-adress. Hur tar datorn reda på den?</p>
+  <p>Den ropar. Tänk dig ett kontorslandskap där Anna står upp och säger högt: "Vem av er har IP-adress 10.10.10.1? Säg till!" Den som har adressen svarar: "Det är jag, och min MAC-adress är <code>00:1e:f7:…</code>." Det är <strong>ARP</strong> (<em>Address Resolution Protocol</em>). Frågan skickas som broadcast till alla, och svaret går direkt tillbaka.</p>
+  <p>Annas dator skriver upp svaret i en liten anteckningsbok, <strong>ARP-cachen</strong>, så att den slipper ropa nästa gång.</p>
+  <p>Nu kommer problemet. ARP har ingen kontroll alls av vem som svarar. Vem som helst i rummet kan ropa "det är jag", och Annas dator skriver upp det. Den skriver till och med upp svar på frågor den aldrig har ställt. Det senaste svaret vinner.</p>
+  <p>En angripare som sitter på samma segment kan alltså ropa till Anna: "Gatewayen, det är jag!" och till gatewayen: "Anna, det är jag!" Därefter skickar båda sin trafik till angriparen, som läser den och skickar den vidare så att ingen märker något. Det är <strong>ARP-spoofing</strong>, och resultatet kallas <strong>man-in-the-middle</strong>.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Hur skulle du kunna märka på trafiken att någon håller på med ARP-spoofing, utan något särskilt verktyg?
+    <details><summary>VISA ETT SVAR</summary>Samma MAC-adress svarar för flera olika IP-adresser. En IP-adress byter plötsligt MAC-adress. Och det kommer många ARP-svar som ingen har frågat efter, med jämna mellanrum, eftersom angriparen måste fortsätta ropa för att Anna inte ska glömma. Wireshark varnar själv för det första med <em>Duplicate IP address</em>.</details>
+  </div>
+
+  <h3>Två ledtrådar du får användning för</h3>
+  <ul>
+    <li>De tre första byten i en MAC-adress, <strong>OUI</strong>, visar tillverkaren. Wireshark översätter dem. Står det Cisco är det troligen nätverksutrustning. Står det VirtualBox (<code>08:00:27</code>) är det en virtuell maskin, något man sällan ser bland kontorsdatorer.</li>
+    <li>Varje IP-paket har ett fält som heter <strong>TTL</strong> (<em>time to live</em>). Det minskar med ett varje gång paketet passerar en router. Om samma paket syns två gånger med TTL 64 och 63 har någon "routat" det en gång extra på vägen, till exempel en angripare i mitten.</li>
+  </ul>
+
+  <h2 id="k3">// 3. GATEWAY OCH DHCP</h2>
+  <p>En dator kan prata direkt med andra på samma segment. För allt annat, till exempel servrar i ett annat nät eller internet, skickar den trafiken till en <strong>gateway</strong> (standardgateway): den router eller switch som vet vägen vidare. Hos Nordvik är det core-sw01, på adress <code>10.10.10.1</code> i kontorsnätet. Det är därför angriparen i lektionen låtsas vara just gatewayen. Där passerar allt.</p>
+  <p>Hur vet datorn vilken adress den själv ska ha, och vilken gateway den ska använda? Den frågar. När datorn startar ropar den till alla: "Jag är ny, kan någon ge mig inställningar?" En <strong>DHCP-server</strong> svarar med IP-adress, gateway och DNS-server. Det fungerar som en reception som delar ut nyckelkort och en karta till varje ny gäst.</p>
+  <p>Men samma problem gäller här. Datorn tar det första svaret den får, och den kontrollerar inte vem som svarade. Om en angripare startar en egen DHCP-server på nätet, och hinner svara först, kan den dela ut en karta där angriparen själv är gatewayen. Då får angriparen all trafik, utan en enda falsk ARP.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Vad är skillnaden i hur länge de två angreppen fungerar: falsk ARP och falsk DHCP?
+    <details><summary>VISA ETT SVAR</summary>ARP-spoofing måste hållas igång hela tiden, annars uppdateras cachen med rätt adress och trafiken går den vanliga vägen igen. Med falsk DHCP behåller datorn den felaktiga gatewayen så länge adressen gäller, ofta i timmar eller dagar, även om angriparen slutar skicka något. Det ena är ett rop som måste upprepas, det andra en felaktig karta som datorn själv fortsätter använda.</details>
+  </div>
+
+  <h2 id="k4">// 4. VLAN: VÄGGAR I SAMMA HUS</h2>
+  <p>I ett litet företag sitter ofta alla på samma segment: kontorsdatorer, servrar, skrivare, kameror och gäster. Det betyder att alla kan ropa till alla, och att en angripare på gästnätet kan göra ARP-spoofing mot ekonomiavdelningen.</p>
+  <p>Ett <strong>VLAN</strong> (<em>virtual LAN</em>) delar upp en fysisk switch i flera logiska. Tänk dig en kontorsvåning där man sätter upp väggar: alla är fortfarande i samma hus, men ropet i ett rum hörs inte i nästa. Hos Nordvik är kontoret VLAN 10, servrarna VLAN 20 och lagret VLAN 30. För att trafik ska gå mellan dem måste den passera en router eller brandvägg, och där kan man bestämma vad som får passera.</p>
+  <p>Mellan switchar behöver flera VLAN dela på samma kabel. En sådan förbindelse kallas <strong>trunk</strong>. Varje ram får då en liten etikett, en <strong>tagg</strong> (standarden heter 802.1Q), som säger vilket VLAN den hör till, ungefär som en korridor där varje person bär en färgad namnskylt. Ett VLAN på trunken skickas utan tagg. Det kallas <strong>native VLAN</strong>, och det är en detalj som angripare kan utnyttja.</p>
+  <p>En vanlig accessport, där en dator sitter, ska bara tillhöra ett VLAN. Om en sådan port av misstag blir en trunk, eller kan förhandlas till en, kan den som sitter där nå alla VLAN. Det kallas <strong>VLAN hopping</strong>. Hos Nordvik finns ett sådant uttag i receptionen i vissa av era uppgift B-paket.</p>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Vi har VLAN, så nätet är segmenterat."</strong> VLAN är väggar, men om det sitter en öppen dörr i varje vägg hjälper de inte. Om routern eller brandväggen mellan VLAN:en släpper igenom allt kan en angripare i ett VLAN fortfarande nå alla andra. Själva säkerheten sitter i reglerna mellan VLAN:en. Det är ämnet för lektion 4 och 5.
+  </div>
+
+  <h2 id="k5">// 5. NÄR SWITCHEN SLUTAR LITA PÅ ALLA</h2>
+  <p>Moderna switchar som core-sw01 kan ställas in för att inte lita blint. Skydden bygger på en gemensam idé: switchen vet vilka portar som är <em>betrodda</em>, och kontrollerar resten.</p>
+  <table>
+    <tr><th>Skydd</th><th>Idé</th><th>Liknelse</th></tr>
+    <tr><td><strong>Port security</strong></td><td>Varje port får bara ha ett visst antal MAC-adresser, ofta en. Dyker en ny upp stängs porten.</td><td>Ett nyckelkort som bara fungerar i en dörr</td></tr>
+    <tr><td><strong>DHCP snooping</strong></td><td>Bara porten mot den riktiga DHCP-servern får skicka DHCP-svar. Switchen antecknar också vilken adress som delades ut till vilken port.</td><td>Bara receptionen får dela ut kartor</td></tr>
+    <tr><td><strong>Dynamic ARP Inspection</strong></td><td>ARP-svar som inte stämmer med DHCP snoopings anteckningar stoppas.</td><td>Vakten jämför namnskylten med gästlistan</td></tr>
+    <tr><td><strong>BPDU Guard</strong></td><td>En port där en dator ska sitta stängs om något på porten låtsas vara en switch.</td><td>En gäst som påstår sig vara fastighetsskötare får gå</td></tr>
+  </table>
+  <p>När port security stänger en port hamnar den i läget <strong>err-disabled</strong>. Porten är avstängd tills en administratör öppnar den igen. Det är effektivt, men det betyder också att en anställd som kopplar in en egen switch under skrivbordet plötsligt blir utan nät. Säkerhet har alltid ett pris i krångel, och det är en del av bedömningen.</p>
+  <p>På lektionen konfigurerar du skydden i <strong>Packet Tracer</strong>, Ciscos simulator. Cisco-switchar styrs från en kommandorad med olika lägen. Prompten visar var du är: <code>sw#</code> är vanligt läge, <code>sw(config)#</code> är konfiguration för hela switchen och <code>sw(config-if)#</code> är konfiguration för en enskild port. Du går in med <code>configure terminal</code> och <code>interface Fa0/1</code>, och ut med <code>exit</code>.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Dynamic ARP Inspection kontrollerar ARP-svar mot tabellen som DHCP snooping bygger. Vad händer med en dator som har en fast IP-adress och aldrig frågar DHCP?
+    <details><summary>VISA ETT SVAR</summary>Den finns inte i tabellen, så dess ARP-svar stoppas och den förlorar nätet. Det måste lösas med en manuell post för den datorn, en så kallad statisk bindning. Servrar och skrivare har ofta fasta adresser, så det här är något man måste planera innan man slår på skyddet.</details>
+  </div>
+
+  <h2 id="k6">// 6. DEN GLÖMDA DÖRREN: IPV6</h2>
+  <p>De flesta datorer har idag både IPv4 och den nyare <strong>IPv6</strong> påslaget, även om företaget aldrig har bestämt sig för att använda IPv6. IPv6 har ingen ARP, men något som fungerar likadant: <em>Neighbor Discovery</em>. Routrar presenterar sig med <em>Router Advertisements</em>, ungefär "jag är er gateway". Det finns inte heller här någon kontroll av vem som säger det.</p>
+  <p>En angripare som skickar falska router-annonser kan alltså bli gateway för alla datorer, precis som med falsk DHCP. Och eftersom ingen har tänkt på IPv6 är det ofta ingen som övervakar det. Skydden finns (RA Guard och DHCPv6 Guard), men de måste slås på. Kom ihåg mönstret: det som ingen använder medvetet är ofta det som ingen skyddar.</p>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Varför kan en angripare förfalska ARP så lätt?</p>
+    <details><summary>VISA SVAR</summary>ARP har ingen autentisering. Datorer tar emot och sparar svar från vem som helst, även svar på frågor de inte ställt.</details>
+    <p>2. Vad får en dator från en DHCP-server?</p>
+    <details><summary>VISA SVAR</summary>IP-adress, nätmask, gateway och DNS-server.</details>
+    <p>3. Vad är skillnaden mellan en accessport och en trunk?</p>
+    <details><summary>VISA SVAR</summary>En accessport tillhör ett VLAN och har oftast en dator ansluten. En trunk bär flera VLAN med taggar, normalt mellan switchar.</details>
+    <p>4. Vilket skydd stoppar en falsk DHCP-server?</p>
+    <details><summary>VISA SVAR</summary>DHCP snooping. Bara betrodda portar får skicka DHCP-svar.</details>
+    <p>5. Varför räcker inte VLAN ensamt som skydd?</p>
+    <details><summary>VISA SVAR</summary>Säkerheten sitter i reglerna för trafik mellan VLAN:en. Släpps allt igenom skyddar uppdelningen nästan ingenting, förutom mot angrepp på lager 2.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://attack.mitre.org/techniques/T1557/002/" target="_blank" rel="noopener">ATT&amp;CK T1557.002 ARP Cache Poisoning</a>: läs <em>Detection</em>. Vilka datakällor föreslås?</li>
+    <li>Kör <code>arp -a</code> på din egen dator (Windows) eller <code>ip neigh</code> (Linux). Vilken MAC-adress har din gateway? Vilken tillverkare är det?</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b03">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion03.html">LEKTION 3 → Lager 2-attacker & skydd</a>
+
+  <footer>BAALSTORM LABS // Background 03 · Switches · ARP · DHCP · VLAN</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

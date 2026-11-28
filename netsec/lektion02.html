@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 02 // Trafikanalys med Wireshark</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+  /* Den som läser stilmallen hittar ibland mer än färger: FLAG{SNI_TELLS_WHERE_NOT_WHAT} */
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · ONSDAG</div>
+  <h1>LEKTION 02 — TRAFIKANALYS</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund02.html">Bakgrund: Paket, lager och klartext</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <div class="warn"><strong>Förberedelse:</strong> Installera <a href="https://www.wireshark.org/download.html" target="_blank" rel="noopener">Wireshark</a> innan lektionen. På Windows ska du även installera <em>Npcap</em>, som följer med installationen.</div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från egen träning 1A</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Hur trafik ser ut på nätet (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Fånga och filtrera din egen trafik</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad såg ni?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>Protokoll i klartext och säkra ersättare (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Hitta inloggningarna i Nordviks trafik</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Diskussion och genomgång av egen träning</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara inkapsling och var trafik kan avlyssnas</li>
+      <li>fånga trafik i Wireshark, filtrera den och följa en ström</li>
+      <li>känna igen protokoll i klartext och förklara varför de är en risk</li>
+      <li>förklara vad en avlyssnare ser, och inte ser, av krypterad trafik</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: HUR TRAFIK SER UT</h2>
+  <div class="theory">
+    <h3>Inkapsling</h3>
+<pre>[ Ethernet: MAC-adresser ][ IP: IP-adresser ][ TCP/UDP: portar ][ Data: HTTP, DNS, FTP ... ]
+         lager 2                   lager 3              lager 4             lager 7</pre>
+    <p>Wireshark visar alla lager. Om <strong>datadelen</strong> inte är krypterad kan den som ser paketet läsa allt.</p>
+    <h3>Var kan någon avlyssna?</h3>
+    <ul>
+      <li>på <strong>samma nätsegment</strong>, till exempel med ARP-spoofing (lektion 3)</li>
+      <li>via en <strong>SPAN- eller mirror-port</strong> på en switch, vilket admin kan konfigurera</li>
+      <li>på <strong>Wi-Fi</strong>, i ett öppet nät eller om nyckeln är känd</li>
+      <li>på en <strong>komprometterad</strong> router, brandvägg eller server</li>
+    </ul>
+    <h3>Fångstfilter och visningsfilter</h3>
+    <p><strong>Fångstfilter</strong> (BPF, t.ex. <code>port 53</code>) avgör vad som sparas. <strong>Visningsfilter</strong> (t.ex. <code>dns</code>) avgör vad som visas. Idag använder vi visningsfilter.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>FÅNGA DIN EGEN TRAFIK</h2>
+  <div class="warn">⚠ Fånga bara trafik på nät som du äger eller har tillstånd att undersöka. I skolan betyder det din egen dator och labbnäten.</div>
+
+  <div class="step"><div class="n">STEG 1 · 10 MIN</div>
+    Starta Wireshark och välj det gränssnitt som har trafik (kurvan rör sig), till exempel Wi-Fi eller Ethernet. Klicka på den blå fenan för att starta.
+  </div>
+  <div class="step"><div class="n">STEG 2 · 10 MIN</div>
+    Surfa till <code>http://neverssl.com</code> (avsiktligt <strong>utan</strong> kryptering) och sedan till <code>https://www.wikipedia.org</code>. Stoppa fångsten (röd fyrkant).
+  </div>
+  <div class="step"><div class="n">STEG 3 · 30 MIN</div>
+    Prova visningsfiltren ett i taget. Skriv ner vad du ser.
+    <table>
+      <tr><th>Filter</th><th>Visar</th></tr>
+      <tr><td><code>dns</code></td><td>Namnuppslag. Vilka domäner har din dator frågat efter?</td></tr>
+      <tr><td><code>http</code></td><td>Okrypterad webbtrafik</td></tr>
+      <tr><td><code>tls.handshake.type == 1</code></td><td>Client Hello, början på varje krypterad anslutning</td></tr>
+      <tr><td><code>ip.addr == x.x.x.x</code></td><td>All trafik till och från en viss adress</td></tr>
+      <tr><td><code>tcp.port == 443</code></td><td>Allt på port 443</td></tr>
+    </table>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 25 MIN</div>
+    Filtrera på <code>http</code>, högerklicka på ett paket och välj <em>Follow → TCP Stream</em>. Gör sedan samma sak med en ström mot wikipedia (port 443). Jämför.
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Vad kan någon som avlyssnar ta reda på om ditt besök på wikipedia, trots att det är HTTPS?
+    <details><summary>REVEAL DISCUSSION</summary>
+      <ul>
+        <li><strong>IP-adresser</strong>: vem som pratar med vem</li>
+        <li><strong>DNS-uppslag</strong>, om du inte använder krypterad DNS</li>
+        <li><strong>SNI</strong> i Client Hello: <em>domännamnet</em> skickas i klartext. Leta efter <code>Server Name Indication</code> i paketdetaljerna. (Med det nyare <em>Encrypted Client Hello</em>, ECH, döljs även namnet, men det används ännu bara av en del webbplatser och webbläsare.)</li>
+        <li><strong>Tider och datamängder</strong>: när du var aktiv och hur mycket som laddades ner</li>
+      </ul>
+      Avlyssnaren ser däremot <strong>inte</strong> vilken sida du läste, vad du sökte på, cookies eller lösenord.
+      Kort sagt visar krypterad trafik <em>vart</em> du ansluter, men inte <em>vad</em> du gör där. Det kan du ta med dig, och det finns en flagga på det temat gömd på den här sidan.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: PROTOKOLL I KLARTEXT</h2>
+  <div class="theory">
+    <p>Många äldre protokoll skapades när nätet var en plats där alla litade på varandra. De skickar <strong>allt i klartext</strong>, även lösenord.</p>
+    <table>
+      <tr><th>Osäkert</th><th>Port</th><th>Säker ersättare</th><th>Port</th></tr>
+      <tr><td>Telnet</td><td>23</td><td>SSH</td><td>22</td></tr>
+      <tr><td>FTP</td><td>21</td><td>SFTP (via SSH) / FTPS</td><td>22 / 990</td></tr>
+      <tr><td>HTTP</td><td>80</td><td>HTTPS</td><td>443</td></tr>
+      <tr><td>SNMP v1/v2c</td><td>161</td><td>SNMPv3 (authPriv)</td><td>161</td></tr>
+      <tr><td>POP3 / IMAP</td><td>110 / 143</td><td>POP3S / IMAPS</td><td>995 / 993</td></tr>
+      <tr><td>LDAP</td><td>389</td><td>LDAPS</td><td>636</td></tr>
+    </table>
+    <p>Att byta ut ett osäkert protokoll mot ett säkert är en typ av <strong>modifiering av säkerhetsprotokoll</strong>, ett av målen i uppgift B. Vi går djupare på det i lektion 7.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>HITTA INLOGGNINGARNA I NORDVIKS TRAFIK</h2>
+  <div class="step">
+    <strong>Scenario:</strong> IT-teknikern på Nordvik har satt upp en SPAN-port på <code>core-sw01</code> och fångat två minuter trafik från VLAN 10, 20 och 99. Din uppgift: <strong>vad kan en angripare som når samma nät se?</strong><br>
+    <a class="dl" href="filer/lektion02-kontoret.pcap" download>↓ lektion02-kontoret.pcap</a>
+    <span style="font-size:.8rem;color:var(--muted)">Syntetisk trafik, skapad för övningen.</span>
+  </div>
+
+  <div class="step"><div class="n">STEG 1 · 10 MIN · ÖVERSIKT</div>
+    Öppna filen. Gå till <em>Statistics → Protocol Hierarchy</em>. Vilka protokoll finns? Vilka av dem är i klartext?
+    <details><summary>VISA SVAR</summary>DNS, TLS, HTTP, FTP, FTP-DATA och Telnet. HTTP, FTP, FTP-DATA och Telnet är klartext. DNS är också okrypterat.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 15 MIN · HTTP</div>
+    Filter: <code>http.request.method == "POST"</code>. Vem loggar in i ERP-systemet, och med vilket lösenord?
+    <details><summary>LEDTRÅD</summary>Titta i <em>HTML Form URL Encoded</em> i paketdetaljerna. Vad betyder <code>%21</code>?</details>
+    <details><summary>VISA SVAR</summary><code>anna.berg</code> / <code>Sommar2026!</code> (<code>%21</code> är URL-kodning av <code>!</code>). Svaret innehåller också sessionskakan <code>JSESSIONID</code>, så en angripare behöver inte ens lösenordet för att ta över sessionen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · FTP</div>
+    Filter: <code>ftp</code>. Vilket konto används mot transportpartnern? Vilken fil skickas? Följ sedan <code>ftp-data</code>-strömmen. Vad innehåller filen?
+    <details><summary>VISA SVAR</summary>Kontot är <code>edi_nordvik</code> / <code>Edi#2019</code> och filen heter <code>ORDERS_0915.edi</code>. Filen innehåller slutkunders <strong>namn, adresser och portkoder</strong>, alltså personuppgifter som skickas i klartext över internet. Det finns också en flagga i filen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 25 MIN · TELNET</div>
+    Filter: <code>telnet</code>. Följ TCP-strömmen. Vilka inloggningsuppgifter används mot <code>core-sw01</code>? Vad visar <code>show running-config</code>?
+    <details><summary>VISA SVAR</summary>Inloggningen är <code>admin</code> / <code>Nordvik123</code>, och samma lösenord används för <code>enable</code>. Konfigurationen avslöjar dessutom SNMP-communities, bland annat <code>nordvik-rw</code> med <strong>skrivrättighet</strong>. Bannern innehåller en flagga.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 10 MIN · HTTPS</div>
+    Filter: <code>tls</code>. IT-teknikern besöker kundportalen. Vad kan du ta reda på om det besöket?
+    <details><summary>VISA SVAR</summary>Du ser bara att <code>10.10.10.5</code> ansluter till <code>portal.nordvik.local</code> (SNI) och hur mycket data som skickas, inte vad teknikern gör där. Så ska det vara.</details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    I Telnet-strömmen syns användarnamnet med dubbla bokstäver, <code>aaddmmiinn</code>, men lösenordet syns bara en gång. Varför?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Telnet <strong>ekar</strong> varje tecken: klienten skickar <code>a</code> och servern skickar tillbaka <code>a</code> så att det syns på skärmen. När lösenordet skrivs ekar servern inte. Det betyder bara att lösenordet inte <em>visas på skärmen</em>. Det <strong>skickas ändå</strong> i klartext, ett tecken per paket.
+    </details>
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    <ol>
+      <li>Rangordna de fyra fynden (HTTP, FTP, Telnet, SNMP) efter hur allvarliga de är för Nordvik. Motivera.</li>
+      <li>Föreslå en säker ersättare för vart och ett. Vad behöver Nordvik göra praktiskt?</li>
+      <li>FTP-filen innehåller personuppgifter. Vilka regler blir aktuella?</li>
+    </ol>
+    <details><summary>REVEAL DISCUSSION</summary>
+      Ett rimligt förslag är att lägga <strong>Telnet och SNMP-RW</strong> högst, eftersom den som har dem kan ta kontroll över kärnswitchen och därmed hela nätet. Därefter kommer <strong>FTP</strong>, där personuppgifter och inloggning skickas över internet, och sist <strong>HTTP</strong> mot ERP-systemet, som visserligen bara går internt men ändå ger tillgång till verksamhetens viktigaste system.<br>
+      Ersättare: SSH och SNMPv3 på switchen, SFTP till partnern (kräver att partnern är med på det), HTTPS på ERP-systemet.<br>
+      Personuppgifter i klartext kan vara en brist enligt <strong>GDPR</strong> (artikel 32, säkerhet i behandlingen).<br>
+      I MITRE ATT&amp;CK heter avlyssningen <code>T1040</code> Network Sniffing.
+      <br><br>Spara svaren. Du har direkt nytta av dem i uppgift B.
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l02">
+    <label><input type="checkbox"> Jag kan fånga trafik och använda minst fyra visningsfilter</label>
+    <label><input type="checkbox"> Jag kan följa en TCP-ström</label>
+    <label><input type="checkbox"> Jag har hittat inloggningarna för HTTP, FTP och Telnet i Nordviks trafik</label>
+    <label><input type="checkbox"> Jag kan förklara vad som syns och inte syns av HTTPS-trafik</label>
+    <label><input type="checkbox"> Jag har sparat mina RESONERA-svar till uppgift B</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Pcap-filen innehåller två flaggor, och den här sidan har en.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>WIRESHARK-PROFFS</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li>Wireshark kan plocka ut inloggningar automatiskt: <em>Tools → Credentials</em>. Vad hittar verktyget, och vad missar det?</li>
+      <li>Gör samma sak från kommandoraden med <code>tshark</code>:
+<pre>tshark -r lektion02-kontoret.pcap -Y "ftp.request.command == PASS" -T fields -e ip.src -e ftp.request.arg
+tshark -r lektion02-kontoret.pcap -q -z follow,tcp,ascii,6</pre>
+      </li>
+      <li>Skriv ett visningsfilter som visar <strong>all klartexttrafik men ingen DNS</strong>.</li>
+    </ol>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är trafikanalys ett av de viktigaste verktygen. Där fångar du trafik mellan riktiga system medan något händer, och utreder vad som hände med hjälp av paketen. Det du lärde dig idag, filter och följa strömmar, är grunden för det.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning02a.html">EGEN TRÄNING 2A → repetition, TryHackMe och topologin i uppgift B</a>
+
+  <footer>BAALSTORM LABS // Packets · Wireshark · Cleartext</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = {
+  "1e34f8553af5428903f423f4910da71340dbf4d1e1cd179585940291a97ebd3b": "FTP skyddar varken lösenordet eller filen.",
+  "0f8307107937a944c37af744ae78cc65015d937fd1fa35ffcb8cd0affef7b4c4": "Telnet är som ett vykort: alla som hanterar det kan läsa det.",
+  "6b8509af1fcc619ca9f3c93a7bea855b2cba8a1ae31c700f390005d47f141046": "TLS döljer vad du gör, men SNI visar vart du ansluter."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

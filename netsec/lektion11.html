@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 11 // Interna hot, loggning och incidenter</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .ticket { border-left:3px solid var(--accent); background:var(--panel2); padding:12px 18px; margin:12px 0; font-size:.9rem; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · MÅNDAG</div>
+  <h1>LEKTION 11 — INTERNA HOT, LOGGNING &amp; INCIDENTER</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund11.html">Bakgrund: Loggar som vittnen</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från 10B: vad var svårast med tidslinjen?</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Insiderhot, IOC och canaries (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Hitta överträdelsen i loggarna och lägg ut en canary</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad var normalt, och vad var avvikande?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>SIEM, NAC/802.1X och incidenthantering enligt NIST (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Incident från larm till åtgärd: tidslinje och ATT&amp;CK</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Vilken enda åtgärd hade stoppat intrånget tidigast?</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara olika typer av insiderhot och interna överträdelser mot säkerhetsregler</li>
+      <li>korrelera flera loggkällor för att hitta en avvikelse från det normala</li>
+      <li>förklara och använda canaries (honeytokens)</li>
+      <li>förklara vad SIEM, NAC och 802.1X gör</li>
+      <li>driva en incident genom incidenthanteringens faser och dokumentera den med tidslinje och ATT&amp;CK</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: INSIDERHOT, IOC OCH CANARIES</h2>
+  <div class="theory">
+    <h3>Tre sorters insider</h3>
+    <table>
+      <tr><th>Typ</th><th>Exempel</th><th>Svårt att upptäcka eftersom …</th></tr>
+      <tr><td><strong>Illvillig</strong></td><td>En anställd som har sagt upp sig tar med sig kundregistret till en konkurrent</td><td>Personen har behörighet och vet var det värdefulla finns</td></tr>
+      <tr><td><strong>Oaktsam</strong></td><td>Lösenord i en delad mapp, ett konto som flera delar, ett gästnät som är bryggat till kontoret</td><td>Ingen tänker på det som ett angrepp. Det är "så vi alltid har gjort".</td></tr>
+      <tr><td><strong>Komprometterad</strong></td><td>En angripare som har tagit över ett riktigt konto</td><td>I loggarna ser angriparen ut som en anställd</td></tr>
+    </table>
+    <p>Kursplanen kallar det <em>interna överträdelser mot etablerade säkerhetsregler</em>. Brandväggar och signaturer hjälper lite här, eftersom trafiken är tillåten. Det som fungerar är att känna till det <strong>normala</strong> och se avvikelser: fel tid, fel mängd, fel plats, fel data.</p>
+    <p>Kom ihåg basfrekvensen från lektion 8: en sen inloggning är sällan ett brott. Ett larm blir användbart först när flera signaler pekar åt samma håll. Det kallas <em>korrelation</em>.</p>
+    <h3>Förebygga</h3>
+    <ul>
+      <li><strong>Minsta möjliga behörighet</strong>, och regelbunden granskning av vem som har tillgång till vad</li>
+      <li><strong>Avslut av anställning</strong> (offboarding): begränsa åtkomst redan vid uppsägningen, inte på sista dagen</li>
+      <li><strong>Logga filåtkomst</strong> på känsliga mappar, och spara loggarna centralt</li>
+      <li><strong>DLP</strong> (<em>data loss prevention</em>): stoppa eller larma när känslig data lämnar företaget</li>
+    </ul>
+    <h3>IOC och beteende</h3>
+    <p>En IOC (<em>indicator of compromise</em>) är ett spår som andra kan söka efter: en hash, en IP-adress, en domän. I lektion 10 såg du att en hash är lätt att byta. <em>Pyramid of Pain</em> visar att ju högre upp du upptäcker, desto dyrare blir det för angriparen att byta:</p>
+<pre>             ▲  TTP:er (beteende)        ← svårast att ändra
+            ▲▲  verktyg
+           ▲▲▲  spår i nät och på datorer
+          ▲▲▲▲  domännamn
+         ▲▲▲▲▲  IP-adresser
+        ▲▲▲▲▲▲  hashar                   ← lättast att ändra</pre>
+    <h3>Canaries</h3>
+    <p>En <strong>canary</strong> (eller <em>honeytoken</em>) är något som ingen behörig har anledning att röra: ett dokument, ett konto, en nyckel eller ett namn. Om någon rör den, larmar den. Det ger nästan inga falsklarm, och därför löser canaries en stor del av basfrekvensproblemet.</p>
+    <table>
+      <tr><th>Canary</th><th>Larmar när</th></tr>
+      <tr><td>Word- eller PDF-dokument med lockande namn</td><td>någon öppnar det</td></tr>
+      <tr><td>Falska molnnycklar i en konfigurationsfil</td><td>någon försöker använda dem</td></tr>
+      <tr><td>Ett unikt DNS-namn</td><td>någon slår upp det</td></tr>
+      <tr><td>Ett konto i AD som aldrig används</td><td>någon försöker logga in med det</td></tr>
+    </table>
+    <p>En canary säger att något har hänt, men inte vem. Den <em>vem</em>-frågan får du svara på med loggarna. Det är eftermiddagens labb.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>HITTA ÖVERTRÄDELSEN I LOGGARNA</h2>
+  <div class="ticket">
+    <strong>Från: Sara Johansson, HR · torsdag 11 mars 2027 07:35</strong><br>
+    "Johan Lind på sälj har sagt upp sig och slutar på fredag. Vi har hört att han ska börja hos en konkurrent. Kan IT kontrollera att han inte har tagit med sig något?"<br><br>
+    Lasse på IT har exporterat loggarna från måndag till onsdag.
+  </div>
+  <a class="dl" href="filer/lektion11-loggar.zip" download>↓ lektion11-loggar.zip</a>
+  <span style="font-size:.8rem;color:var(--muted)">Syntetiska loggar, skapade för övningen. Personerna är påhittade.</span>
+  <div class="warn">I verkligheten utreds en anställd bara enligt företagets policy och tillsammans med HR. Loggar om anställda är personuppgifter. Titta på det som behövs för frågan, inte på allt.</div>
+
+  <div class="step"><div class="n">STEG 1 · 10 MIN · ÖVERSIKT</div>
+    Packa upp på Kali och läs <code>LASMIG.txt</code> först.
+<pre>unzip lektion11-loggar.zip && cd lektion11-loggar
+cat LASMIG.txt
+wc -l *
+head -3 fw01-traffic.log fw01-vpn.log dc01-security.csv fil01-audit.csv</pre>
+    Vilka loggar har du? Vad kan du <strong>inte</strong> se med dem?
+    <details><summary>VISA SVAR</summary>Du har brandväggen (trafik och VPN), domänkontrollantens inloggningar och filserverns åtkomstlogg. Du ser inte vad som händer <em>på</em> datorerna: kopiering till USB-minne, utskrifter, e-post eller skärmdumpar. Loggarna från klienter och från erp01 finns bara lokalt. Det är en lucka som du ska föreslå en åtgärd för i uppgift B.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 15 MIN · VPN</div>
+    Lista alla VPN-inloggningar:
+<pre>grep tunnel-up fw01-vpn.log | cut -d' ' -f1,2,8,9,11</pre>
+    Vilka loggade in utanför kontorstid (07–18)? Är någon av dem misstänkt?
+    <details><summary>VISA SVAR</summary>
+      Fyra: VD:n <code>akarlsson</code> måndag 20:10, <code>eholm</code> måndag 21:12 från ett hotell, <code>lholm</code> (IT) tisdag 06:41 och <code>jlind</code> tisdag 22:47 hemifrån. Alla fyra kan ha goda skäl. <strong>En sen inloggning räcker inte.</strong> Det är basfrekvensen från lektion 8 igen. Notera jlinds tunneladress: <code>10.212.134.201</code>.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · VAD GJORDE HAN?</div>
+    Räkna jlinds filåtkomster per timme, adress och mapp:
+<pre>awk -F, '$3=="jlind" {print substr($1,1,13), $4, $5}' fil01-audit.csv | sort | uniq -c</pre>
+    Vad är normalt för honom? Vad hände tisdag kväll?
+    <details><summary>VISA SVAR</summary>
+      Normalt läser han några filer i timmen i <code>Salj</code> och <code>Gemensamt</code> från sin dator <code>10.10.10.24</code>. Tisdag 22 läser han 50 filer i <code>Salj</code>, och kl. 23 läser han <strong>250 filer i <code>Ekonomi</code></strong>, en mapp han aldrig annars rör. Adressen <code>10.212.134.201</code> är hans VPN-tunnel. Den adressen användes av <code>rsandberg</code> tidigare samma dag, så du måste alltid matcha både adress <em>och</em> tid.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 15 MIN · HUR MÅNGA, OCH HUR?</div>
+    Hur många <strong>olika</strong> filer i <code>Ekonomi</code> läste jlind? Jämför sedan med vilka som brukar läsa där:
+<pre>awk -F, '$3=="jlind" && $5=="Ekonomi" {print $6}' fil01-audit.csv | sort -u | wc -l
+awk -F, '$5=="Ekonomi" && $3!="svc_backup" {print $3}' fil01-audit.csv | sort | uniq -c | sort -rn</pre>
+    Hur kunde en säljare läsa i Ekonomi över huvud taget? Läs <code>LASMIG.txt</code> igen.
+    <details><summary>VISA SVAR</summary>
+      Det vanliga är ekonomerna och VD:n. jlind har läst i mappen <code>Kunder</code>: avtal, fakturor och kontakter för nästan alla kunder. Han kom åt dem för att <em>Domain Users</em> har läsrätt i Ekonomi "tillfälligt" sedan 2021. Det är <strong>A01 Broken Access Control</strong> och samma "tillfälligt" som portforwarden till erp01. Lägg också märke till <code>erpkonsult</code> i listan. Spara den till eftermiddagen.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 15 MIN · VAD LÄMNADE FÖRETAGET?</div>
+    Summera skickade byte per källa och mål i brandväggsloggen:
+<pre>awk '{h="-"; s=0; for(i=1;i&lt;=NF;i++){split($i,a,"="); if(a[1]=="hostname")h=a[2]; if(a[1]=="srcip")src=a[2]; if(a[1]=="sentbyte")s=a[2]} sum[src" "h]+=s}
+     END{for(k in sum) print sum[k], k}' fw01-traffic.log | sort -rn | head -8</pre>
+    Vad laddade jlind upp, när och hur mycket?
+    <details><summary>VISA SVAR</summary>
+      Från <code>10.212.134.201</code> gick cirka <strong>440 MB</strong> till <code>filedrop-share.example</code>, i tre uppladdningar kl. 23:34–23:50, alltså direkt efter att han läste filerna. Två andra har också använt tjänsten (18 MB och 3 MB), så det räcker inte att se domänen. Det är <em>mängden</em> i kombination med allt annat som avslöjar honom. Ser du raden högst upp? Den hör till eftermiddagen.<br>
+      ATT&amp;CK: <code>T1133</code> (åtkomst via VPN), <code>T1039</code> (data från delad mapp), <code>T1567.002</code> (exfiltrering till molnlagring).
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 6 · 10 MIN · EN ANNAN ÖVERTRÄDELSE</div>
+<pre>grep losenord fil01-audit.csv | grep -v svc_backup</pre>
+    Vem skapade filen, och vilka har läst den?
+    <details><summary>VISA SVAR</summary>
+      <code>lholm</code> på IT lade <code>losenord_servrar.xlsx</code> i <code>Gemensamt</code> måndag 14:22, där alla kan läsa och skriva. Tre personer på lagret har läst den, troligen för att logga in på skannrarna. jlind öppnade den tisdag 22:57. Det är en <strong>oaktsam</strong> insider, och ett brott mot de flesta IT-policyer. ATT&amp;CK <code>T1552.001</code> (lösenord i filer), samma som i lektion 2.
+    </details>
+  </div>
+
+  <div class="challenge"><div class="n">RESONERA · KORRELATIONSREGEL</div>
+    Skriv en regel i klartext som hade larmat på jlind men <strong>inte</strong> på VD:n, eholm eller Lasse. Vilka loggkällor behöver regeln? Spara regeln till uppgift B.
+    <details><summary>REVEAL DISCUSSION</summary>
+      Till exempel: <em>"Larma om samma användare inom en timme (1) loggar in utanför 07–20, (2) läser fler än 100 filer utanför sin egen avdelnings mappar och (3) skickar mer än 100 MB till en extern tjänst."</em> Regeln behöver VPN-loggen, filserverns logg, brandväggens trafiklogg och HR:s lista över vem som hör till vilken avdelning. Det är just det en SIEM gör: samlar källor och korrelerar dem. Utan central loggning hade ingen sett det här förrän det var för sent.
+    </details>
+  </div>
+
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem"><strong>Flagga:</strong> <code>FLAG{</code>användarnamnet i versaler<code>_</code>antalet olika filer i Ekonomi<code>}</code>, till exempel <code>FLAG{ABC_12}</code>.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1B</span>LÄGG UT EN CANARY · 25 MIN</h2>
+  <div class="step"><div class="n">STEG 7 · WEBBADRESS</div>
+    Gå till <a href="https://canarytokens.org/" target="_blank" rel="noopener">canarytokens.org</a>. Välj <em>Web bug / URL token</em>. Ange din skolmejl och en anteckning, till exempel <em>Labb 11, Kali</em>. Kör sedan på Kali, med adressen du fick:
+<pre>curl -s -A "Mozilla/5.0" "https://canarytokens.com/…din-adress…" &gt; /dev/null</pre>
+    Vad står i larmet som kommer till din mejl?
+    <details><summary>VISA SVAR</summary>Tid (i UTC), din publika IP-adress och webbläsarens User-Agent. Den publika adressen är skolans eller hemmets, inte Kalis interna adress, eftersom trafiken har gått genom NAT. Det är samma problem som i eftermiddagens incident.</details>
+  </div>
+  <div class="step"><div class="n">STEG 8 · DNS-NAMN</div>
+    Skapa en <em>DNS token</em> och slå upp namnet på Kali:
+<pre>dig +short &lt;namnet-du-fick&gt;</pre>
+    Vilken IP-adress står i larmet nu?
+    <details><summary>VISA SVAR</summary>Adressen till den DNS-server som frågade vidare, inte din. Precis som i lektion 10 går DNS-uppslag genom resolvern. En DNS-canary fungerar ändå överallt där det går att slå upp namn, även i nät som inte får surfa.</details>
+  </div>
+  <!-- En canary kostar nästan inget och ger nästan aldrig falsklarm: FLAG{TRIPWIRES_COST_NOTHING} -->
+  <div class="step"><div class="n">STEG 9 · PLACERA HOS NORDVIK</div>
+    Föreslå tre canaries för Nordvik: typ, plats och vad den skulle upptäcka. Spara förslagen till uppgift B.
+    <details><summary>VISA SVAR</summary>
+      <ul>
+        <li>Ett Word-dokument <code>Lonelista_2027_FINAL.docx</code> i <code>\\fil01\Gemensamt\HR</code>: upptäcker den som letar efter känslig data, både insider och angripare.</li>
+        <li>Falska inloggningsuppgifter i en fil i IT-mappen eller i en gammal konfigurationsbackup: upptäcker den som försöker använda stulna lösenord.</li>
+        <li>Ett AD-konto som <code>svc_sqladmin</code> som ingen använder, med larm på varje inloggningsförsök: upptäcker lösenordssprejning och kontolistning.</li>
+      </ul>
+      Lasse lade faktiskt ut den första i måndags. Det får du se i labb 2.
+    </details>
+  </div>
+  <div class="warn">Lägg bara canaries i miljöer som du äger eller har tillstånd att arbeta i. Radera dina token på canarytokens.org när du är klar.</div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: SIEM, NAC OCH INCIDENTHANTERING</h2>
+  <div class="theory">
+    <h3>Central loggning och SIEM</h3>
+<pre>källor ──→ insamling ──→ normalisering ──→ korrelation ──→ larm ──→ människa
+fw01       syslog         samma fält:        regler över     prioritet   som läser
+dc01       Windows Event  tid, användare,    flera källor                och agerar
+fil01      Forwarding,    IP, händelse
+erp01, EDR agent</pre>
+    <ul>
+      <li><strong>Tid:</strong> alla enheter måste synka klockan (NTP). Annars går det inte att lägga ihop händelser till en tidslinje.</li>
+      <li><strong>Lagring:</strong> intrång upptäcks ofta efter veckor eller månader. Spara loggar i minst flera månader, och så att en angripare inte kan radera dem.</li>
+      <li><strong>Rätt händelser:</strong> inloggningar (4624/4625), processer med kommandorad (4688), åtkomst till känsliga mappar (5145), VPN, brandväggens tillåtna <em>och</em> stoppade trafik, DNS.</li>
+      <li><strong>Någon som läser:</strong> ett larm klockan två på natten är värdelöst om ingen ser det förrän på morgonen.</li>
+    </ul>
+    <p>Exempel: Wazuh och Elastic Security (öppen källkod), Microsoft Sentinel, Splunk. Security Onion samlar Zeek, Suricata och Elastic i ett paket.</p>
+
+    <h3>NAC och 802.1X</h3>
+    <p>Hos Nordvik hamnar den som kopplar in en dator i receptionen, eller går med i gästnätet, direkt i kontorsnätet. <strong>NAC</strong> (<em>network access control</em>) avgör vem som släpps in i nätet. Standarden för det är <strong>IEEE 802.1X</strong>:</p>
+<pre>dator (supplicant) ──EAP──→ switch / AP (authenticator) ──RADIUS──→ server (t.ex. NPS mot AD)
+                             porten öppnas först när servern säger ja, gärna i rätt VLAN</pre>
+    <ul>
+      <li><strong>EAP-TLS</strong> med certifikat på datorerna är starkast. PEAP med lösenord är vanligare.</li>
+      <li><strong>MAB</strong> (<em>MAC authentication bypass</em>) för skrivare, kameror och skannrar som inte klarar 802.1X. Svagt, eftersom MAC-adresser kan förfalskas (lektion 3), så lägg dem i ett begränsat VLAN.</li>
+      <li>WPA2/WPA3-<strong>Enterprise</strong> är 802.1X i Wi-Fi. Det hade ersatt nyckeln på lappen i fikarummet.</li>
+    </ul>
+
+    <h3>Incidenthantering enligt NIST</h3>
+    <table>
+      <tr><th>Fas</th><th>Innehåll</th><th>Hos Nordvik</th></tr>
+      <tr><td>1. Förberedelse</td><td>Plan, roller, kontaktlista, loggning, övningar</td><td>Finns inte. Ingen vet vem som bestämmer.</td></tr>
+      <tr><td>2. Upptäckt och analys</td><td>Larm, triage, omfattning, tidslinje</td><td>Canary och loggar (labb 2)</td></tr>
+      <tr><td>3. Begränsning, utrotning, återställning</td><td>Stoppa spridningen, säkra bevis, ta bort angriparen, återställ</td><td>Stäng portforwarden, spärra kontot, byt lösenord</td></tr>
+      <tr><td>4. Efterarbete</td><td>Vad lär vi oss? Vem gör vad, och när?</td><td>Åtgärderna i uppgift B</td></tr>
+    </table>
+    <p>Faserna kommer från NIST SP 800-61. Den nyaste versionen (rev. 3, 2024) ordnar samma arbete efter funktionerna i NIST Cybersecurity Framework 2.0, men de fyra faserna används fortfarande överallt.</p>
+    <ul>
+      <li><strong>Säkra bevis innan du städar.</strong> Ett minnesutdrag och loggar försvinner när datorn startas om.</li>
+      <li><strong>Rapportera:</strong> en personuppgiftsincident ska anmälas till IMY inom 72 timmar (GDPR). Verksamheter som omfattas av NIS2 (i Sverige cybersäkerhetslagen) ska lämna en första varning inom 24 timmar. Polisanmälan kan bli aktuell.</li>
+    </ul>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>INCIDENT FRÅN LARM TILL ÅTGÄRD</h2>
+  <div class="ticket">
+    <strong>Torsdag 11 mars 08:10.</strong> Lasse kommer fram till dig med ett mejl som har legat oläst i IT:s gemensamma inkorg sedan i natt till onsdag:<br><br>
+    <code>Från: Canarytokens · Ämne: Canarytoken triggered</code><br>
+    <code>Memo: Nordvik fil01 Gemensamt\HR\Lonelista_2027_FINAL.docx</code><br>
+    <code>Time: 2027-03-10 01:14:34 (UTC)</code><br>
+    <code>Source IP: 203.0.113.10 · Channel: HTTP</code><br><br>
+    Han har också hämtat den lokala säkerhetsloggen från erp01.
+  </div>
+  <a class="dl" href="filer/lektion11-erp01-security.csv" download>↓ lektion11-erp01-security.csv</a>
+  <span style="font-size:.8rem;color:var(--muted)">Lägg den i samma mapp som de andra loggarna.</span>
+
+  <div class="step"><div class="n">STEG 1 · 10 MIN · TRIAGE</div>
+    Vad är klockan i larmet i svensk tid? <code>203.0.113.10</code> är Nordviks egen publika adress (se <a href="foretaget.html">scenariot</a>). Vilken intern dator kontaktade canarytokens?
+<pre>grep canarytokens fw01-traffic.log</pre>
+    <details><summary>VISA SVAR</summary>01:14:34 UTC är <strong>02:14:34</strong> svensk tid (vintertid, UTC+1). Larmet visar Nordviks publika adress eftersom all trafik går genom NAT i fw01. Brandväggsloggen visar den verkliga källan: <code>10.10.20.30</code>, som är <strong>erp01</strong>. Ingen anställd har anledning att öppna dokument på ERP-servern mitt i natten.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 15 MIN · VEM, OCH VARIFRÅN?</div>
+<pre>grep Lonelista_2027_FINAL fil01-audit.csv | grep -v svc_backup
+grep dstport=3389 fw01-traffic.log | cut -d' ' -f6 | sort | uniq -c | sort -rn | head -5</pre>
+    Vilket konto öppnade dokumentet? Hur kom det kontot till erp01? Konsulten brukar komma från <code>198.51.100.200</code> (samma adress som den långa RDP-sessionen i lektion 8). Jämför hans besök i måndags med den vanligaste källan:
+<pre>grep dstport=3389 fw01-traffic.log | grep -e 198.51.100.200 -e &lt;den-vanligaste-källan&gt; | cut -d' ' -f1,2,6,18</pre>
+    <details><summary>VISA SVAR</summary>
+      Kontot <code>erpkonsult</code> från erp01. Regel 3 i fw01 (<em>Leverantor-RDP-tillfalligt-2022</em>, samma regel som du granskade i lektion 5) saknar begränsning av källa, når hela internet erp01 via RDP. I måndags kom konsulten från <code>198.51.100.200</code> och satt i drygt en timme. Natten till onsdag kommer över 20 korta anslutningar från <code>192.0.2.66</code> och sedan en lång session kl. 02:06:09 som varar i 34 minuter. Lägg också märke till bruset: andra adresser provar 3389 hela tiden.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 15 MIN · HUR KOM DE IN?</div>
+<pre>awk -F, '$2==4625 {print $5, $6}' dc01-security.csv | sort | uniq -c | sort -rn
+awk -F, '$6=="WIN-K7Q2M3"' dc01-security.csv</pre>
+    Vad är det för angrepp? Varför spärrades inget konto?
+    <details><summary>VISA SVAR</summary>
+      Från datorn <code>WIN-K7Q2M3</code> (via erp01) provas 20 användarnamn i domänen, ett försök per konto, kl. 01:51–01:55. Kl. 02:05 kommer en andra runda. Det är <strong>lösenordssprejning</strong> (<code>T1110.003</code>): ett eller två vanliga lösenord mot många konton, så att inget konto når gränsen för spärr. Kl. 02:06:10 lyckas <code>erpkonsult</code>. Ett externt konto, utan MFA, på en server som nås från hela internet. ATT&amp;CK <code>T1133</code> (extern fjärråtkomst) och <code>T1078</code> (giltigt konto).
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 20 MIN · VAD GJORDE DE PÅ ERP01?</div>
+<pre>awk -F, '$2==4624 || $2==4634' lektion11-erp01-security.csv
+awk -F, '$2==4688 {print $1, $9}' lektion11-erp01-security.csv | tail -13</pre>
+    Jämför tiden för inloggningen i erp01 med samma inloggning i dc01. Vad ser du? Gå sedan igenom kommandona ett i taget. Vad gör vart och ett?
+    <details><summary>VISA SVAR OM KLOCKAN</summary>erp01 loggar inloggningen 02:00:13, dc01 02:06:10. <strong>erp01:s klocka går 5 minuter och 58 sekunder efter</strong>, eftersom den inte synkar mot dc01. Lägg till 5:58 på alla tider från erp01 innan du bygger tidslinjen. Utan NTP blir en utredning ett pussel med bitar från olika tider.</details>
+    <details><summary>VISA SVAR OM KOMMANDONA</summary>
+      <table>
+        <tr><th>Kommando</th><th>Syfte</th><th>ATT&amp;CK</th></tr>
+        <tr><td><code>whoami /all</code></td><td>Vem är jag, vilka grupper?</td><td>T1033</td></tr>
+        <tr><td><code>net group "Domain Admins" /domain</code></td><td>Vilka är administratörer?</td><td>T1069.002</td></tr>
+        <tr><td><code>net view \\fil01</code></td><td>Vilka delade mappar finns?</td><td>T1135</td></tr>
+        <tr><td><code>net use Z: … Y: …</code></td><td>Ansluter Gemensamt och Ekonomi</td><td>T1039</td></tr>
+        <tr><td><code>WINWORD.EXE … Lonelista_2027_FINAL.docx</code></td><td>Öppnar dokumentet. Canaryn larmar.</td><td>–</td></tr>
+        <tr><td><code>certutil -urlcache … rclone.exe</code></td><td>Hämtar ett verktyg med ett program som redan finns i Windows</td><td>T1105</td></tr>
+        <tr><td><code>7z.exe a -p…</code></td><td>Packar och krypterar filerna</td><td>T1560.001</td></tr>
+        <tr><td><code>rclone.exe copy …</code></td><td>Laddar upp arkivet till molnlagring</td><td>T1567.002</td></tr>
+        <tr><td><code>cmd /c del …</code></td><td>Sopar igen spåren</td><td>T1070.004</td></tr>
+      </table>
+      Lösenordet till arkivet syns i kommandoraden. Det är en flagga. Den syns bara för att erp01 loggar kommandorader i händelse 4688. Det är avstängt som standard i Windows.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 15 MIN · VAD FÖRSVANN?</div>
+<pre>awk -F, '$3=="erpkonsult" {print $5}' fil01-audit.csv | sort | uniq -c
+awk -F, '$3=="erpkonsult" {print $6}' fil01-audit.csv | cut -d'\' -f1 | sort | uniq -c
+grep 'srcip=10.10.20.30' fw01-traffic.log | grep -v -e license -e update.microsoft</pre>
+    <details><summary>VISA SVAR</summary>Angriparen läste <code>losenord_servrar.xlsx</code> (kl. 02:11), lönelistorna och alla kundmappar i Ekonomi, och packade 297 filer. Kl. 02:23:14 skickades <strong>1,2 GB</strong> till <code>storage-sync.example</code>. Det är personuppgifter om både anställda och kunder. Och alla lösenord i lösenordsfilen måste betraktas som kända av angriparen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 6 · 20 MIN · TIDSLINJE</div>
+    Gör en tidslinje i svensk tid, med källa och ATT&amp;CK-teknik för varje rad. Använd erp01:s tider först när du har rättat dem.
+    <details><summary>VISA EN MÖJLIG TIDSLINJE</summary>
+      <table>
+        <tr><th>Tid (ons 10 mars)</th><th>Händelse</th><th>Källa</th><th>ATT&amp;CK</th></tr>
+        <tr><td>01:51–02:05</td><td>Lösenordssprejning via RDP från 192.0.2.66, 23 försök</td><td>fw01, dc01</td><td>T1110.003</td></tr>
+        <tr><td>02:06:09</td><td>Lyckad RDP-inloggning som erpkonsult</td><td>fw01, dc01, erp01</td><td>T1133, T1078</td></tr>
+        <tr><td>02:07–02:10</td><td>whoami, Domain Admins, net view, net use</td><td>erp01</td><td>T1033, T1069.002, T1135</td></tr>
+        <tr><td>02:11:15</td><td>Läser losenord_servrar.xlsx</td><td>fil01</td><td>T1552.001</td></tr>
+        <tr><td>02:14:31</td><td>Öppnar canaryn. Larm 02:14:34.</td><td>fil01, fw01, canary</td><td>–</td></tr>
+        <tr><td>02:16:02</td><td>certutil hämtar rclone (25 MB)</td><td>erp01, fw01</td><td>T1105</td></tr>
+        <tr><td>02:17:40–02:21</td><td>7-Zip packar 297 filer</td><td>erp01, fil01</td><td>T1039, T1560.001</td></tr>
+        <tr><td>02:23:14</td><td>1,2 GB laddas upp till storage-sync.example</td><td>erp01, fw01</td><td>T1567.002</td></tr>
+        <tr><td>02:33:41</td><td>Raderar arkiv och verktyg</td><td>erp01</td><td>T1070.004</td></tr>
+        <tr><td>02:40:19</td><td>RDP-sessionen avslutas</td><td>fw01, erp01</td><td>–</td></tr>
+      </table>
+      Från första försöket till dataförlust: drygt 30 minuter. Canaryn larmade efter 8 minuter, men ingen läste larmet på 30 timmar.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 7 · 25 MIN · INCIDENTHANTERING, I GRUPP OM TRE</div>
+    Ni är Nordviks incidentgrupp. Ta en fråga i taget, diskutera i 5 minuter och skriv ner beslutet.
+    <ol>
+      <li><strong>Begränsa.</strong> Lagerchefen: <em>"erp01 får inte stängas av. Lagret plockar order från klockan sex."</em> Vad gör ni nu, i vilken ordning?</li>
+      <li><strong>Omfattning.</strong> Angriparen läste <code>losenord_servrar.xlsx</code>. Vad betyder det för er plan?</li>
+      <li><strong>Rapportera.</strong> VD:n: <em>"Måste vi anmäla det här någonstans? Och till kunderna?"</em></li>
+      <li><strong>Efterarbete.</strong> Vilka tre åtgärder ska göras först, och vem äger dem?</li>
+    </ol>
+    <details><summary>VISA EXEMPEL PÅ BESLUT</summary>
+      <ol>
+        <li>Stäng regel 3 (portforwarden) i fw01 direkt och spärra <code>erpkonsult</code>. Blockera <code>192.0.2.66</code> och <code>storage-sync.example</code>. Säkra minne och loggar på erp01 <em>innan</em> något städas. erp01 kan få fortsätta köra internt, men bara med de flöden lagret behöver. Konsulten får komma in via VPN med MFA (lektion 7).</li>
+        <li>Alla lösenord i filen ska bytas, och alla de systemen ska undersökas som om angriparen har varit inne. Sök i loggarna efter inloggningar på dem efter 02:11.</li>
+        <li>Lönelistor och kunduppgifter är personuppgifter. Anmäl till IMY inom 72 timmar från att ni fick kännedom. Klockan har redan gått sedan larmet kom. Informera de anställda och, efter juridisk bedömning, kunderna. Polisanmäl. Kontrollera om Nordvik omfattas av cybersäkerhetslagen.</li>
+        <li>Ta bort RDP mot internet. Central loggning med larm som någon faktiskt läser, och NTP på alla servrar. MFA för alla externa konton.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="challenge"><div class="n">RESONERA</div>
+    Vilken <strong>enda</strong> åtgärd hade stoppat intrånget tidigast? Och varför hjälpte canaryn inte, trots att den fungerade?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Att ta bort den "tillfälliga" portforwarden från 2022, eller begränsa den till konsultens adress. Utan den hade sprejningen aldrig nått erp01. Canaryn gjorde sitt jobb efter 8 minuter, men larmet hamnade i en inkorg som ingen läser på natten. Detektion utan någon som agerar är bara en logg. Det är därför incidenthantering börjar med <em>förberedelse</em>: vem får larmet, och vad gör den personen?
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l11">
+    <label><input type="checkbox"> Jag kan förklara illvilliga, oaktsamma och komprometterade insiders</label>
+    <label><input type="checkbox"> Jag har hittat jlinds överträdelse genom att korrelera VPN, filserver och brandvägg</label>
+    <label><input type="checkbox"> Jag har lagt ut en canary och kan förklara vad den kan och inte kan säga</label>
+    <label><input type="checkbox"> Jag kan förklara SIEM, NTP, NAC och 802.1X</label>
+    <label><input type="checkbox"> Jag har gjort en tidslinje för intrånget och kopplat den till ATT&amp;CK</label>
+    <label><input type="checkbox"> Jag kan förklara incidenthanteringens fyra faser och när IMY ska ha en anmälan</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Labb 1 ger en flagga, erp01:s logg innehåller en, och den här sidans källkod en.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>KORRELATIONSREGLER</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li>Samma regel som en SIEM hade kört, men med awk: hitta källor som provar minst tio olika konton inom samma tiominutersperiod.
+<pre>awk -F, '$2==4625 {k=$5" "substr($1,1,15)"0"; if(!seen[k","$3]++) n[k]++}
+         END{for(k in n) if(n[k]&gt;=10) print n[k], k}' dc01-security.csv</pre>
+        Varför fångar regeln sprejningen, men inte de anställda som skriver fel lösenord på morgonen?</li>
+      <li><strong>Sigma</strong> är ett öppet format för detektionsregler som kan översättas till de flesta SIEM-system. Läs om korrelationsregler på <a href="https://sigmahq.io/docs/meta/correlations.html" target="_blank" rel="noopener">sigmahq.io</a> och skriv regeln ovan som en Sigma-regel av typen <code>value_count</code>.</li>
+      <li>Skriv en regel i klartext som larmar på <code>certutil</code> med <code>-urlcache</code> i kommandoraden. Varför är den bättre än att larma på hashen för <code>rclone.exe</code>? Tänk på Pyramid of Pain.</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/66-cyberattackslucka-3-datalackan-hos-miljodata" target="_blank" rel="noopener">66 · Dataläckan hos Miljödata</a><br><em>Fundera:</em> Vilka anmälningar krävdes enligt GDPR, och hur fick de drabbade veta?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/67-cyberattackslucka-4-dataintranget-hos-svenska-kraftnat" target="_blank" rel="noopener">67 · Dataintrånget hos Svenska kraftnät</a><br><em>Fundera:</em> Vad är annorlunda när den drabbade är samhällsviktig verksamhet?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/15-anders-spalding-insiders-del-1-nar-hotet-kommer-inifran-v" target="_blank" rel="noopener">15 · Anders Spalding: Insiders del 1</a><br><em>Fundera:</em> Vilka varningstecken nämns, och vilka hade synts i Nordviks loggar?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/16-anders-spalding-del-2-fran-lojala-till-insiders-storytell" target="_blank" rel="noopener">16 · Anders Spalding: Insiders del 2</a><br><em>Fundera:</em> Hur blir en lojal anställd en insider? Vad kan arbetsgivaren göra tidigt?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/122/" target="_blank" rel="noopener">122 · Lisa</a>: Lisa Forte berättar om insiderhot.<br><em>Fundera:</em> Vilken av de tre sorternas insider (illvillig, oaktsam, komprometterad) är vanligast i berättelserna?</li>
+      <li><a href="https://darknetdiaries.com/episode/178/" target="_blank" rel="noopener">178 · Ubiquiti</a>: En anställd på insidan av en stor incident.<br><em>Fundera:</em> Vilka signaler i loggarna hade kunnat avslöja insidern tidigare?</li>
+      <li><a href="https://darknetdiaries.com/episode/103/" target="_blank" rel="noopener">103 · Cloud Hopper</a>: En incidenthanterare om ett intrång hos en kund via deras IT-leverantör.<br><em>Fundera:</em> Vilka av NIST:s faser känner du igen?</li>
+      <li><a href="https://darknetdiaries.com/episode/4/" target="_blank" rel="noopener">4 · Panic! at the TalkTalk Board Room</a>: Ett dataintrång och en ledning som ska hantera krisen.<br><em>Fundera:</em> Vad gjorde ledningen bra och dåligt i kommunikationen?</li>
+      <li><a href="https://darknetdiaries.com/episode/159/" target="_blank" rel="noopener">159 · Vastaamo</a>: Ett finskt terapiföretag blir hackat, och patienterna utpressas.<br><em>Fundera:</em> Vilka anmälningar och vilken information hade krävts enligt GDPR, och när?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range finns ofta en riktig SIEM, till exempel Security Onion eller Wazuh, som samlar in loggar från hela miljön medan ett angrepp pågår. Då gör du det du gjorde idag, men i realtid: ser larmet, avgör om det är på riktigt, begränsar, och skriver regler så att samma sak syns snabbare nästa gång.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning11a.html">EGEN TRÄNING 11A → nätfiskeanalys och färdigställ uppgift B</a>
+
+  <footer>BAALSTORM LABS // Insider threats · Canaries · SIEM · Incident response</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = {
+  "6a3d3edf31aab8c02fc7bfdca7db8c9dc1197ba0d26ca1b80482aa8d810352f7": "Tre loggkällor tillsammans visar det som ingen av dem visar ensam.",
+  "1fc7158db182d491ec5a69695e22639e0ffc6980b4abb30801bbdb74e709935a": "Kommandorader i händelse 4688 avslöjar nästan allt angriparen gör.",
+  "4ea46473e7641e4604bfa73f9a77aaa874b1cd4e691c2e7824e93f1cc616591d": "En canary kostar nästan inget och ger nästan aldrig falsklarm."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

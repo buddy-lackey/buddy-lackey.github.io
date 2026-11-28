@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 01 // Hotbild &amp; attacker mot nätverk</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h2 .tag { vertical-align:middle; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  button:hover { background:var(--panel2); }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  select, .rm input { background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:4px 6px; }
+  .rm input { width:100%; }
+  .score { text-align:center; }
+  .lvl-h { color:#05070a; background:var(--accent); }
+  .lvl-m { color:var(--accent); background:var(--panel2); }
+  .lvl-l { color:var(--muted); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · MÅNDAG</div>
+  <h1>LEKTION 01 — HOTBILD &amp; ATTACKER</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund01.html">Bakgrund: hot, risk och vägar in</a> (ca 25 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Kursens upplägg och hur du använder baalstorm</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Hotbild och vanliga attacker (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Angreppsytan hos Nordvik Logistik</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad hittade ni?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>Försvar på djupet, risk och inlämningsuppgift B (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Riskmatris för Nordvik</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Diskussion och genomgång av egen träning</td></tr>
+  </table>
+  <p style="font-size:.85rem;color:var(--muted)">Föreläsningen finns som PDF på skolans kurshemsida.</p>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>nämna vanliga hotaktörer och attacktyper mot nätverk, och vad de hotar (CIA)</li>
+      <li>förklara vad en <strong>angreppsyta</strong> är och hitta den i en IT-miljö</li>
+      <li>förklara <strong>försvar på djupet</strong></li>
+      <li>bedöma risk som <strong>sannolikhet × konsekvens</strong></li>
+      <li>slå upp en angreppsteknik i <strong>MITRE ATT&amp;CK</strong></li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: HOTBILD</h2>
+  <div class="theory">
+    <h3>Hotaktörer – vem attackerar, och varför?</h3>
+    <table>
+      <tr><th>Aktör</th><th>Motiv</th><th>Typiskt angrepp</th></tr>
+      <tr><td>Kriminella grupper</td><td>Pengar</td><td>Ransomware, bedrägerier, stöld av data</td></tr>
+      <tr><td>Statliga aktörer</td><td>Spionage, påverkan</td><td>Riktade och långsiktiga intrång</td></tr>
+      <tr><td>Hacktivister</td><td>Ideologi, uppmärksamhet</td><td>DDoS, defacement, läckor</td></tr>
+      <tr><td>Insiders</td><td>Hämnd, pengar – eller misstag</td><td>Missbruk av behörighet, felkonfiguration</td></tr>
+      <tr><td>Opportunister</td><td>"För att det gick"</td><td>Automatiserad skanning efter öppna tjänster</td></tr>
+    </table>
+    <h3>Vanliga attacker mot nätverk</h3>
+    <ul>
+      <li><strong>Exponerade tjänster:</strong> RDP, VPN och webbgränssnitt som går att nå från internet, gissade eller läckta lösenord.</li>
+      <li><strong>Sårbarheter i system som inte är uppdaterade</strong>, till exempel brandväggar och VPN-gateways.</li>
+      <li><strong>Nätfiske</strong>: användaren klickar, och angriparen är innanför perimetern.</li>
+      <li><strong>Avlyssning och MITM</strong>: trafik i klartext, falska Wi-Fi-nät, ARP-spoofing.</li>
+      <li><strong>DDoS</strong>: tjänsten blir otillgänglig.</li>
+      <li><strong>Leverantörskedjan</strong>: konsulter, fjärråtkomst och tredjepartsprogram.</li>
+    </ul>
+    <h3>Vad är det som skadas? CIA</h3>
+    <table>
+      <tr><th></th><th>Betyder</th><th>Hotas av</th></tr>
+      <tr><td><strong>C</strong> · Konfidentialitet</td><td>Bara behöriga kan läsa</td><td>Avlyssning, datastöld</td></tr>
+      <tr><td><strong>I</strong> · Integritet</td><td>Data är korrekt och oförändrad</td><td>MITM, manipulerade order</td></tr>
+      <tr><td><strong>A</strong> · Tillgänglighet</td><td>Systemen fungerar när de behövs</td><td>DDoS, ransomware</td></tr>
+    </table>
+    <p>En attack träffar ofta flera delar. Ransomware med dubbel utpressning slår mot både A (filerna krypteras) och C (datan läcker).</p>
+    <h3>Angreppsyta</h3>
+    <p>Angreppsytan är <strong>alla vägar in</strong>: tekniska (portar, tjänster, Wi-Fi), fysiska (nätverksuttag, lappar) och mänskliga (e-post, telefon). Varje ny tjänst gör den större.</p>
+    <h3>MITRE ATT&amp;CK: ett gemensamt språk</h3>
+    <p><a href="https://attack.mitre.org/" target="_blank" rel="noopener">ATT&amp;CK</a> är en öppen kunskapsbas över hur riktiga angripare arbetar. Den är ordnad i <strong>taktiker</strong> (<em>varför</em>, till exempel <em>Initial Access</em> = ta sig in) och <strong>tekniker</strong> (<em>hur</em>), som var och en har ett nummer:</p>
+    <table>
+      <tr><th>Teknik</th><th>Namn</th><th>Hos Nordvik</th></tr>
+      <tr><td><code>T1133</code></td><td>External Remote Services</td><td>RDP till erp01, VPN</td></tr>
+      <tr><td><code>T1190</code></td><td>Exploit Public-Facing Application</td><td>Kundportalen, gammal FortiGate</td></tr>
+      <tr><td><code>T1566</code></td><td>Phishing</td><td>E-post till de anställda</td></tr>
+    </table>
+    <p>Varje teknik beskriver också hur man <em>upptäcker</em> och <em>förhindrar</em> den. Vi använder numren genom hela kursen.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>ANGREPPSYTAN HOS NORDVIK</h2>
+  <p>Arbeta i par. Ni behöver scenariosidan: <a href="foretaget.html" target="_blank">Nordvik Logistik AB →</a></p>
+
+  <div class="step"><div class="n">STEG 1 · 15 MIN</div>
+    Läs scenariosidan noga. Anteckna allt som får dig att tänka "hmm".
+  </div>
+  <div class="step"><div class="n">STEG 2 · 40 MIN</div>
+    Lista <strong>minst 8 vägar in</strong> i Nordviks miljö. Kopiera mallen till ett dokument:
+<pre>| # | Väg in | Vem kan nå den?             | Varför är den riskabel? |
+|---|--------|-----------------------------|-------------------------|
+| 1 |        | internet / insidan / fysiskt |                         |</pre>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 15 MIN</div>
+    Märk varje rad som <strong>teknisk</strong>, <strong>fysisk</strong> eller <strong>mänsklig</strong>. Vilken kategori har ni flest av? Vilken har ni minst av, och beror det på att den inte finns eller på att ni inte tänkte på den?
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE 1</div>
+    Du är angripare och har en kväll på dig. Vilken väg in testar du först, och varför?
+    <details><summary>REVEAL DISCUSSION</summary>
+      De flesta väljer <strong>RDP mot erp01 (port 3389 från internet)</strong>. Automatiserade skannrar hittar öppna RDP-portar inom några timmar, och sedan provas lösenord i stor skala. Det är en av de vanligaste vägarna in för ransomware.
+      Ett starkt andraval är <strong>FortiGate med gammal firmware</strong>. Sårbarheter i VPN-gateways har utnyttjats i stor skala de senaste åren.
+      Båda nås från internet <em>och</em> leder direkt till verksamhetskritiska system.
+    </details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE 2</div>
+    Minst två vägar in kräver <em>ingen</em> teknisk sårbarhet alls. Vilka?
+    <details><summary>REVEAL DISCUSSION</summary>
+      <ul>
+        <li><strong>Wi-Fi-nyckeln på lappen i fikarummet.</strong> Den som ser den kommer in i VLAN 30.</li>
+        <li><strong>Gästnätet är bryggat till kontorsnätet.</strong> En besökare hamnar på samma nät som de anställda.</li>
+        <li><strong>E-post och nätfiske</strong> mot de 60 anställda.</li>
+        <li><strong>Konsultens konto:</strong> om konsulten blir lurad eller hackad följer angriparen med in.</li>
+      </ul>
+      Angreppsytan består också av människor och rutiner.
+      <span hidden data-flag="FLAG{ATTACK_SURFACE_INCLUDES_PEOPLE}"></span>
+    </details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE 3 · LETA</div>
+    Även <em>dokumentation</em> är en angreppsyta. Någon på IT har lämnat en anteckning på scenariosidan, men den syns inte på skärmen. Hitta den.
+    <details><summary>LEDTRÅD</summary>
+      Högerklicka på sidan och välj <em>Visa sidkälla</em> (Ctrl+U). Det som syns i webbläsaren är inte allt som finns i filen.
+    </details>
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    <ol>
+      <li>Varför är ordet "tillfälligt" farligt i IT-drift?</li>
+      <li>Vad betyder det för angreppsytan att IT-avdelningen bara består av 1,5 personer?</li>
+    </ol>
+    <details><summary>REVEAL DISCUSSION – EXEMPEL PÅ EN KOMPLETT LISTA</summary>
+      <table>
+        <tr><th>Väg in</th><th>Nås från</th><th>Typ</th></tr>
+        <tr><td>RDP 3389 till erp01</td><td>Internet</td><td>Teknisk</td></tr>
+        <tr><td>FortiGate/VPN med gammal firmware</td><td>Internet</td><td>Teknisk</td></tr>
+        <tr><td>Kundportalen (inloggning via HTTP)</td><td>Internet</td><td>Teknisk</td></tr>
+        <tr><td>E-post (nätfiske)</td><td>Internet</td><td>Mänsklig</td></tr>
+        <tr><td>Konsultens fjärråtkomst</td><td>Internet</td><td>Mänsklig/teknisk</td></tr>
+        <tr><td>Gästnätet bryggat till VLAN 10</td><td>Fysiskt i närheten</td><td>Teknisk</td></tr>
+        <tr><td>Wi-Fi-nyckeln på lappen</td><td>Fysiskt</td><td>Fysisk/mänsklig</td></tr>
+        <tr><td>IP-kameror med standardlösenord</td><td>Insidan</td><td>Teknisk</td></tr>
+        <tr><td>Telnet och SNMP <code>public</code> mot switchen</td><td>Insidan</td><td>Teknisk</td></tr>
+        <tr><td>FTP till transportpartnern (klartext)</td><td>Vägen till partnern</td><td>Teknisk</td></tr>
+        <tr><td>"Gemensamt" där alla har skrivrätt</td><td>Insidan</td><td>Teknisk</td></tr>
+      </table>
+      "Tillfälligt" blir ofta permanent eftersom ingen äger frågan om att ta bort det. Med 1,5 personer på IT hinner ingen följa upp, vilket ger mer kvarglömt, mer opatchat och mindre loggning.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: FÖRSVAR PÅ DJUPET &amp; RISK</h2>
+  <div class="theory">
+    <h3>Försvar på djupet</h3>
+    <p>Inget skydd är perfekt. Därför lägger man flera <strong>oberoende lager</strong>, så att angriparen måste ta sig förbi alla.</p>
+<pre>  Policy &amp; människor   utbildning, rutiner, behörigheter
+  Fysiskt              lås, nätverksuttag, Wi-Fi-nycklar
+  Perimeter            brandvägg, VPN, e-postfilter
+  Nätverk              segmentering, IDS/IPS, NAC
+  Värd                 härdning, patchning, antivirus/EDR
+  Applikation          autentisering, WAF, säker kod
+  Data                 kryptering, backup, åtkomstkontroll</pre>
+    <p>Kom också ihåg <strong>Förebygg → Upptäck → Agera</strong>. Om man inte kan upptäcka ett intrång vet man inte att man behöver agera.</p>
+    <h3>Risk = sannolikhet × konsekvens</h3>
+    <p>Båda bedöms på en skala från 1 till 5. <strong>Konsekvensen beror på verksamheten.</strong> För Nordvik är ERP-systemet viktigast, så allt som hotar det får hög konsekvens.</p>
+    <h3>Inlämningsuppgift B</h3>
+    <p>Läraren går igenom uppgiften nu. Den bygger på Nordvik, och du arbetar med den lite i taget under träningsdagarna. Uppgiftsbeskrivningen finns på kurshemsidan.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>RISKMATRIS FÖR NORDVIK</h2>
+
+  <div class="step"><div class="n">STEG 1 · 10 MIN</div>
+    Välj <strong>6 risker</strong> från din lista i labb 1. Skriv dem som "hot + svaghet", till exempel: <em>"Ransomware via exponerad RDP"</em>.
+  </div>
+  <div class="step"><div class="n">STEG 2 · 40 MIN</div>
+    Bedöm sannolikhet (S) och konsekvens (K) i verktyget nedan. Motivera varje bedömning med <strong>en mening</strong> i ditt dokument.
+    <div class="rm" style="margin-top:10px">
+      <table id="rm">
+        <tr><th>#</th><th>Risk</th><th>S</th><th>K</th><th>S×K</th></tr>
+      </table>
+      <button id="rmCopy">Kopiera som text</button> <span id="rmMsg" style="font-size:.8rem;color:var(--muted)"></span>
+      <p style="font-size:.78rem;color:var(--muted)">Sparas bara i din webbläsare. 15–25 = hög · 8–14 = medel · 1–7 = låg</p>
+    </div>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 40 MIN</div>
+    Välj de <strong>tre högsta</strong> riskerna. Föreslå för var och en skydd i <strong>två olika lager</strong>, så att du använder försvar på djupet.
+    Spara resultatet. Du kommer att använda det i uppgift B.
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Jämför med gruppen bredvid. Varför fick samma risk olika poäng?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Riskbedömning är <strong>subjektiv</strong>. Därför är motiveringen viktigare än siffran.
+      Skillnaderna beror oftast på olika antaganden, till exempel "patchas FortiGate?" eller "hur länge klarar lagret sig utan ERP?". Skriv ner antagandena.
+      <br><br>Lärarens förslag på topp 3:
+      <ol>
+        <li><strong>Ransomware via RDP</strong>: S 5 × K 5 = 25</li>
+        <li><strong>Intrång via sårbar FortiGate eller VPN</strong>: S 4 × K 5 = 20</li>
+        <li><strong>Obehöriga på kontorsnätet via gästnätet</strong>: S 4 × K 4 = 16</li>
+      </ol>
+      <strong>Att det saknas loggning och IDS</strong> är egentligen ingen risk i sig. Det är en svaghet som gör <em>alla</em> andra risker värre, eftersom ingen märker intrånget. Det är ett bra exempel på varför man behöver lagret "upptäck".
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l01">
+    <label><input type="checkbox"> Jag har läst Nordvik-scenariot</label>
+    <label><input type="checkbox"> Jag har listat minst 8 vägar in och märkt dem teknisk, fysisk eller mänsklig</label>
+    <label><input type="checkbox"> Jag har en riskmatris med 6 risker och en motivering för varje</label>
+    <label><input type="checkbox"> Jag har föreslagit skydd i två lager för mina tre högsta risker</label>
+    <label><input type="checkbox"> Jag vet var uppgift B finns och när den ska lämnas in</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Den här sidan och scenariot har några <code>FLAG{...}</code>. Kontrollera dem här. Flaggorna är en bonus, och det viktiga är att förstå varför de finns där de finns.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>HOTMODELLERING MED STRIDE</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <p>STRIDE är ett sätt att systematiskt hitta hot mot <em>ett system</em>:</p>
+    <table>
+      <tr><th>Bokstav</th><th>Hot</th><th>Bryter mot</th></tr>
+      <tr><td>S</td><td>Spoofing – utge sig för att vara någon annan</td><td>Autentisering</td></tr>
+      <tr><td>T</td><td>Tampering – ändra data</td><td>Integritet</td></tr>
+      <tr><td>R</td><td>Repudiation – förneka en handling</td><td>Spårbarhet</td></tr>
+      <tr><td>I</td><td>Information disclosure – läcka information</td><td>Konfidentialitet</td></tr>
+      <tr><td>D</td><td>Denial of service – göra något otillgängligt</td><td>Tillgänglighet</td></tr>
+      <tr><td>E</td><td>Elevation of privilege – få högre behörighet</td><td>Behörighet</td></tr>
+    </table>
+    <p><strong>Uppgift:</strong> Hitta minst ett hot per bokstav mot Nordviks <strong>kundportal (webb01)</strong>.</p>
+    <p>Fördjupning: <a href="https://attack.mitre.org/tactics/TA0001/" target="_blank" rel="noopener">MITRE ATT&amp;CK – Initial Access</a>. Hur många av teknikerna där kan du koppla till Nordvik?</p>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/70-monika-kullberg-psykologin-bakom-cybersakerhet" target="_blank" rel="noopener">70 · Psykologin bakom cybersäkerhet</a><br><em>Fundera:</em> Varför gör kloka människor osäkra val, och vad betyder det för Nordviks mänskliga vägar in?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/73-pernilla-sjoholm-the-tinder-swindler-den-andra-sidan-av-b" target="_blank" rel="noopener">73 · The Tinder Swindler: den andra sidan av bedrägeriet</a><br><em>Fundera:</em> Vilka knep för manipulation känner du igen från nätfiske mot företag?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/jonas-lejon-vad-ar-hacking" target="_blank" rel="noopener">4 · Jonas Lejon: vad är hacking?</a><br><em>Fundera:</em> White, grey och black hat: var går gränsen, och vilka av lektionens hotaktörer känner du igen?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/36/" target="_blank" rel="noopener">36 · Jeremy from Marketing</a>: En pentestare låtsas vara nyanställd.<br><em>Fundera:</em> Vilka av Nordviks rutiner hade pentestaren kunnat utnyttja?</li>
+      <li><a href="https://darknetdiaries.com/episode/31/" target="_blank" rel="noopener">31 · Hacker Giraffe</a>: Tiotusentals skrivare nåbara från internet.<br><em>Fundera:</em> Vilka av Nordviks system är exponerade på samma sätt?</li>
+      <li><a href="https://darknetdiaries.com/episode/134/" target="_blank" rel="noopener">134 · Deviant</a>: Deviant Ollam bryter sig in i byggnader på uppdrag.<br><em>Fundera:</em> Vilka fysiska vägar in finns hos Nordvik, och vilket lager i försvaret på djupet skyddar dem?</li>
+      <li><a href="https://darknetdiaries.com/episode/139/" target="_blank" rel="noopener">139 · D3f4ult</a>: En hacktivist berättar om sina operationer och tiden i fängelse.<br><em>Fundera:</em> Vad driver en hacktivist, och skiljer sig skyddet från skyddet mot en kriminell grupp?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I nästa kurs arbetar du i en <strong>cyber range</strong>, en hel IT-miljö som liknar Nordvik men där allt körs på riktigt. Det första man gör där är det du gjorde idag: att kartlägga angreppsytan. Ju bättre du blir på att se vägarna in, desto snabbare kommer du igång.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning01a.html">EGEN TRÄNING 1A → repetition, TryHackMe och första steget i uppgift B</a>
+
+  <footer>BAALSTORM LABS // Threat landscape · Attack surface · Risk</footer>
+</main>
+
+<script>
+/* ---------- checklista (sparas lokalt) ---------- */
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => {
+      localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked)));
+    });
+  });
+});
+
+/* ---------- riskmatris ---------- */
+(function () {
+  const KEY = "netsec-l01-risk";
+  const rows = JSON.parse(localStorage.getItem(KEY) || "null") || Array.from({length: 6}, () => ({t: "", s: 3, k: 3}));
+  const tbl = document.getElementById("rm");
+  const opts = v => [1,2,3,4,5].map(n => `<option${n == v ? " selected" : ""}>${n}</option>`).join("");
+  const lvl = x => x >= 15 ? "lvl-h" : x >= 8 ? "lvl-m" : "lvl-l";
+  rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i + 1}</td><td><input value=""></td><td><select>${opts(r.s)}</select></td><td><select>${opts(r.k)}</select></td><td class="score"></td>`;
+    const [inp] = tr.getElementsByTagName("input");
+    const [s, k] = tr.getElementsByTagName("select");
+    const sc = tr.querySelector(".score");
+    inp.value = r.t;
+    const upd = () => {
+      r.t = inp.value; r.s = +s.value; r.k = +k.value;
+      const x = r.s * r.k; sc.textContent = x; sc.className = "score " + lvl(x);
+      localStorage.setItem(KEY, JSON.stringify(rows));
+    };
+    [inp, s, k].forEach(el => el.addEventListener("input", upd));
+    upd();
+    tbl.appendChild(tr);
+  });
+  document.getElementById("rmCopy").onclick = () => {
+    const txt = rows.filter(r => r.t).map(r => ({...r, x: r.s * r.k})).sort((a, b) => b.x - a.x)
+      .map(r => `${r.x}\t(S${r.s} × K${r.k})\t${r.t}`).join("\n");
+    navigator.clipboard.writeText(txt).then(
+      () => document.getElementById("rmMsg").textContent = "Kopierat, sorterat efter risk.",
+      () => document.getElementById("rmMsg").textContent = "Kunde inte kopiera. Markera tabellen manuellt.");
+  };
+})();
+
+/* ---------- flaggkontroll (bara hashar finns i koden) ---------- */
+const FLAGS = {
+  "f3aad23903e518133424de6404d8470e78f494b4e7b1cf0fa0ecb2e66426057b": "Människor är också angreppsyta.",
+  "1d6bd8b77379f42a68c38a52bf8fbfae61fc8091b0a00992b1d172537108a0a4": "Det som är dolt i webbläsaren är inte dolt i källkoden.",
+  "6614063e8a4833344b52609b9afef142cbf030614bd424c7e1ca82b0abc3952e": "Du läste schemat ordentligt."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nordvik Logistik AB // IT-miljön</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:980px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.8rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:40px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:14px 16px; overflow-x:auto; font-size:.82rem; line-height:1.4; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  .note { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; font-size:.88rem; }
+  ul { padding-left:20px; }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // SCENARIO</div>
+  <h1>NORDVIK LOGISTIK AB</h1>
+  <div class="status">fiktivt företag · används i hela kursen · senast granskad: aldrig<span class="cursor">_</span></div>
+
+  <div class="note" style="margin-top:24px">
+    Nordvik Logistik AB är ett <strong>påhittat</strong> företag. Labbarna och <strong>inlämningsuppgift B</strong> utgår från den här miljön, så sidan blir ditt uppslagsverk under kursen.
+    Miljön innehåller medvetet brister. Vissa är tydliga och andra syns först när du vet vad du ska leta efter.
+  </div>
+
+  <h2>// VERKSAMHETEN</h2>
+  <div class="panel">
+    <ul>
+      <li>Tredjepartslogistik: lagrar och skickar varor åt e-handelsföretag. Cirka 60 anställda.</li>
+      <li>Kontor och lager i samma byggnad. Lagret har drift dygnet runt på vardagar.</li>
+      <li><strong>Det viktigaste för verksamheten:</strong> att lagersystemet (ERP) fungerar. Om det står still kan inga order plockas, och kunderna får inte sina leveranser.</li>
+      <li><strong>Känslig information:</strong> kundregister, orderdata med slutkunders namn och adresser, avtal och lönefiler.</li>
+      <li>IT-avdelningen består av 1,5 personer. En extern IT-konsult hjälper till med ERP-systemet.</li>
+    </ul>
+  </div>
+
+  <h2>// TOPOLOGI</h2>
+<pre>
+                         INTERNET
+                            |
+                     [ fw01 FortiGate ]  ← publik IP 203.0.113.10
+                     /      |          \
+            DMZ 10.10.50.0/24  |        VPN (FortiClient) för säljare
+          ┌──────────┐         |
+          │ webb01   │ kundportal (Apache, HTTP + HTTPS)
+          │ mail01   │ e-post (SMTP)
+          └──────────┘         |
+                       [ core-sw01 Catalyst ]  ← management via Telnet
+                     /     |       |        \
+         VLAN 10 Kontor  VLAN 20 Server  VLAN 30 Lager   VLAN 99 Mgmt
+         10.10.10.0/24   10.10.20.0/24   10.10.30.0/24   10.10.99.0/24
+         ~40 PC          dc01 fil01      handskannrar    switchar, AP,
+         skrivare        erp01 backup01  lager-PC        fw01 (mgmt)
+         Gäst-Wi-Fi(!)                   IP-kameror
+                                         Wi-Fi "NV-Lager"
+</pre>
+
+  <h2>// SYSTEM</h2>
+  <table>
+    <tr><th>System</th><th>IP</th><th>Roll</th><th>Anteckning från IT</th></tr>
+    <tr><td>fw01</td><td>203.0.113.10 / 10.10.99.1</td><td>FortiGate, brandvägg och VPN</td><td>Firmware uppdaterades senast 2023.</td></tr>
+    <tr><td>core-sw01</td><td>10.10.99.2</td><td>Catalyst, kärnswitch</td><td>Hanteras via Telnet. SNMP v2c med community <code>public</code>.</td></tr>
+    <tr><td>webb01</td><td>10.10.50.10</td><td>Kundportal</td><td>Kunderna loggar in och ser sina order. Inloggningssidan fungerar även över HTTP.</td></tr>
+    <tr><td>mail01</td><td>10.10.50.20</td><td>E-post</td><td>–</td></tr>
+    <tr><td>dc01</td><td>10.10.20.10</td><td>AD, DNS, DHCP</td><td>Windows Server 2016.</td></tr>
+    <tr><td>fil01</td><td>10.10.20.20</td><td>Filserver (SMB)</td><td>Avdelningsmappar och "Gemensamt" där alla har skrivrätt.</td></tr>
+    <tr><td>erp01</td><td>10.10.20.30</td><td>Lagersystem (ERP)</td><td>Webbgränssnitt på <code>http://erp01:8080</code>. Konsulten når servern via RDP från internet. Portforward 3389 infördes "tillfälligt" 2022.</td></tr>
+    <tr><td>backup01</td><td>10.10.20.40</td><td>Backup</td><td>Backup varje natt till en NAS i samma serverrum.</td></tr>
+    <tr><td>Kameror</td><td>10.10.30.100–110</td><td>IP-kameror i lagret</td><td>Webbgränssnitt med standardinloggning.</td></tr>
+    <tr><td>Wi-Fi "NV-Lager"</td><td>VLAN 30</td><td>Handskannrar</td><td>WPA2-PSK. Samma nyckel sedan 2019, och den står på en lapp i fikarummet.</td></tr>
+    <tr><td>Wi-Fi "NV-Gast"</td><td>VLAN 10 (!)</td><td>Gästnät</td><td>Bryggat till kontorsnätet "för att skrivaren ska fungera".</td></tr>
+  </table>
+
+  <h2>// FLÖDEN &amp; REGLER</h2>
+  <div class="panel">
+    <ul>
+      <li>Ordrar till transportpartnern skickas som EDI-filer med <strong>FTP</strong> var femte minut.</li>
+      <li>Brandväggsregeln mellan Kontor och Server är <code>any → any, allow</code>.</li>
+      <li>Säljarna använder VPN. Konsulten använder RDP direkt.</li>
+      <li>Det finns ingen central loggning. Loggarna ligger lokalt på varje enhet.</li>
+      <li>Antivirus finns på klienterna men inte på erp01, eftersom "det gjorde systemet segt".</li>
+      <li>Det finns ingen IDS/IPS. FortiGate-licensen för IPS har gått ut.</li>
+    </ul>
+  </div>
+
+  <h2>// SÅ ANVÄNDS SCENARIOT</h2>
+  <div class="panel">
+    Under kursen undersöker du Nordvik bit för bit: angreppsyta (lektion 1), trafik (lektion 2), lager 2 (lektion 3), segmentering (lektion 4), brandvägg (lektion 5) och så vidare.
+    Allt du hittar kan du använda i <strong>inlämningsuppgift B</strong>. Uppgiftsbeskrivningen finns på kurshemsidan.
+  </div>
+
+  <footer>BAALSTORM LABS // Scenario: Nordvik Logistik AB (fiktivt)</footer>
+  <!-- IT-anteckning: lösenordet till core-sw01 är samma som på fw01. FLAG{DOCUMENTATION_LEAKS_TOO} -->
+</main>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 4A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .ticket { border:1px solid var(--border); border-left:3px solid var(--soft); background:var(--panel); padding:12px 18px; font-size:.9rem; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · TORSDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>4A</h1>
+  <div class="status">repetition → granska konfiguration → uppgift B · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Repetition av lektion 4</td><td>30 min</td></tr>
+    <tr><td>2</td><td>Granska Nordviks riktiga switchkonfiguration</td><td>ca 2 h</td></tr>
+    <tr><td>3</td><td>Uppgift B: förslag på segmentering</td><td>1,5–2 h</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>REPETITION · 30 MIN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Svara först själv. Kontrollera sedan.</p>
+    <div class="q">1. Vad är skillnaden mellan <code>enable password</code> och <code>enable secret</code>?
+      <details><summary>VISA SVAR</summary><code>enable password</code> lagras i klartext, eller som typ 7 med <code>service password-encryption</code>. <code>enable secret</code> lagras som en hash (typ 5, 8 eller 9).</details></div>
+    <div class="q">2. Varför räcker det inte att lägga Kontor och Server i olika VLAN?
+      <details><summary>VISA SVAR</summary>Om switchen eller brandväggen routar mellan VLAN:en utan filter kan alla ändå nå alla. Skyddet kommer från filtreringen mellan zonerna.</details></div>
+    <div class="q">3. Vad står de tre A:na i AAA för?
+      <details><summary>VISA SVAR</summary>Authentication (vem är du), Authorization (vad får du göra) och Accounting (vad gjorde du).</details></div>
+    <div class="q">4. Vilka tre kommandon behövs, utöver ett användarkonto, för att switchen ska kunna ta emot SSH?
+      <details><summary>VISA SVAR</summary><code>ip domain-name</code>, <code>crypto key generate rsa</code> och <code>transport input ssh</code> på vty-linjerna. <code>ip ssh version 2</code> bör också finnas med.</details></div>
+    <div class="q">5. Vad är en DMZ och vilka servrar hos Nordvik hör hemma där?
+      <details><summary>VISA SVAR</summary>En zon för servrar som ska nås från internet, skild från det interna nätet. Hos Nordvik gäller det webb01 och mail01.</details></div>
+  </div>
+
+  <h2><span class="tag">2</span>GRANSKA KONFIGURATIONEN · CA 2 H</h2>
+  <div class="ticket">
+    <strong>Fynd från IT-teknikern</strong><br>
+    "När jag städade i <code>\\fil01\Gemensamt</code> hittade jag en gammal backup av core-sw01:s konfiguration. Den ligger där alla anställda kan läsa den. Jag tror att det mesta fortfarande stämmer. Kan du gå igenom den?"
+  </div>
+  <a class="dl" href="filer/traning04a-core-sw01.txt" download>↓ traning04a-core-sw01.txt</a>
+  <span style="font-size:.8rem;color:var(--muted)">Syntetisk konfiguration, skapad för övningen.</span>
+
+  <div class="step"><div class="n">STEG 1 · 60 MIN · HITTA PROBLEMEN</div>
+    Läs konfigurationen rad för rad. Skriv ner <strong>minst tolv</strong> problem i en tabell:
+<pre>| # | Rad / avsnitt        | Problem                          | Plan        | Allvar |
+|---|----------------------|----------------------------------|-------------|--------|
+| 1 | enable password ...  | Lösenordet lagras i klartext     | Management  | Hög    |</pre>
+    Plan är <em>management</em>, <em>control</em> eller <em>data</em>. Allvar är låg, medel eller hög.
+    <details><summary>LEDTRÅD</summary>Gå igenom konfigurationen i den här ordningen: lösenord och konton, vty-linjer och tjänster (http, snmp, cdp), banner och snmp-texter, varje interface, och routing mellan VLAN. Glöm inte var filen hittades.</details>
+  </div>
+
+  <div class="step"><div class="n">STEG 2 · 20 MIN · TYP 7 ÄR INTE KRYPTERING</div>
+    Kontot <code>backup</code> har ett lösenord av typ 7. Avkoda det. Kör till exempel det här i Python:
+<pre>x = "dsfd;kfoA,.iyewrkldJKDHSUBsgvca69834ncxv9873254k;fg87"
+p = "klistra in typ 7-strängen här"
+s = int(p[:2])
+print("".join(chr(int(p[i:i+2], 16) ^ ord(x[(s + i//2 - 1) % 53])) for i in range(2, len(p), 2)))</pre>
+    Avkoda också lösenordet för kontot <code>lager</code>. Spara skriptet: du kan behöva det för ditt eget Nordvik-paket i uppgift B.
+    <details><summary>VISA SVAR</summary>
+      <code>backup</code>-lösenordet är en flagga. <code>lager</code> har lösenordet <code>Lager2019</code>. Typ 7 är en fast XOR-nyckel som har varit offentlig sedan 1990-talet. Den som får tag i konfigurationsfilen har alltså lösenorden. Därför ska lösenord lagras med <code>secret</code>, och därför får konfigurationsbackuper inte ligga öppet.
+    </details>
+  </div>
+
+  <div class="panel">
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <div class="step"><div class="n">STEG 3 · 20 MIN · JÄMFÖR</div>
+    Jämför din lista med facit. Vad missade du? Lägg till det i din tabell.
+    <details><summary>VISA FACIT (20 PROBLEM)</summary>
+      <table>
+        <tr><th>#</th><th>Problem</th><th>Plan</th><th>Allvar</th></tr>
+        <tr><td>1</td><td>Filen ligger i <code>\\fil01\Gemensamt</code> där alla kan läsa den</td><td>–</td><td>Hög</td></tr>
+        <tr><td>2</td><td><code>enable password</code> i klartext, samma som admin-lösenordet</td><td>Mgmt</td><td>Hög</td></tr>
+        <tr><td>3</td><td><code>username admin ... password 0</code>: klartext, och samma lösenord som syntes i Telnet-trafiken</td><td>Mgmt</td><td>Hög</td></tr>
+        <tr><td>4</td><td>Kontot <code>backup</code> har privilegienivå 15 och typ 7-lösenord som kan avkodas</td><td>Mgmt</td><td>Hög</td></tr>
+        <tr><td>5</td><td>Kontot <code>lager</code> har ett svagt och gammalt lösenord (typ 7)</td><td>Mgmt</td><td>Medel</td></tr>
+        <tr><td>6</td><td>Delade konton och <code>no aaa new-model</code>: ingen spårbarhet, ingen central inloggning</td><td>Mgmt</td><td>Medel</td></tr>
+        <tr><td>7</td><td>vty 0–4: <code>transport input telnet</code>. vty 5–15: <code>transport input all</code></td><td>Mgmt</td><td>Hög</td></tr>
+        <tr><td>8</td><td>Ingen <code>access-class</code>: alla nät kan försöka logga in</td><td>Mgmt</td><td>Hög</td></tr>
+        <tr><td>9</td><td><code>exec-timeout 0 0</code>: sessioner stängs aldrig</td><td>Mgmt</td><td>Låg</td></tr>
+        <tr><td>10</td><td><code>ip http server</code>: webbgränssnitt utan kryptering</td><td>Mgmt</td><td>Medel</td></tr>
+        <tr><td>11</td><td>SNMP v2c med <code>public</code> och <code>nordvik-rw</code> (skrivrätt) utan ACL</td><td>Mgmt</td><td>Hög</td></tr>
+        <tr><td>12</td><td>SNMP-location avslöjar dörrkoden till serverrummet, och den är samma som portkoden i EDI-filen från lektion 2</td><td>Mgmt</td><td>Hög</td></tr>
+        <tr><td>13</td><td>Ingen loggserver, ingen NTP, tidsstämplar i <code>uptime</code> i stället för datum och tid</td><td>Mgmt</td><td>Medel</td></tr>
+        <tr><td>14</td><td>Bannern avslöjar företag, enhet och kontaktperson, men varnar inte</td><td>Mgmt</td><td>Låg</td></tr>
+        <tr><td>15</td><td><code>cdp run</code> på alla portar, även mot gäst-AP:n: avslöjar modell och IOS-version</td><td>Control</td><td>Låg</td></tr>
+        <tr><td>16</td><td>Gi1/0/16, gäst-AP:n, ligger i VLAN 10 (Kontor)</td><td>Data</td><td>Hög</td></tr>
+        <tr><td>17</td><td>Gi1/0/18–23 är oanvända men inte avstängda, och står i <code>dynamic desirable</code> (DTP), vilket möjliggör VLAN hopping</td><td>Control</td><td>Hög</td></tr>
+        <tr><td>18</td><td>Trunkar med native VLAN 1, alla VLAN tillåtna, ingen <code>nonegotiate</code></td><td>Control</td><td>Medel</td></tr>
+        <tr><td>19</td><td>Ingen port security, DHCP snooping, DAI eller BPDU Guard på accessportarna</td><td>Data</td><td>Medel</td></tr>
+        <tr><td>20</td><td><code>ip routing</code> mellan VLAN 10, 20 och 30 utan ACL: alla zoner når varandra (receptionen nådde kamerorna)</td><td>Data</td><td>Hög</td></tr>
+      </table>
+      <p style="font-size:.85rem">En konfigurationsfil med lösenord på en öppen filresurs heter <code>T1552.001</code> Credentials In Files i MITRE ATT&amp;CK.</p>
+      <p style="font-size:.85rem">Fler fynd går att försvara, till exempel att IT-teknikerns dator (Gi1/0/24) ligger i Kontor och inte i Mgmt, och att IOS-versionen behöver kontrolleras mot kända sårbarheter.</p>
+    </details>
+  </div>
+
+  <div class="step"><div class="n">STEG 4 · 20 MIN · SKRIV ÅTGÄRDERNA</div>
+    Välj de <strong>fem</strong> allvarligaste problemen. Skriv konfigurationen som åtgärdar dem. Använd kommandona från lektion 3 och 4.
+    <details><summary>VISA ETT EXEMPEL</summary>
+<pre>no enable password
+enable algorithm-type scrypt secret &lt;långt lösenord&gt;
+no username backup
+username lasse.holm privilege 15 algorithm-type scrypt secret &lt;långt lösenord&gt;
+!
+ip access-list standard MGMT-ACCESS
+ permit 10.10.99.0 0.0.0.255
+line vty 0 15
+ transport input ssh
+ access-class MGMT-ACCESS in
+ exec-timeout 5 0
+!
+no snmp-server community public
+no snmp-server community nordvik-rw
+no snmp-server location
+!
+interface range GigabitEthernet1/0/18 - 23
+ switchport mode access
+ switchport access vlan 999
+ switchport nonegotiate
+ shutdown
+!
+vlan 40
+ name GAST
+interface GigabitEthernet1/0/16
+ switchport access vlan 40</pre>
+      Gäst-VLAN:et behöver också en regel i fw01 som bara släpper ut det mot internet. Och dörrkoden måste bytas, eftersom den har legat öppen.
+    </details>
+  </div>
+
+  <h2><span class="tag">3</span>UPPGIFT B · 1,5–2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Skriv ett avsnitt <strong>Förslag på segmentering</strong> i ditt dokument. Utgå från flödesmatrisen från lektion 4. Ta med:
+    <ul>
+      <li>vilka zoner du föreslår och vad som hamnar i varje zon</li>
+      <li>flödesmatrisen (kopiera från lektion 4-sidan)</li>
+      <li>vad som ändras jämfört med idag och vilka risker det minskar</li>
+    </ul>
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Rita en <strong>ny version</strong> av topologin från vecka 1 med de nya zonerna. Behåll den gamla bilden, så att läsaren kan jämföra före och efter.
+  </div>
+  <div class="step"><div class="n">STEG 3</div>
+    Lägg in de fem viktigaste fynden från dagens granskning under <strong>Analys</strong> i dokumentet. Du skriver mer på analysen i morgon.
+  </div>
+
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="t04a">
+    <label><input type="checkbox"> Jag kan svara på repetitionsfrågorna</label>
+    <label><input type="checkbox"> Jag har hittat minst tolv problem i konfigurationen</label>
+    <label><input type="checkbox"> Jag har avkodat typ 7-lösenorden</label>
+    <label><input type="checkbox"> Jag har skrivit åtgärder för de fem allvarligaste problemen</label>
+    <label><input type="checkbox"> Uppgift B: segmenteringsförslag med flödesmatris och ny topologi</label>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>TryHackMe: <strong>Windows Fundamentals 3</strong>. Härdning av klienter: Windows Defender, brandväggen och BitLocker. Nordviks datorer behöver också härdas.</li>
+      <li>Klistra in den åtgärdade konfigurationen i en switch i Packet Tracer. Vilka kommandon accepteras inte där? Varför?</li>
+    </ul>
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning04b.html">EGEN TRÄNING 4B → DMZ i labbnätet, analysutkast och veckoavslut</a>
+
+  <footer>BAALSTORM LABS // Self-study 4A · Config review</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = { "5cf7a8ca254fa012bdea1cd22bb21c81cf5e3478d5c00ae3f8b4f0fd09f23d82": "Typ 7 kan vändas tillbaka. Använd secret." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

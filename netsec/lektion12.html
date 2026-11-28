@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 12 // Repetition</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · ONSDAG</div>
+  <h1>LEKTION 12 — REPETITION</h1>
+  <div class="status">kursens mål → stationer → provtenta → uppgift B<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund12.html">Bakgrund: Kursen som en helhet</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:45</td><td>Kursens mål</td><td>Kursen i en bild. Vad betyder "redogöra" och "fördjupat redogöra"?</td></tr>
+    <tr class="lab"><td class="time">10:00–11:45</td><td>Stationer</td><td>Sex repetitionsstationer, en per vecka. Svara först, kontrollera sedan.</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad är fortfarande oklart? Skriv ner det.</td></tr>
+    <tr class="lab"><td class="time">13:00–14:30</td><td>Provtenta</td><td>90 minuter, utan hjälpmedel, som på fredag</td></tr>
+    <tr><td class="time">14:40–15:30</td><td>Uppgift B</td><td>Frågestund om inlämningen</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Framåtblick</td><td>Purple teaming och cyber range (överkurs)</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG VET DU</h2>
+  <div class="panel">
+    <ul>
+      <li>vad du behöver kunna på fredag, och vad som examineras i uppgift B</li>
+      <li>vilka delar av kursen du behöver repetera</li>
+      <li>hur en tentafråga ser ut, och vad skillnaden är mellan ett G-svar och ett VG-svar</li>
+    </ul>
+  </div>
+
+  <!-- ================= MÅL ================= -->
+  <h2>// KURSENS MÅL</h2>
+  <div class="theory">
+    <table>
+      <tr><th>Efter kursen ska du kunna …</th><th>Var i kursen</th><th>Examineras i</th></tr>
+      <tr><td>redogöra för IDS/IPS-system och olika verktyg och metoder för kryptering</td><td>Lektion 6, 7, 8 · 6A, 8B</td><td><strong>A</strong> · tentan</td></tr>
+      <tr><td>beskriva metoder och verktyg för att skydda infrastruktur, routrar, system och utrustning, till exempel brandväggar och antivirus</td><td>Lektion 3, 4, 5, 9, 10, 11 · 4A, 5A, 10A</td><td><strong>A</strong> · tentan</td></tr>
+      <tr><td>analysera och utvärdera nätverk med avseende på säkerhet</td><td>Alla pcap- och logglabbar, Nordvik</td><td><strong>B</strong> · rapporten</td></tr>
+      <tr><td>föreslå och vidta åtgärder för att skydda nätverket</td><td>Alla labbar i den egna labbmiljön</td><td><strong>B</strong> · rapporten</td></tr>
+      <tr><td>utarbeta modifikationer av säkerhetsprotokoll</td><td>Lektion 7 · 7A</td><td><strong>B</strong> · rapporten</td></tr>
+      <tr><td>självständigt utföra utvecklings- och utredningsarbete</td><td>Utredningarna i 2B, 10B och lektion 11</td><td><strong>B</strong> · rapporten</td></tr>
+    </table>
+    <h3>Vad är skillnaden mellan G och VG?</h3>
+    <p>För G ska du <em>redogöra för</em> och <em>beskriva</em>. För VG ska du göra det <em>fördjupat</em> och <em>utförligt</em>. I praktiken:</p>
+    <table>
+      <tr><th></th><th>Fråga: Vad är skillnaden mellan IDS och IPS?</th></tr>
+      <tr><td>G</td><td>Ett IDS larmar när det ser ett angrepp. Ett IPS står i trafikflödet och kan stoppa det.</td></tr>
+      <tr><td>VG</td><td>… och <strong>förklarar varför</strong> och <strong>jämför</strong>: ett IDS får en kopia av trafiken (SPAN eller TAP) och kan inte stoppa något, men stör inte heller nätet om det går sönder eller larmar fel. Ett IPS står inline, så ett falsklarm blockerar riktig trafik, och därför måste reglerna vara välavvägda. <strong>Ger ett exempel</strong> från kursen: Suricata i pfSense med Block Offenders, som kan låsa ute en egen dator. <strong>Visar en begränsning:</strong> båda ser lite i krypterad trafik.</td></tr>
+    </table>
+    <p>Förklara varför, jämför, ge exempel och visa begränsningar. Det är fyra sätt att fördjupa ett svar.</p>
+  </div>
+
+  <h3>Hur säker är du?</h3>
+  <div class="panel check" data-check="l12-mal">
+    <label><input type="checkbox"> IDS/IPS: placering, signatur och anomali, falsklarm och basfrekvens, NDR och Zeek</label>
+    <label><input type="checkbox"> Kryptering: symmetrisk och asymmetrisk, hash, certifikat och PKI, TLS, VPN (IPsec, WireGuard)</label>
+    <label><input type="checkbox"> Brandväggar: stateless och stateful, regelordning, DMZ, NAT, nästa generations brandvägg, WAF</label>
+    <label><input type="checkbox"> Skydd av infrastruktur: härdning av switchar och routrar, port security, DHCP snooping, VLAN, 802.1X</label>
+    <label><input type="checkbox"> Skydd av system: antivirus, EDR, sandlåda, allowlisting, patchning, backup</label>
+    <label><input type="checkbox"> Angrepp: avlyssning, ARP-spoofing, avsökning, webbangrepp, skadlig kod, DNS-tunnling, insiders</label>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Det du inte kryssar i är det du ska repetera på torsdag.</p>
+
+  <!-- ================= STATIONER ================= -->
+  <h2><span class="tag">STATIONER</span>SEX REPETITIONSSTATIONER · 10:00–11:45</h2>
+  <p style="font-size:.88rem">Ca 15 minuter per station. Svara muntligt i par eller skriftligt, och öppna svaret först efteråt.</p>
+
+  <div class="step"><div class="n">STATION 1 · VECKA 1 · HOT OCH TRAFIK</div>
+    <div class="q">1. Vad står C, I och A för? Ge ett exempel hos Nordvik där var och en hotas.
+      <details><summary>VISA SVAR</summary>Konfidentialitet (kundregistret läcker), integritet (någon ändrar ett bankgiro i ett avtal, lektion 6), tillgänglighet (ERP står still, lagret kan inte plocka).</details></div>
+    <div class="q">2. Varför är Telnet, FTP och HTTP farliga i ett nät, även internt?
+      <details><summary>VISA SVAR</summary>Allt går i klartext, även lösenord. Den som kan fånga trafiken, till exempel med ARP-spoofing eller en SPAN-port, kan läsa det (<code>T1040</code>).</details></div>
+    <div class="q">3. Vilket Wireshark-filter visar bara HTTP-förfrågningar med POST?
+      <details><summary>VISA SVAR</summary><code>http.request.method == "POST"</code></details></div>
+  </div>
+  <div class="step"><div class="n">STATION 2 · VECKA 2 · LAGER 2 OCH SEGMENTERING</div>
+    <div class="q">1. Hur fungerar ARP-spoofing, och vilka två funktioner i switchen stoppar det?
+      <details><summary>VISA SVAR</summary>Angriparen skickar falska ARP-svar och säger att gatewayens IP-adress har angriparens MAC-adress. Trafiken går då via angriparen. <strong>DHCP snooping</strong> bygger en tabell över vilka adresser som hör till vilken port, och <strong>Dynamic ARP Inspection</strong> stoppar ARP-svar som inte stämmer med den.</details></div>
+    <div class="q">2. Varför är ett VLAN inte en säkerhetsgräns i sig?
+      <details><summary>VISA SVAR</summary>Ett VLAN delar bara upp nätet på lager 2. Om routern eller brandväggen tillåter all trafik mellan VLAN:en (som Nordviks <code>any → any</code>), skyddar uppdelningen inget. Gränsen är reglerna mellan dem.</details></div>
+    <div class="q">3. Vad är en flödesmatris, och vad används den till?
+      <details><summary>VISA SVAR</summary>En tabell över vilka zoner som behöver nå vilka, och med vilka tjänster. Den blir underlaget till brandväggsreglerna: allt som inte står i matrisen stoppas.</details></div>
+  </div>
+  <div class="step"><div class="n">STATION 3 · VECKA 3 · BRANDVÄGGAR OCH KRYPTERING</div>
+    <div class="q">1. Vad är skillnaden mellan en stateless och en stateful brandvägg?
+      <details><summary>VISA SVAR</summary>En stateless brandvägg bedömer varje paket för sig. En stateful brandvägg håller reda på anslutningar, så att svarstrafik släpps in automatiskt och lösa paket utan anslutning stoppas.</details></div>
+    <div class="q">2. Vad betyder "first match wins", och vad är en skuggad regel?
+      <details><summary>VISA SVAR</summary>Reglerna läses uppifrån och ned, och den första som matchar avgör. En skuggad regel kan aldrig matcha, eftersom en bredare regel ovanför redan har tagit all trafik den gäller.</details></div>
+    <div class="q">3. I TLS används både asymmetrisk och symmetrisk kryptering. Till vad?
+      <details><summary>VISA SVAR</summary>Asymmetrisk kryptografi används i handskakningen: certifikatet bevisar serverns identitet, och parterna kommer överens om en gemensam nyckel. Sedan krypteras själva datan symmetriskt (till exempel AES-GCM), eftersom det är mycket snabbare.</details></div>
+    <div class="q">4. Två avtal har olika SHA-256. Vad vet du då?
+      <details><summary>VISA SVAR</summary>Att innehållet skiljer sig, om så bara med en byte. En hash säger inte <em>vad</em> som är ändrat. Det fick du leta upp själv (bankgirot i lektion 6).</details></div>
+  </div>
+  <div class="step"><div class="n">STATION 4 · VECKA 4 · VPN, PROTOKOLL OCH IDS</div>
+    <div class="q">1. Varför är ett VPN som ger åtkomst till hela nätet en risk? Vad är alternativet?
+      <details><summary>VISA SVAR</summary>Den som är inne i tunneln, med ett stulet konto eller en smittad dator, når allt. Alternativet är att begränsa åtkomsten per tjänst, som i lektion 7, eller ZTNA där varje anslutning prövas mot identitet och enhetens status.</details></div>
+    <div class="q">2. Vad är skillnaden mellan signaturbaserad och anomalibaserad detektion?
+      <details><summary>VISA SVAR</summary>Signaturer känner igen kända mönster: få falsklarm men missar det nya. Anomalidetektion larmar på avvikelser från det normala: kan hitta det okända men ger fler falsklarm.</details></div>
+    <div class="q">3. Ett IDS har 99 % träffsäkerhet. Varför kan ändå de flesta larmen vara falska?
+      <details><summary>VISA SVAR</summary>Basfrekvensen: om nästan all trafik är ofarlig ger 1 % fel på en enorm mängd ofarlig trafik många fler falsklarm än det finns riktiga angrepp.</details></div>
+  </div>
+  <div class="step"><div class="n">STATION 5 · VECKA 5 · WEBB OCH SKADLIG KOD</div>
+    <div class="q">1. Vad är det rätta skyddet mot SQL-injektion? Vad gör en WAF i stället?
+      <details><summary>VISA SVAR</summary>Parametriserade frågor i koden, så att indata aldrig tolkas som SQL. En WAF känner igen typiska angreppsmönster och blockerar dem. Den köper tid men ersätter inte rättad kod, och den hjälper bara om all trafik går genom den.</details></div>
+    <div class="q">2. Vad kan en EDR upptäcka som ett vanligt antivirus missar?
+      <details><summary>VISA SVAR</summary>Beteende: till exempel att Outlook startar ett skript som startar en nedladdning, även när alla filer är okända.</details></div>
+    <div class="q">3. Hur kan DNS användas för att skicka ut data? Hur upptäcker man det?
+      <details><summary>VISA SVAR</summary>Datan delas upp och läggs i långa subdomäner mot en domän som angriparen äger. Den interna resolvern frågar vidare. Upptäck på långa namn, många TXT-uppslag, hög entropi och nya domäner.</details></div>
+  </div>
+  <div class="step"><div class="n">STATION 6 · VECKA 6 · INTERNA HOT OCH INCIDENTER</div>
+    <div class="q">1. Varför räckte inte en enda loggkälla för att se vad jlind gjorde?
+      <details><summary>VISA SVAR</summary>VPN-loggen visade en sen inloggning, filservern att han läste mycket och brandväggen att mycket data gick ut. Var för sig fanns det ofarliga förklaringar. Tillsammans var det tydligt.</details></div>
+    <div class="q">2. Vad gör en SIEM?
+      <details><summary>VISA SVAR</summary>Samlar loggar centralt, normaliserar dem till gemensamma fält, korrelerar händelser från flera källor och larmar. Den kräver att alla källor har rätt tid (NTP), och att någon läser larmen.</details></div>
+    <div class="q">3. Varför ska man säkra bevis innan man städar en dator?
+      <details><summary>VISA SVAR</summary>Minnet och vissa loggar försvinner vid omstart eller ominstallation. Utan dem går det inte att ta reda på vad angriparen gjorde, hur länge den var inne eller vad som försvann.</details></div>
+  </div>
+
+  <!-- ================= PROVTENTA ================= -->
+  <h2><span class="tag">PROVTENTA</span>90 MINUTER · 13:00–14:30</h2>
+  <div class="warn">Skriv på papper, utan hjälpmedel och utan att titta i materialet. Provtentan visar typen av frågor. Den riktiga tentan kan ha ett annat upplägg och andra poäng. Se kurshemsidan. Facit finns i <a href="traning12a.html">träning 12A</a>. Öppna det först när du är klar.</div>
+
+  <h3>Del A · grundläggande (2 poäng per fråga)</h3>
+  <div class="panel">
+    <ol>
+      <li>Förklara skillnaden mellan IDS och IPS. Var i nätet placeras de?</li>
+      <li>Vad är skillnaden mellan signaturbaserad och anomalibaserad detektion? Ge en fördel och en nackdel med varje.</li>
+      <li>Förklara skillnaden mellan symmetrisk och asymmetrisk kryptering. Ge ett exempel på var varje används.</li>
+      <li>Vad används en hashfunktion till? Ge två exempel.</li>
+      <li>Vad är skillnaden mellan en stateless och en stateful brandvägg?</li>
+      <li>Vad är en DMZ, och vilka system hör hemma där?</li>
+      <li>Förklara hur ARP-spoofing fungerar, och nämn ett skydd i switchen.</li>
+      <li>Vad gör ett antivirusprogram, och varför räcker det inte ensamt? Nämn ett komplement.</li>
+      <li>Vad är en WAF, och vad kan den <em>inte</em> skydda mot?</li>
+      <li>Vad är 802.1X, och vilka tre roller ingår?</li>
+    </ol>
+  </div>
+
+  <h3>Del B · fördjupning (10 poäng per fråga)</h3>
+  <div class="panel">
+    <ol start="11">
+      <li>
+        <p style="margin-top:0">Ett företag har den här regeluppsättningen i sin brandvägg. Kontoret är <code>10.10.10.0/24</code>, webbservern i DMZ är <code>10.10.50.10</code> och ERP-servern är <code>10.10.20.30</code>.</p>
+        <table>
+          <tr><th>#</th><th>Källa</th><th>Mål</th><th>Port</th><th>Åtgärd</th></tr>
+          <tr><td>1</td><td>any</td><td>10.10.50.10</td><td>443</td><td>tillåt</td></tr>
+          <tr><td>2</td><td>10.10.10.0/24</td><td>any</td><td>any</td><td>tillåt</td></tr>
+          <tr><td>3</td><td>10.10.10.0/24</td><td>10.10.20.30</td><td>3389</td><td>neka</td></tr>
+          <tr><td>4</td><td>any</td><td>10.10.50.10</td><td>22</td><td>tillåt</td></tr>
+          <tr><td>5</td><td>any</td><td>any</td><td>any</td><td>neka</td></tr>
+        </table>
+        <p>Analysera reglerna. Vilka problem finns, och vad blir konsekvensen? Föreslå en rättad regeluppsättning och motivera den.</p>
+      </li>
+      <li>Nordviks säljare arbetar hemifrån och från kunder. Jämför ett traditionellt VPN (IPsec eller SSL-VPN), WireGuard och ZTNA för deras behov. Redogör för vilka kryptografiska metoder som skyddar trafiken i det du rekommenderar, och motivera ditt val.</li>
+      <li>Ett IDS hos ett företag ger 400 larm per dag. Ungefär två av dem är riktiga angrepp. Förklara varför det blir så, vad det får för konsekvenser, och beskriv minst tre olika sätt att förbättra detektionen med metoder eller verktyg från kursen.</li>
+    </ol>
+  </div>
+
+  <!-- ================= UPPGIFT B ================= -->
+  <h2>// FRÅGESTUND OM UPPGIFT B · 14:40–15:30</h2>
+  <div class="panel">
+    <p style="margin-top:0">Ta med din rapport. Vanliga frågor:</p>
+    <ul>
+      <li><strong>Hur långt ska det vara?</strong> Se uppgiftsbeskrivningen på kurshemsidan. Kvalitet och belägg väger tyngre än längd.</li>
+      <li><strong>Får jag använda resultat från labbarna?</strong> Ja, det är meningen. Skriv vad du gjorde, vad du såg och vad det betyder för Nordvik.</li>
+      <li><strong>Måste allt åtgärdas?</strong> Nej, men åtgärderna ska vara prioriterade. Motivera vad som ska göras först, och varför.</li>
+      <li><strong>Vad menas med att "vidta" åtgärder?</strong> Att visa att du har genomfört åtgärder, till exempel i labbmiljön: konfiguration, regler, skärmbilder och resultat före och efter.</li>
+    </ul>
+  </div>
+
+  <!-- ================= FRAMÅTBLICK ================= -->
+  <h2><span class="tag extra-t">ÖVERKURS</span>FRAMÅTBLICK: PURPLE TEAMING · 15:30–16:00</h2>
+  <div class="extra">
+    <p style="margin-top:0">I <strong>Avancerad nätverkssäkerhet</strong> arbetar du i en cyber range: en hel IT-miljö där angrepp sker på riktigt. Där möts två roller:</p>
+    <ul>
+      <li><strong>Red team</strong> genomför en känd teknik, till exempel lösenordssprejning (<code>T1110.003</code>).</li>
+      <li><strong>Blue team</strong> kontrollerar: syntes det? I vilken logg? Kom det ett larm?</li>
+      <li>Tillsammans, som <strong>purple team</strong>, förbättrar de detektionen och provar igen. Verktyg som Atomic Red Team gör det lätt att upprepa samma teknik.</li>
+    </ul>
+    <p>Du har redan sett många ATT&amp;CK-tekniker i kursen:</p>
+    <table>
+      <tr><th>Teknik</th><th>Var</th><th>Hur den syntes</th></tr>
+      <tr><td>T1040 Network Sniffing</td><td>Lektion 2</td><td>Lösenord i klartext i pcap</td></tr>
+      <tr><td>T1557.002 ARP Cache Poisoning</td><td>Lektion 3</td><td>Samma MAC för två IP-adresser</td></tr>
+      <tr><td>T1018 Remote System Discovery</td><td>Lektion 3</td><td>ARP-frågor mot .1, .2, .3 … i snabb följd</td></tr>
+      <tr><td>T1046 Network Service Discovery</td><td>5A, 10B</td><td>Många SYN mot olika portar</td></tr>
+      <tr><td>T1133 External Remote Services</td><td>Lektion 5, 8, 11</td><td>RDP-portöppningen (regel 3): 48 000 träffar, en lång session från 198.51.100.200, till sist intrånget</td></tr>
+      <tr><td>T1071.001 / .004 C2 över HTTPS / DNS</td><td>2B, lektion 8, 10</td><td>Beaconing, långa DNS-namn</td></tr>
+      <tr><td>T1190 Exploit Public-Facing Application</td><td>Lektion 9</td><td>WAF-loggen</td></tr>
+      <tr><td>T1566.002 Phishing Link</td><td>10B</td><td>Referer från webbmejlen</td></tr>
+      <tr><td>T1110.003 Password Spraying</td><td>Lektion 11</td><td>Många konton, ett försök var, från samma källa</td></tr>
+      <tr><td>T1567.002 Exfiltration to Cloud Storage</td><td>Lektion 11</td><td>Stora uppladdningar i brandväggsloggen</td></tr>
+    </table>
+    <p><strong>Övning:</strong> öppna <a href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener">ATT&amp;CK Navigator</a>, skapa ett lager för <em>Enterprise</em> och markera teknikerna ovan. Färga dem grönt om Nordvik hade upptäckt dem idag och rött om inte. Hur mycket rött blir det? Det är en bra karta att ta med till nästa kurs.</p>
+  </div>
+  <!-- Vi ses i cyber range: FLAG{SEE_YOU_IN_THE_RANGE} -->
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/72-patrik-faltstrom-40-ar-av-internet-cybersakerhet-och-nyfi" target="_blank" rel="noopener">72 · Patrik Fältström: 40 år av internet</a><br><em>Fundera:</em> Locked Shields är en stor internationell cyberövning. Vad har den gemensamt med en cyber range?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/68-julafton-med-nationellt-cybersakerhetscenter-ncsc" target="_blank" rel="noopener">68 · Julafton med Nationellt cybersäkerhetscenter</a><br><em>Fundera:</em> Vilka kompetenser söker NCSC, och vilka har du fått i den här kursen?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/50-david-olgart-valter-mann-ctf-tavlingar-och-kompetensforso" target="_blank" rel="noopener">50 · CTF-tävlingar och kompetensförsörjning</a><br><em>Fundera:</em> Vilka CTF:er kan du börja med, och hur liknar de kursens flaggor?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/67/" target="_blank" rel="noopener">67 · The Big House</a>: John Strand berättar om penetrationstester.<br><em>Fundera:</em> Vad missade försvararna? Ta med det till purple teaming i cyber range.</li>
+      <li><a href="https://darknetdiaries.com/episode/121/" target="_blank" rel="noopener">121 · Ed</a>: Ed Skoudis berättar om sina penetrationstester.<br><em>Fundera:</em> Vilken av historierna hade Nordviks försvar upptäckt, och i vilken logg?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FLAGGA</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Kursens sista flagga finns i den här sidans källkod.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning12a.html">EGEN TRÄNING 12A → facit till provtentan, slutgranskning och inlämning av uppgift B</a>
+
+  <footer>BAALSTORM LABS // Review · Mock exam · Purple teaming</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = { "07e8edf6cd6de2f40f402c492c9979b29e08665930af99756c84594b54d9305d": "Vi ses i cyber range i Avancerad nätverkssäkerhet." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

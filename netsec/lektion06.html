@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 06 // Kryptering</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  .hash { word-break:break-all; }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 6px 6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · ONSDAG</div>
+  <h1>LEKTION 06 — KRYPTERING</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund06.html">Bakgrund: Kryptering utan matematik</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <div class="warn"><strong>Förberedelse:</strong> Båda labbarna görs i labbnätet. <code>openssl</code> finns redan i Kali. webb01 ska ha ufw från träning 5A, med SSH öppet från Kali.</div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från träning 5A</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Symmetrisk, asymmetrisk och hash (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Hash, kryptering och signaturer med OpenSSL</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Varför kunde ni öppna den krypterade filen?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>PKI, TLS och krypterad DNS (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Egen CA och HTTPS på webb01</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Var behöver Nordvik kryptering?</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara skillnaden mellan kodning, kryptering och hashning</li>
+      <li>förklara symmetrisk och asymmetrisk kryptering och när de används</li>
+      <li>använda en hash för att kontrollera integritet och en signatur för att kontrollera avsändare</li>
+      <li>förklara vad ett certifikat innehåller och hur en certifikatkedja fungerar</li>
+      <li>skapa en egen CA, utfärda ett certifikat och sätta upp HTTPS</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: SYMMETRISK, ASYMMETRISK OCH HASH</h2>
+  <div class="theory">
+    <h3>Tre saker som ofta blandas ihop</h3>
+    <table>
+      <tr><th></th><th>Syfte</th><th>Går det att vända?</th><th>Har du sett det?</th></tr>
+      <tr><td><strong>Kodning</strong></td><td>Representera data, t.ex. som text</td><td>Ja, av vem som helst</td><td>Base64 i träning 2B, typ 7 i 4A</td></tr>
+      <tr><td><strong>Kryptering</strong></td><td>Konfidentialitet: bara den med nyckeln kan läsa</td><td>Ja, med rätt nyckel</td><td>HTTPS i lektion 2</td></tr>
+      <tr><td><strong>Hashning</strong></td><td>Integritet: ett fingeravtryck av data</td><td>Nej</td><td><code>enable secret</code> i lektion 4</td></tr>
+    </table>
+    <h3>Symmetrisk kryptering</h3>
+    <p>Samma nyckel krypterar och dekrypterar. Snabbt, och används för nästan all data. Exempel: <strong>AES</strong> och <strong>ChaCha20</strong>. Problemet är att båda parter måste ha nyckeln. Hur skickar man den säkert?</p>
+    <h3>Asymmetrisk kryptering</h3>
+    <p>Ett <strong>nyckelpar</strong>: en privat nyckel som hålls hemlig och en publik nyckel som får spridas. Exempel: <strong>RSA</strong> och elliptiska kurvor (<strong>ECC</strong>).</p>
+    <ul>
+      <li>Kryptera med mottagarens <strong>publika</strong> nyckel: bara den privata kan dekryptera.</li>
+      <li>Signera med din <strong>privata</strong> nyckel: alla med den publika kan kontrollera att det var du, och att innehållet inte har ändrats.</li>
+    </ul>
+    <p>Asymmetrisk kryptering är långsam. I praktiken används den för att komma överens om en symmetrisk nyckel. Det gör TLS, SSH och VPN.</p>
+    <p style="font-size:.9rem"><strong>Kvantdatorer:</strong> en tillräckligt stor kvantdator skulle kunna knäcka RSA och ECC, men inte AES med långa nycklar. Därför har NIST standardiserat nya algoritmer (<em>postkvantkryptografi</em>, till exempel ML-KEM, 2024). Moderna webbläsare använder redan en kombination av vanlig ECDHE och ML-KEM i TLS. Skälet att börja nu är att en angripare kan spara krypterad trafik idag och dekryptera den om tio år.</p>
+    <h3>Hash</h3>
+    <ul>
+      <li>Samma indata ger alltid samma hash. Minsta ändring ger en helt annan hash.</li>
+      <li>Används för att kontrollera att en fil inte har ändrats, och i signaturer.</li>
+      <li><strong>SHA-256</strong> är standard idag. MD5 och SHA-1 är knäckta och ska inte användas för säkerhet.</li>
+      <li>Lösenord ska lagras med en <strong>långsam</strong> hash och ett <em>salt</em>, till exempel bcrypt eller Argon2. Då tar det mycket längre tid att gissa.</li>
+    </ul>
+    <h3>Stark kryptering, svagt lösenord</h3>
+    <p>AES-256 går inte att knäcka i praktiken. Men om nyckeln kommer från ett lösenord är det lösenordet som är den svaga punkten. Det testar du i labbet.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>HASH, KRYPTERING OCH SIGNATURER MED OPENSSL</h2>
+  <div class="step">
+    Alla steg görs i en terminal på Kali. Hämta filerna:
+<pre>mkdir ~/krypto && cd ~/krypto
+wget https://baalstorm.se/netsec/filer/lektion06-hemlig.enc
+wget https://baalstorm.se/netsec/filer/lektion06-avtal-A.txt
+wget https://baalstorm.se/netsec/filer/lektion06-avtal-B.txt</pre>
+    <a class="dl" href="filer/lektion06-hemlig.enc" download>↓ lektion06-hemlig.enc</a><a class="dl" href="filer/lektion06-avtal-A.txt" download>↓ avtal-A</a><a class="dl" href="filer/lektion06-avtal-B.txt" download>↓ avtal-B</a>
+  </div>
+
+  <div class="step"><div class="n">STEG 1 · 10 MIN · EN ÄNDRING, EN NY HASH</div>
+<pre>echo "Leverans till Umea 15/9" &gt; test.txt
+sha256sum test.txt
+echo "Leverans till Umea 16/9" &gt; test.txt
+sha256sum test.txt</pre>
+    Hur mycket av hashen ändrades när en siffra ändrades?
+    <details><summary>VISA SVAR</summary>I stort sett allt. Det kallas lavineffekten. Det gör att man inte kan gissa sig fram till hur indata har ändrats genom att titta på hashen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 15 MIN · VILKET AVTAL ÄR ÄKTA?</div>
+    FraktPartner har publicerat SHA-256 för det äkta avtalet på sin webbplats:
+<pre class="hash">68949274ac1fd96ba1e739e24ff1147d8b69e3e63d996d281ba0f2b3d8e5ca0b</pre>
+    Nordviks ekonomiavdelning har fått två versioner via e-post. Vilken är äkta? Vad skiljer dem åt?
+<pre>sha256sum lektion06-avtal-*.txt
+diff lektion06-avtal-A.txt lektion06-avtal-B.txt</pre>
+    <details><summary>VISA SVAR</summary>Avtal A stämmer med den publicerade hashen. I avtal B har två siffror i bankgironumret bytt plats. Det är ett vanligt bedrägeri: en falsk faktura eller ett ändrat avtal med ett annat konto. Med blotta ögat syns det knappt, men hashen avslöjar det direkt.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 25 MIN · SYMMETRISK KRYPTERING</div>
+<pre>openssl enc -aes-256-cbc -pbkdf2 -in test.txt -out test.enc
+xxd test.enc | head
+openssl enc -d -aes-256-cbc -pbkdf2 -in test.enc</pre>
+    Vad står i början av den krypterade filen? Vad händer med fel lösenord?<br><br>
+    Nordviks IT-tekniker har krypterat en fil med samma kommando. Han använder "samma lösenord som vanligt". Du har sett det lösenordet tidigare i kursen. Dekryptera <code>lektion06-hemlig.enc</code>.
+    <details><summary>LEDTRÅD</summary>Titta i Telnet-strömmen i lektion 2, eller i konfigurationen i träning 4A.</details>
+    <details><summary>VISA SVAR</summary>Filen börjar med <code>Salted__</code> följt av ett slumpat salt. Med fel lösenord blir det <em>bad decrypt</em>. Lösenordet är <code>Nordvik123</code>. Filen innehåller fler lösenord, alla nästan likadana, och en flagga. AES-256 är ingen svaghet här. Svagheten är ett lösenord som återanvänds överallt.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 30 MIN · NYCKELPAR OCH SIGNATUR</div>
+<pre>openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out privat.pem
+openssl pkey -in privat.pem -pubout -out publik.pem
+cat publik.pem
+
+openssl dgst -sha256 -sign privat.pem -out avtal.sig lektion06-avtal-A.txt
+openssl dgst -sha256 -verify publik.pem -signature avtal.sig lektion06-avtal-A.txt
+openssl dgst -sha256 -verify publik.pem -signature avtal.sig lektion06-avtal-B.txt</pre>
+    Vad blir resultatet för A och för B? Vilken fil måste du skydda, och vilken kan du publicera?
+    <details><summary>VISA SVAR</summary><em>Verified OK</em> för A och <em>Verification failure</em> för B. <code>privat.pem</code> måste skyddas. <code>publik.pem</code> får alla ha. En signatur säger både att innehållet är oförändrat och att det var innehavaren av den privata nyckeln som signerade.</details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    I steg 2 publicerade FraktPartner hashen på sin webbplats. Varför räcker inte det om en angripare kan ändra både e-posten och webbplatsen? Hur löser signaturen i steg 4 det, och vad behöver mottagaren då veta?
+    <details><summary>REVEAL DISCUSSION</summary>
+      En angripare som kontrollerar webbplatsen kan byta både filen och hashen. En signatur kan bara skapas med den privata nyckeln, så det räcker inte att ändra webbplatsen. Men mottagaren måste veta att den publika nyckeln verkligen tillhör FraktPartner. Det problemet löser certifikat och PKI. Det är del 2.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: PKI, TLS OCH KRYPTERAD DNS</h2>
+  <div class="theory">
+    <h3>Certifikat</h3>
+    <p>Ett certifikat är en publik nyckel plus en identitet, signerad av en <strong>certifikatutfärdare (CA)</strong>. De viktigaste fälten:</p>
+    <table>
+      <tr><th>Fält</th><th>Vad det säger</th></tr>
+      <tr><td>Subject / SAN</td><td>Vem certifikatet gäller. Webbläsare kontrollerar namnet mot <em>Subject Alternative Name</em>.</td></tr>
+      <tr><td>Issuer</td><td>Vilken CA som har signerat det</td></tr>
+      <tr><td>Validity</td><td>Från och till vilket datum det gäller</td></tr>
+      <tr><td>Public key</td><td>Serverns publika nyckel</td></tr>
+      <tr><td>Signature</td><td>CA:ns signatur över allt ovan</td></tr>
+    </table>
+    <h3>Certifikatkedjan</h3>
+<pre>Rot-CA        (finns i datorns förtroendelager, signerar sig själv)
+  └─ Mellan-CA     (signerad av roten)
+       └─ webb01.nordvik.se   (signerad av mellan-CA:n)</pre>
+    <p>Webbläsaren följer kedjan uppåt tills den hittar en rot som den litar på. Rotens privata nyckel förvaras offline. Det är därför mellan-CA:n finns.</p>
+    <h3>TLS 1.3 i korthet</h3>
+    <ol>
+      <li><strong>Client Hello</strong>: klienten föreslår algoritmer, skickar sin del av nyckelutbytet och servernamnet (SNI).</li>
+      <li><strong>Server Hello</strong>: servern väljer algoritm och skickar sin del av nyckelutbytet. Nu har båda samma sessionsnyckel (ECDHE).</li>
+      <li>Resten är <strong>krypterat</strong>: certifikatet, ett bevis på att servern har den privata nyckeln, och sedan själva datan.</li>
+    </ol>
+    <p>Eftersom sessionsnyckeln skapas på nytt varje gång hjälper det inte en angripare att stjäla serverns privata nyckel i efterhand. Det kallas <em>forward secrecy</em>.</p>
+    <h3>När det går fel</h3>
+    <ul>
+      <li>Utgånget certifikat, fel namn, eller en CA som datorn inte litar på ger en varning i webbläsaren.</li>
+      <li>En angripare som gör man-in-the-middle (lektion 3) kan bara visa upp ett falskt certifikat. Varningen <strong>är</strong> skyddet. Klicka aldrig förbi den utan att förstå varför den visas.</li>
+      <li>TLS-inspektion i en NGFW (lektion 5) är en avsiktlig man-in-the-middle: företagets egen CA installeras på alla datorer.</li>
+      <li><strong>Implementationen kan vara svagheten.</strong> 2014 upptäcktes <em>Heartbleed</em> i OpenSSL. Servern kontrollerade inte hur mycket data en klient bad om att få tillbaka, och skickade upp till 64 kB av sitt minne per förfrågan, ibland med privata nycklar och lösenord. Algoritmerna var starka, men koden hade ett fel. Lärdomen: patcha krypteringsbiblioteken, och byt nycklar om de kan ha läckt.</li>
+    </ul>
+    <h3>Det som fortfarande syns</h3>
+    <p>IP-adresser, SNI och DNS-uppslag syns trots TLS (lektion 2). <strong>DNS over HTTPS</strong> och <strong>DNS over TLS</strong> krypterar uppslagen mellan klienten och resolvern, men resolvern ser dem fortfarande. För ett företag betyder det att DNS-loggen kan bli blind om klienterna själva väljer en extern DoH-tjänst. Det är en anledning att styra DNS i brandväggen.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>EGEN CA OCH HTTPS PÅ WEBB01</h2>
+  <div class="step"><div class="n">STEG 1 · 15 MIN · SKAPA EN CA (PÅ KALI)</div>
+<pre>mkdir ~/ca && cd ~/ca
+openssl req -x509 -newkey rsa:4096 -sha256 -days 365 -nodes \
+  -keyout ca.key -out ca.crt -subj "/CN=Labbnatets CA"
+openssl x509 -in ca.crt -noout -subject -issuer -dates</pre>
+    Varför är <em>subject</em> och <em>issuer</em> samma?
+    <details><summary>VISA SVAR</summary>En rot-CA signerar sig själv. Den är betrodd bara för att någon har valt att lägga in den i sitt förtroendelager.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 20 MIN · CERTIFIKAT FÖR WEBB01</div>
+<pre>openssl req -newkey rsa:2048 -nodes -keyout webb01.key -out webb01.csr \
+  -subj "/CN=webb01.labb.local" \
+  -addext "subjectAltName=DNS:webb01.labb.local,IP:192.168.50.10"
+openssl x509 -req -in webb01.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
+  -out webb01.crt -days 90 -sha256 -copy_extensions copy
+openssl x509 -in webb01.crt -noout -text | less</pre>
+    Hitta <em>Issuer</em>, <em>Subject</em>, <em>Validity</em> och <em>Subject Alternative Name</em> i utskriften.
+  </div>
+  <div class="step"><div class="n">STEG 3 · 25 MIN · HTTPS I NGINX</div>
+    Kopiera certifikatet och nyckeln till webb01 (SSH är öppet från Kali sedan 5A):
+<pre>scp webb01.crt webb01.key &lt;användare&gt;@192.168.50.10:/tmp/</pre>
+    På webb01:
+<pre>sudo mv /tmp/webb01.crt /etc/ssl/certs/
+sudo mv /tmp/webb01.key /etc/ssl/private/
+sudo chmod 600 /etc/ssl/private/webb01.key
+sudo nano /etc/nginx/sites-available/default</pre>
+    Lägg till de här raderna i <code>server { ... }</code>-blocket, under raden <code>listen 80 default_server;</code>:
+<pre>listen 443 ssl;
+ssl_certificate     /etc/ssl/certs/webb01.crt;
+ssl_certificate_key /etc/ssl/private/webb01.key;
+ssl_protocols       TLSv1.2 TLSv1.3;</pre>
+<pre>sudo nginx -t && sudo systemctl reload nginx</pre>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 15 MIN · TESTA FRÅN KALI</div>
+<pre>echo "192.168.50.10 webb01.labb.local" | sudo tee -a /etc/hosts
+curl https://webb01.labb.local
+curl --cacert ~/ca/ca.crt https://webb01.labb.local</pre>
+    Öppna sedan <code>https://webb01.labb.local</code> i Firefox. Importera <code>ca.crt</code> under <em>Settings → Privacy &amp; Security → Certificates → View Certificates → Authorities → Import</em> och ladda om sidan.
+    <details><summary>VISA SVAR</summary>Första <code>curl</code> misslyckas eftersom Kali inte litar på din CA. Med <code>--cacert</code> fungerar det. I Firefox försvinner varningen när CA:n är importerad. Det är exakt så ett företag gör med en intern CA: roten distribueras till alla datorer, till exempel via AD.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 20 MIN · HANDSKAKNINGEN I WIRESHARK</div>
+    Starta Wireshark på Kali, filtrera på <code>tls</code> och kör:
+<pre>curl -s -o /dev/null --cacert ~/ca/ca.crt https://webb01.labb.local
+curl -s -o /dev/null --cacert ~/ca/ca.crt --tls-max 1.2 https://webb01.labb.local</pre>
+    Hitta Client Hello och SNI i båda. I vilken av dem kan du se själva certifikatet i klartext?
+    <details><summary>VISA SVAR</summary>
+      Bara i TLS 1.2 syns meddelandet <em>Certificate</em> med subject, issuer och giltighet. I TLS 1.3 skickas certifikatet krypterat, efter Server Hello. SNI syns däremot i båda. Det är en förbättring av integriteten i TLS 1.3, men det gör det också svårare för en brandvägg eller ett IDS att granska certifikat. Den här lärdomen är också en flagga, i formatet <code>FLAG{...}</code> med versaler och understreck. Hitta den i sidans källkod.
+    </details>
+  </div>
+  <!-- Certifikatet syns bara före krypteringen i TLS 1.2: FLAG{TLS13_HIDES_THE_CERT} -->
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Vilken fil i <code>~/ca</code> är den värdefullaste? Vad kan en angripare göra med den?
+    <details><summary>REVEAL DISCUSSION</summary>
+      <code>ca.key</code>. Med den kan vem som helst utfärda giltiga certifikat för vilket namn som helst, och alla datorer som litar på din CA godkänner dem. Det ger en perfekt man-in-the-middle utan varningar. Därför förvaras en riktig rot-CA:s nyckel offline, och därför är det allvarligt när en CA blir hackad.
+    </details>
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    Var behöver Nordvik kryptering? Gå igenom flödena från din topologi: ERP, filer, e-post, EDI till partnern, administration av nätverksutrustning. Vem ska utfärda certifikaten: en publik CA eller en intern? Spara svaren till uppgift B.
+    <details><summary>REVEAL DISCUSSION</summary>
+      Kundportalen på webb01 behöver ett certifikat från en <strong>publik CA</strong> (t.ex. Let's Encrypt), eftersom kunderna inte har Nordviks rot. ERP, filservern och nätverksutrustningen kan använda en <strong>intern CA</strong>, till exempel AD Certificate Services, vars rot sprids till alla datorer via AD. EDI-flödet till partnern byts till SFTP, som använder SSH-nycklar i stället för certifikat. Glöm inte backuperna: data som lagras ska också krypteras.
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l06">
+    <label><input type="checkbox"> Jag kan förklara kodning, kryptering och hashning med egna exempel</label>
+    <label><input type="checkbox"> Jag har kontrollerat avtalen med hash och signatur</label>
+    <label><input type="checkbox"> Jag har dekrypterat filen och kan förklara varför det gick</label>
+    <label><input type="checkbox"> Jag kan förklara ett certifikats fält och certifikatkedjan</label>
+    <label><input type="checkbox"> webb01 har HTTPS med ett certifikat från min egen CA</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Den krypterade filen innehåller en flagga, och den här sidan har en.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>MELLAN-CA OCH FINGERAVTRYCK</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li>Bygg en riktig kedja: skapa en mellan-CA som signeras av din rot, och låt mellan-CA:n signera webb01:s certifikat. Vad måste nginx skicka med för att klienten ska kunna verifiera kedjan?</li>
+      <li><strong>JA3/JA4:</strong> parametrarna i Client Hello (versioner, algoritmer, tillägg och deras ordning) skiljer sig mellan program. En hash av dem blir ett fingeravtryck av klienten, och det används för att känna igen skadlig kod utan att kunna läsa trafiken. Jämför Client Hello från <code>curl</code> och från Firefox i Wireshark. Nyare versioner av Wireshark visar JA4 under Client Hello (skriv <code>ja4</code> i filterfältet). Vi återkommer till det i lektion 8.</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/1-pia-gruvo-nyckeln-till-internet" target="_blank" rel="noopener">1 · Pia Gruvö: Nyckeln till internet</a><br><em>Fundera:</em> Varför är det nycklarna, och inte algoritmerna, som är det svåra att skydda?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/3/" target="_blank" rel="noopener">3 · DigiNotar, You are the Weakest Link, Good Bye!</a>: En holländsk certifikatutfärdare hackas 2011.<br><em>Fundera:</em> Vad hände med alla certifikat som DigiNotar hade utfärdat, och varför?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är nästan all trafik krypterad. Då återstår metadata: vem som pratar med vem, när, hur mycket, och hur klienten ser ut i sin Client Hello. Att förstå vad TLS döljer och vad det inte döljer är grunden för att hitta en angripare i krypterad trafik.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning06a.html">EGEN TRÄNING 6A → TryHackMe och var Nordvik behöver kryptering</a>
+
+  <footer>BAALSTORM LABS // Hash · AES · RSA · PKI · TLS</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = {
+  "6f5592fdbde535fc4e34f3f4789a8dcc6d190f7049695135a677870e397e4d76": "Stark kryptering hjälper inte mot ett återanvänt lösenord.",
+  "871b773c50fac0d0acee42578acb4d174a40c91765ff013a00489a8dec6c146a": "I TLS 1.3 skickas certifikatet krypterat. SNI syns ändå."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

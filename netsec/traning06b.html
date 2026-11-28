@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 6B // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  select { background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:4px 6px; max-width:100%; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · FREDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>6B</h1>
+  <div class="status">certifikatutmaning → uppgift B → veckoavslut · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Certifikatutmaning: sex webbplatser, fem fel</td><td>ca 1,5 h</td></tr>
+    <tr><td>2</td><td>Uppgift B: fortsätt på analysen med veckans fynd</td><td>2,5–3 h</td></tr>
+    <tr><td>3</td><td>Veckans checklista</td><td>20 min</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>CERTIFIKATUTMANING · CA 1,5 H</h2>
+  <div class="step">
+    <a href="https://badssl.com" target="_blank" rel="noopener">badssl.com</a> är en webbplats som avsiktligt har felaktiga certifikat och inställningar, så att man kan se hur webbläsare reagerar. Den är gjord för test, så du kan besöka den utan risk.
+    <div class="warn">Klicka <strong>aldrig</strong> förbi en certifikatvarning på en vanlig webbplats. Här gör du det bara för att undersöka.</div>
+  </div>
+
+  <div class="step"><div class="n">STEG 1 · 45 MIN · UNDERSÖK</div>
+    Öppna varje webbplats. Klicka på varningen eller hänglåset och visa certifikatet. Ta reda på vad som är fel och <strong>vilket fält</strong> som visar det.
+    <table>
+      <tr><th>#</th><th>Webbplats</th><th>Vad är fel?</th></tr>
+      <tr><td>A</td><td><a href="https://expired.badssl.com" target="_blank" rel="noopener">expired.badssl.com</a></td><td><select data-q="A"></select></td></tr>
+      <tr><td>B</td><td><a href="https://wrong.host.badssl.com" target="_blank" rel="noopener">wrong.host.badssl.com</a></td><td><select data-q="B"></select></td></tr>
+      <tr><td>C</td><td><a href="https://self-signed.badssl.com" target="_blank" rel="noopener">self-signed.badssl.com</a></td><td><select data-q="C"></select></td></tr>
+      <tr><td>D</td><td><a href="https://untrusted-root.badssl.com" target="_blank" rel="noopener">untrusted-root.badssl.com</a></td><td><select data-q="D"></select></td></tr>
+      <tr><td>E</td><td><a href="https://sha256.badssl.com" target="_blank" rel="noopener">sha256.badssl.com</a></td><td><select data-q="E"></select></td></tr>
+      <tr><td>F</td><td><a href="https://tls-v1-0.badssl.com:1010" target="_blank" rel="noopener">tls-v1-0.badssl.com:1010</a></td><td><select data-q="F"></select></td></tr>
+    </table>
+    <button id="certBtn">Kontrollera svaren</button>
+    <div class="flagres" id="certRes"></div>
+    <details><summary>LEDTRÅD</summary>Namnen på webbplatserna avslöjar mycket. Uppgiften är att hitta <em>beviset</em> i certifikatet: datum, namn, utfärdare. Två av dem ser nästan likadana ut i webbläsaren. Skillnaden är om utfärdaren är samma som subjektet.</details>
+  </div>
+
+  <div class="step"><div class="n">STEG 2 · 20 MIN · SAMMA SAK FRÅN KOMMANDORADEN</div>
+    På Kali kan du läsa certifikatet utan webbläsare:
+<pre>echo | openssl s_client -connect expired.badssl.com:443 -servername expired.badssl.com 2&gt;/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName</pre>
+    Gör samma sak för B, C och D. Vilken rad i utskriften visar felet i varje fall?
+    <details><summary>VISA SVAR</summary>
+      A: <code>notAfter</code> ligger i det förflutna.<br>
+      B: <code>subjectAltName</code> innehåller <code>*.badssl.com</code> och <code>badssl.com</code>. Ett jokertecken gäller bara en nivå, så <code>wrong.host.badssl.com</code> matchar inte.<br>
+      C: <code>subject</code> och <code>issuer</code> är samma: certifikatet har signerat sig självt.<br>
+      D: utfärdaren är en rot-CA som inte finns i datorns förtroendelager.
+    </details>
+  </div>
+
+  <div class="challenge"><div class="n">RESONERA</div>
+    För vart och ett av felen A–D: vad hade en angripare kunnat utnyttja om användarna lär sig att klicka förbi den varningen? Vilket av felen är vanligast i ett företags interna nät, och varför?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Om användarna vänjer sig vid att klicka förbi varningar märker de inte när en angripare gör man-in-the-middle med ett falskt certifikat, som efter ARP-spoofingen i lektion 3. Internt är självsignerade certifikat och utgångna certifikat vanligast, till exempel på skrivare, switchar och gamla system. Det är ett starkt argument för en intern CA och för att bevaka när certifikat går ut.
+    </details>
+  </div>
+
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Rätt svar på alla sex ger en flagga. Den kan du kontrollera här:</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag">2</span>UPPGIFT B · 2,5–3 H</h2>
+  <div class="step"><div class="n">STEG 1 · UPPDATERA ANALYSEN</div>
+    Lägg till veckans fynd i analysdelen, på samma sätt som förra veckan (fynd, belägg, risk, konsekvens):
+    <ul>
+      <li>Nordviks regelbas: de allvarligaste reglerna, med regel-ID som belägg (lektion 5)</li>
+      <li>avsaknad av filtrering av utgående trafik (lektion 5 och träning 2B)</li>
+      <li>okrypterade flöden och svag nyckelhantering (lektion 6 och träning 6A)</li>
+    </ul>
+  </div>
+  <div class="step"><div class="n">STEG 1B · DITT EGET NORDVIK</div>
+    Gå igenom <code>fw01-regler-KOD.txt</code> i ditt paket med samma metod som regelbasen i lektion 5: för bred, skuggad, onödig eller farlig? Läs uppifrån och ned. Har du fynd från filen som inte finns i analysen ännu, lägg till dem med regelns namn som belägg.
+  </div>
+  <div class="step"><div class="n">STEG 2 · ORDNA OM</div>
+    Du har nu fynd från tre veckor. Ordna om dem efter risk så att det allvarligaste kommer först. Slå ihop fynd som egentligen är samma problem, till exempel "RDP öppet" och "regel 3 i brandväggen".
+  </div>
+  <div class="step"><div class="n">STEG 3 · ATT&amp;CK</div>
+    Ange en ATT&amp;CK-teknik för minst tre av fynden. Använd <a href="https://attack.mitre.org/" target="_blank" rel="noopener">attack.mitre.org</a>. Exempel: RDP mot internet är <code>T1133</code> External Remote Services.
+  </div>
+
+  <h2><span class="tag">3</span>VECKANS CHECKLISTA · 20 MIN</h2>
+  <div class="panel check" data-check="v03">
+    <label><input type="checkbox"> Jag kan förklara stateless och stateful, regelordning och skuggade regler</label>
+    <label><input type="checkbox"> Jag kan skriva och verifiera regler i pfSense, och har en värdbrandvägg på webb01</label>
+    <label><input type="checkbox"> Jag kan förklara NGFW och varför utgående trafik ska filtreras</label>
+    <label><input type="checkbox"> Jag kan förklara kodning, kryptering, hashning och signaturer</label>
+    <label><input type="checkbox"> Jag kan läsa ett certifikat och förklara certifikatkedjan och TLS-handskakningen</label>
+    <label><input type="checkbox"> Uppgift B: ny regelbas, krypteringstabell och analysen ordnad efter risk</label>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Kan du inte bocka i allt? Skriv ner vad som saknas och ta upp det på måndagens lektion.</p>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>Kör <code>nmap --script ssl-enum-ciphers -p 443 192.168.50.10</code> från Kali mot din egen webb01. Vilka TLS-versioner och algoritmer tillåter din nginx? Får den betyget A?</li>
+      <li>Undersök <code>revoked.badssl.com</code>. Varför varnar inte alla webbläsare för ett återkallat certifikat?</li>
+    </ul>
+  </div>
+
+  <h2>// NÄSTA VECKA</h2>
+  <a class="next" href="lektion07.html">LEKTION 7 (måndag) → VPN &amp; säkra protokoll</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund07.html">Bakgrund 7: Säkra protokoll, tunnlar och tillit</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 6B · Certificates</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+
+// ---- certifikatutmaningen: flaggan låses upp med rätt svar (inget facit i klartext)
+const OPTS = [["", "– välj –"], ["1", "Giltighetstiden har gått ut"], ["2", "Namnet matchar inte certifikatet"], ["3", "Självsignerat certifikat"], ["4", "Utfärdat av en okänd rot-CA"], ["5", "Föråldrad TLS-version"], ["6", "Inget fel"]];
+const sels = [...document.querySelectorAll("select[data-q]")];
+const CKEY = "netsec-t06b-cert";
+const saved = JSON.parse(localStorage.getItem(CKEY) || "{}");
+sels.forEach(s => {
+  s.innerHTML = OPTS.map(([v, t]) => `<option value="${v}"${saved[s.dataset.q] === v ? " selected" : ""}>${t}</option>`).join("");
+  s.addEventListener("change", () => { saved[s.dataset.q] = s.value; localStorage.setItem(CKEY, JSON.stringify(saved)); });
+});
+const ENC = "bd4b4bc7c6ee3dfcb71c432bd2fb0d6a169b256632b9a6d752bd";
+async function sha(s) { return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); }
+document.getElementById("certBtn").onclick = async () => {
+  const res = document.getElementById("certRes");
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Kontrollen kräver https."; return; }
+  const ans = sels.map(s => s.value).join("");
+  if (ans.length < 6) { res.innerHTML = `<span style="color:var(--muted)">Välj ett svar för alla sex.</span>`; return; }
+  const k = await sha("netsec-6b:" + ans);
+  const out = ENC.match(/../g).map((h, i) => String.fromCharCode(parseInt(h, 16) ^ k[i])).join("");
+  res.innerHTML = out.startsWith("FLAG{") ? `<span style="color:var(--accent)">✔ Alla rätt.</span> Din flagga: <code>${out}</code>` : `<span style="color:var(--muted)">✘ Inte alla rätt än. Titta på certifikaten igen.</span>`;
+};
+const FLAGS = { "a843598e94d63a3804b994ae59103d81cf87ae40089ce36f135f6716c5560d5d": "Varningen är skyddet. Läs certifikatet innan du klickar." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...await sha(v)].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

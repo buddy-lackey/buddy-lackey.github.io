@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 05 // Brandväggar</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --amber:#e8b04b; --red:#e5484d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  table.rules { font-size:.76rem; }
+  table.rules td, table.rules th { padding:4px 6px; }
+  .acc { color:var(--accent); } .deny { color:var(--red); } .dim { color:var(--muted); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · MÅNDAG</div>
+  <h1>LEKTION 05 — BRANDVÄGGAR</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund05.html">Bakgrund: Hur en brandvägg tänker</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <div class="warn"><strong>Förberedelse:</strong> Ta med datorn med labbnätet från träning 3A och 4B (pfSense, Kali och Ubuntu med ögonblicksbilden <code>vecka2</code>). Fungerar det inte? Säg till direkt vid lektionsstart.</div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från vecka 2. Startar alla tre VM:ar?</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Hur en brandvägg fattar beslut (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Regler för DMZ:n i ditt labbnät</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad hände när ni bytte ordning på reglerna?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>NGFW, regeldesign och utgående trafik (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Granska Nordviks regelbas</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Vilka tre regler skulle ni ändra först?</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara skillnaden mellan stateless och stateful filtrering, och mellan värd- och nätverksbrandvägg</li>
+      <li>förklara varför regelordningen spelar roll</li>
+      <li>förklara hur en SYN flood fungerar och hur man skyddar sig</li>
+      <li>skriva brandväggsregler i pfSense utifrån en flödesmatris och verifiera dem</li>
+      <li>förklara vad en NGFW gör utöver en vanlig brandvägg</li>
+      <li>granska en regelbas och hitta för breda, skuggade och onödiga regler</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: HUR EN BRANDVÄGG FATTAR BESLUT</h2>
+  <div class="theory">
+    <h3>Vad en regel innehåller</h3>
+<pre>[ gränssnitt ] [ källa ] [ mål ] [ protokoll/port ] → [ åtgärd ]  [ logg ] [ kommentar ]
+     DMZ        DMZ net    any       TCP 443           PASS       ja     "uppdateringar"</pre>
+    <p>Åtgärden är <strong>pass</strong> (släpp igenom), <strong>block</strong> (kasta tyst) eller <strong>reject</strong> (kasta och svara med ett fel). Mot internet används oftast block, så att en angripare inte får veta något.</p>
+    <h3>Stateless och stateful</h3>
+    <table>
+      <tr><th></th><th>Stateless (paketfilter, ACL)</th><th>Stateful</th></tr>
+      <tr><td>Bedömer</td><td>Varje paket för sig</td><td>Paketet <em>och</em> vilken anslutning det hör till</td></tr>
+      <tr><td>Svarstrafik</td><td>Kräver en egen regel åt andra hållet</td><td>Släpps igenom automatiskt via tillståndstabellen</td></tr>
+      <tr><td>Exempel</td><td>ACL på en switch eller router</td><td>pfSense, FortiGate, nftables med <code>ct state</code></td></tr>
+    </table>
+    <p>Därför fungerade det i 4B att Kali nådde webbservern i DMZ:n fast DMZ-fliken var tom: svaret hörde till en anslutning som Kali startat.</p>
+    <p>En stateless brandvägg kan luras. Den ser bara ett paket i taget och kan inte veta om ett paket med flaggan ACK, eller med källport 80, verkligen hör till en anslutning. Angripare kan också dela upp paket i fragment, så att porten hamnar i ett annat fragment än det filtret tittar på. Stateful brandväggar sätter ihop fragmenten (pfSense kallar det <em>scrub</em>) och släpper bara igenom paket som hör till en känd anslutning.</p>
+    <h3>När tillståndet blir målet: DoS och SYN flood</h3>
+<pre>normal:     klient ──SYN──→ server ──SYN-ACK──→ klient ──ACK──→   anslutningen är klar
+SYN flood:  angripare ──SYN, SYN, SYN … (falska avsändare)──→ server väntar på ACK som aldrig kommer</pre>
+    <p>En <strong>överbelastningsattack</strong> (DoS, eller DDoS när den kommer från många datorer) gör en tjänst otillgänglig, alltså A i CIA. En klassisk variant är <strong>SYN flood</strong>: varje SYN tar en plats i serverns, eller den stateful brandväggens, tabell över halvöppna anslutningar. När tabellen är full får riktiga användare inget svar.</p>
+    <ul>
+      <li><strong>SYN cookies</strong>: servern sparar inget förrän klienten har svarat med ACK. Påslaget som standard i Linux.</li>
+      <li><strong>Gränser</strong> i brandväggen: högst så många nya anslutningar per sekund och källa. pfSense har det under <em>Advanced Options</em> på varje regel.</li>
+      <li>Mot stora DDoS-attacker räcker inte den egna brandväggen, eftersom internetlinan blir full först. Då behövs hjälp från internetleverantören eller en DDoS-tjänst.</li>
+    </ul>
+    <h3>Första träffen vinner</h3>
+    <ul>
+      <li>Reglerna läses <strong>uppifrån och ned</strong>. Den första regel som matchar avgör, resten läses inte.</li>
+      <li>Matchar ingen regel gäller <strong>standardpolicyn</strong>. I pfSense och FortiGate är den att blockera.</li>
+      <li>Specifika regler först, breda sist. En bred regel högt upp kan <em>skugga</em> allt under sig.</li>
+      <li>I pfSense gäller reglerna på det gränssnitt där trafiken <strong>kommer in</strong>. Trafik från DMZ:n styrs alltså av DMZ-fliken.</li>
+    </ul>
+    <p style="font-size:.88rem"><strong>Fördjupning:</strong> pfSense bygger på <code>pf</code> från OpenBSD, och där är det tvärtom: <em>sista</em> matchande regel vinner. Det ändras med nyckelordet <code>quick</code>, som betyder "sluta läsa om den här regeln matchar". pfSense sätter <code>quick</code> på alla regler du skapar i webbgränssnittet, och därför vinner den första. Gå inte efter vad du tror att brandväggen gör. Ta reda på vilken princip just din brandvägg använder.</p>
+    <h3>Värdbrandvägg och nätverksbrandvägg</h3>
+    <p>En <strong>nätverksbrandvägg</strong> (pfSense, FortiGate) styr trafik mellan zoner. En <strong>värdbrandvägg</strong> (Windows Defender-brandväggen, <code>ufw</code> eller <code>nftables</code> på Linux) skyddar en enskild dator, även mot trafik inom samma zon. Båda behövs: försvar på djupet. Du sätter upp en värdbrandvägg på webb01 i morgon.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>REGLER FÖR DMZ:N I DITT LABBNÄT</h2>
+  <div class="step">
+    <strong>Utgångsläge:</strong> DMZ-fliken i pfSense är tom, så webb01 kan inte starta en enda anslutning. Den här flödesmatrisen gäller för labbnätet:
+    <table>
+      <tr><th>Från → till</th><th>Beslut</th></tr>
+      <tr><td>DMZ → pfSense</td><td>Bara DNS (port 53)</td></tr>
+      <tr><td>DMZ → LAN</td><td class="deny">Nej, och det ska loggas</td></tr>
+      <tr><td>DMZ → internet</td><td>Bara HTTP och HTTPS, för uppdateringar</td></tr>
+      <tr><td>LAN → DMZ</td><td>Ja (finns redan via <em>Default allow LAN to any</em>)</td></tr>
+    </table>
+  </div>
+
+  <div class="step"><div class="n">STEG 1 · 15 MIN · FAST ADRESS FÖR WEBB01</div>
+    Brandväggsregler behöver adresser som inte ändras.
+    <ol>
+      <li>På Ubuntu: <code>ip a</code>. Skriv ner MAC-adressen.</li>
+      <li>I pfSense: <em>Services → DHCP Server → DMZ → Static mappings → Add</em>. Ange MAC-adressen, IP <code>192.168.50.10</code> och hostname <code>webb01</code>. Spara.</li>
+      <li>Starta om Ubuntu och kontrollera att den har fått <code>192.168.50.10</code>.</li>
+      <li><em>Firewall → Aliases → Add</em>: ett alias <code>WEB_PORTS</code> av typen <em>Port</em> med <code>80</code> och <code>443</code>.</li>
+    </ol>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 30 MIN · SKRIV REGLERNA</div>
+    Gå till <em>Firewall → Rules → DMZ</em> och lägg till reglerna i den här ordningen. Bocka i <em>Log</em> på blockeringsreglerna och skriv en beskrivning på varje regel.
+    <table>
+      <tr><th>#</th><th>Åtgärd</th><th>Protokoll</th><th>Källa</th><th>Mål</th><th>Port</th><th>Beskrivning</th></tr>
+      <tr><td>1</td><td class="acc">Pass</td><td>TCP/UDP</td><td>DMZ subnets</td><td>DMZ address</td><td>53</td><td>DNS till pfSense</td></tr>
+      <tr><td>2</td><td class="deny">Block</td><td>any</td><td>DMZ subnets</td><td>This Firewall</td><td>–</td><td>Skydda pfSense</td></tr>
+      <tr><td>3</td><td class="deny">Block</td><td>any</td><td>DMZ subnets</td><td>LAN subnets</td><td>–</td><td>DMZ får inte nå LAN</td></tr>
+      <tr><td>4</td><td class="acc">Pass</td><td>TCP</td><td>DMZ subnets</td><td>any</td><td>WEB_PORTS</td><td>Uppdateringar</td></tr>
+    </table>
+    Klicka <em>Apply Changes</em>.
+    <details><summary>VARFÖR REGEL 2?</summary>Regel 4 har målet <em>any</em>, och det omfattar också pfSense egna adresser. Utan regel 2 skulle webb01 kunna nå pfSense webbgränssnitt på port 443. En angripare som tar över webbservern ska inte kunna försöka logga in på brandväggen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · VERIFIERA</div>
+    Testa från Ubuntu och fyll i tabellen. Förutsäg resultatet <em>innan</em> du kör kommandot.
+    <table>
+      <tr><th>Kommando på webb01</th><th>Förväntat</th><th>Faktiskt</th></tr>
+      <tr><td><code>resolvectl query example.com</code></td><td></td><td></td></tr>
+      <tr><td><code>sudo apt update</code></td><td></td><td></td></tr>
+      <tr><td><code>ping -c 2 &lt;kalis ip&gt;</code></td><td></td><td></td></tr>
+      <tr><td><code>curl -k -m 5 https://192.168.50.1</code></td><td></td><td></td></tr>
+      <tr><td><code>ssh -o ConnectTimeout=5 kali@&lt;kalis ip&gt;</code></td><td></td><td></td></tr>
+    </table>
+    Öppna sedan <em>Status → System Logs → Firewall</em>. Vilka regler syns, och för vilka försök?
+    <details><summary>VISA SVAR</summary>DNS och <code>apt update</code> fungerar (regel 1 och 4). Ping och SSH mot Kali stoppas av regel 3, och försöket mot pfSense av regel 2. Blockeringarna syns i loggen med regelns beskrivning, eftersom du bockade i <em>Log</em>. Utan loggning hade du inte vetat att någon försökte.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 20 MIN · ORDNINGEN SPELAR ROLL</div>
+    <ol>
+      <li>Starta en webbserver på Kali: <code>sudo python3 -m http.server 80</code></li>
+      <li>Från webb01: <code>curl -m 5 http://&lt;kalis ip&gt;</code>. Stoppas det?</li>
+      <li>Dra regel 4 ovanför regel 3 i pfSense, klicka <em>Save</em> och <em>Apply Changes</em>. Testa igen.</li>
+      <li>Flytta tillbaka regeln och kontrollera att det stoppas igen.</li>
+    </ol>
+    <details><summary>VISA SVAR</summary>Med regel 4 överst når webb01 Kalis webbserver, eftersom port 80 matchar regel 4 innan regel 3 hinner läsas. Samma regler i fel ordning ger en helt annan säkerhet. Det är en av de vanligaste felorsakerna i riktiga regelbaser.</details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Regel 4 släpper ut webb01 på port 80 och 443 till <em>hela</em> internet. Den skadliga koden i träning 2B pratade med sin C2-server just på port 80. Hur hade du kunnat göra regel 4 smalare?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Byt målet <em>any</em> mot ett alias med de adresser eller domäner som webb01 faktiskt behöver, till exempel Ubuntus spegelservrar (pfSense klarar alias med värdnamn). Ännu bättre är att låta servrar hämta uppdateringar via en proxy eller en intern spegel. Då behöver DMZ:n inte nå internet alls. Det kallas <strong>filtrering av utgående trafik</strong> (egress filtering) och tas upp i del 2.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: NGFW, REGELDESIGN OCH UTGÅENDE TRAFIK</h2>
+  <div class="theory">
+    <h3>Nästa generations brandvägg (NGFW)</h3>
+    <p>En traditionell brandvägg ser IP-adresser, protokoll och portar. En NGFW, som Nordviks FortiGate, kan också:</p>
+    <ul>
+      <li><strong>känna igen applikationer</strong> oavsett port (t.ex. att trafiken på port 443 är Teams, Dropbox eller ett fjärrstyrningsverktyg)</li>
+      <li>koppla regler till <strong>användare och grupper</strong> i AD i stället för bara IP-adresser</li>
+      <li>köra <strong>IPS</strong>, webbfilter och antivirus på trafiken (lektion 8 och 10)</li>
+      <li>göra <strong>TLS-inspektion</strong>: bryta upp krypterad trafik för att granska den. Det kräver att klienterna litar på brandväggens certifikat, och det väcker frågor om integritet.</li>
+    </ul>
+    <p>Men en NGFW ersätter inte en bra regelbas. Funktionerna är bara så bra som licensen och konfigurationen, och Nordviks IPS-licens har gått ut.</p>
+    <h3>Utgående trafik är också en risk</h3>
+    <p>De flesta regelbaser är noga med vad som kommer <em>in</em> men släpper ut allt. Ändå behöver nästan all skadlig kod ta sig <em>ut</em>: för att hämta instruktioner (C2, som i 2B), för att skicka ut stulen data och för att ladda ner mer kod.</p>
+    <ul>
+      <li>Servrar ska bara nå det de behöver, inte hela internet.</li>
+      <li>Klienter går ut via en proxy eller ett webbfilter.</li>
+      <li>DNS bara via den interna resolvern. Då syns alla uppslag i en logg, och den som försöker använda en egen DNS-server stoppas.</li>
+    </ul>
+    <h3>En bra regelbas</h3>
+    <table>
+      <tr><th>Vanligt problem</th><th>Varför det är farligt</th></tr>
+      <tr><td><strong>any/any</strong>-regler</td><td>Ingen segmentering i praktiken</td></tr>
+      <tr><td><strong>Skuggade regler</strong></td><td>En regel längre ned har aldrig någon effekt. Den som läser regelbasen tror att något är blockerat som inte är det.</td></tr>
+      <tr><td><strong>Tillfälliga</strong> regler som blev kvar</td><td>Öppningar som ingen längre vet varför de finns</td></tr>
+      <tr><td>Ingen <strong>loggning</strong> på blockeringar</td><td>Ingen ser angreppsförsök eller felkonfigurationer</td></tr>
+      <tr><td>Saknar <strong>kommentar, ägare och datum</strong></td><td>Ingen vågar ta bort något</td></tr>
+    </table>
+    <p>Tumregel: varje regel ska kunna kopplas till ett flöde i flödesmatrisen och till en person som ansvarar för det. Gå igenom regelbasen regelbundet och titta på <strong>träffräknaren</strong>. En regel med noll träffar på ett år behövs troligen inte.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>GRANSKA NORDVIKS REGELBAS</h2>
+  <div class="step">
+    <strong>Scenario:</strong> IT-teknikern har exporterat policyn från <code>fw01</code> (FortiGate). Kolumnen <em>Träffar</em> visar antal träffar de senaste 90 dagarna. Policyn läses uppifrån och ned.
+  </div>
+  <div style="overflow-x:auto">
+  <table class="rules">
+    <tr><th>ID</th><th>Från</th><th>Till</th><th>Källa</th><th>Mål</th><th>Tjänst</th><th>Åtgärd</th><th>Logg</th><th>Träffar</th><th>Kommentar</th></tr>
+    <tr><td>1</td><td>Kontor</td><td>Server</td><td>all</td><td>all</td><td>ALL</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>2 841 077</td><td></td></tr>
+    <tr><td>2</td><td>Kontor</td><td>Server</td><td>all</td><td>erp01</td><td>TCP/8080</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>0</td><td>ERP-klienter</td></tr>
+    <tr><td>3</td><td>WAN</td><td>Server</td><td>all</td><td>VIP erp01-rdp</td><td>RDP</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>48 213</td><td>Leverantör, tillfälligt 2022</td></tr>
+    <tr><td>4</td><td>WAN</td><td>DMZ</td><td>all</td><td>VIP webb01</td><td>HTTP, HTTPS</td><td class="acc">ACCEPT</td><td>på</td><td>1 904 552</td><td>Kundportal</td></tr>
+    <tr><td>5</td><td>WAN</td><td>DMZ</td><td>all</td><td>VIP mail01</td><td>SMTP</td><td class="acc">ACCEPT</td><td>på</td><td>310 448</td><td>Inkommande e-post</td></tr>
+    <tr><td>6</td><td>DMZ</td><td>Server</td><td>all</td><td>all</td><td>ALL</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>95 120</td><td>Portalen behöver ERP</td></tr>
+    <tr><td>7</td><td>Kontor</td><td>WAN</td><td>all</td><td>all</td><td>ALL</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>9 773 610</td><td>Internet</td></tr>
+    <tr><td>8</td><td>Server</td><td>WAN</td><td>all</td><td>all</td><td>ALL</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>402 911</td><td></td></tr>
+    <tr><td>9</td><td>Lager</td><td>all</td><td>all</td><td>all</td><td>ALL</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>1 288 004</td><td>Handdatorer + kameror</td></tr>
+    <tr><td>10</td><td>Kontor</td><td>Mgmt</td><td>10.10.10.5</td><td>all</td><td>ALL</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>6 302</td><td>IT-Lasse</td></tr>
+    <tr><td>11</td><td>Kontor</td><td>WAN</td><td>10.10.10.88</td><td>all</td><td>ALL</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>17</td><td>Test Johan, ta bort sen! FLAG{TEMPORARY_IS_FOREVER}</td></tr>
+    <tr><td>12</td><td>WAN</td><td>Server</td><td>all</td><td>VIP erp01-rdp</td><td>RDP</td><td class="deny">DENY</td><td>på</td><td>0</td><td>Blockera RDP! (incident 2024)</td></tr>
+    <!-- Regel 12 står efter regel 3 och kan därför aldrig träffa: FLAG{FIRST_MATCH_WINS} -->
+    <tr><td>13</td><td>Server</td><td>WAN</td><td>erp01</td><td>ftp.fraktpartner</td><td>FTP</td><td class="acc">ACCEPT</td><td class="dim">av</td><td>0</td><td>EDI</td></tr>
+    <tr><td>0</td><td>any</td><td>any</td><td>all</td><td>all</td><td>ALL</td><td class="deny">DENY</td><td class="dim">av</td><td>–</td><td>Implicit deny</td></tr>
+  </table>
+  </div>
+
+  <div class="step"><div class="n">STEG 1 · 40 MIN · HITTA PROBLEMEN</div>
+    Gå igenom regel för regel. Notera för varje regel: är den <strong>OK</strong>, <strong>för bred</strong>, <strong>skuggad</strong>, <strong>onödig</strong> eller <strong>farlig</strong>? Motivera. Använd träffräknaren.
+    <details><summary>LEDTRÅD</summary>Titta särskilt på regel 2, 12 och 13: varför har de noll träffar? Förklaringen är densamma alla tre gångerna, men det är olika regler som orsakar den.</details>
+    <details><summary>VISA FACIT</summary>
+      <table>
+        <tr><th>ID</th><th>Bedömning</th></tr>
+        <tr><td>1</td><td><strong>För bred.</strong> any/any från Kontor till Server. Det var därför receptionsdatorn kunde nå allt.</td></tr>
+        <tr><td>2</td><td><strong>Skuggad</strong> av regel 1. Den ser ut att begränsa, men har noll träffar.</td></tr>
+        <tr><td>3</td><td><strong>Farlig.</strong> RDP öppet mot hela internet sedan 2022, utan loggning. 48 000 träffar på 90 dagar är troligen mest inloggningsförsök. ATT&amp;CK <code>T1133</code>.</td></tr>
+        <tr><td>4</td><td>OK. HTTP bör bara användas för att skicka vidare till HTTPS.</td></tr>
+        <tr><td>5</td><td>OK.</td></tr>
+        <tr><td>6</td><td><strong>För bred.</strong> Om webb01 tas över når angriparen alla servrar. Bör vara webb01 → erp01 på en port.</td></tr>
+        <tr><td>7</td><td><strong>För bred.</strong> Ingen filtrering av utgående trafik. Beaconingen i 2B gick igenom här.</td></tr>
+        <tr><td>8</td><td><strong>För bred.</strong> Servrar ska inte kunna nå hela internet.</td></tr>
+        <tr><td>9</td><td><strong>Farlig.</strong> Kameror med standardlösenord kan nå alla zoner och internet.</td></tr>
+        <tr><td>10</td><td>Bättre än ingenting, men administration sker från en vanlig kontorsdator. Ska vara från Mgmt eller via VPN.</td></tr>
+        <tr><td>11</td><td><strong>Onödig och farlig.</strong> Tillfällig regel för en person. 17 träffar betyder att adressen fortfarande används av någon.</td></tr>
+        <tr><td>12</td><td><strong>Skuggad</strong> av regel 3. Den skrevs efter en incident men har aldrig gjort något.</td></tr>
+        <tr><td>13</td><td><strong>Skuggad</strong> av regel 8, och FTP är klartext (lektion 2). Bör vara SFTP.</td></tr>
+        <tr><td>0</td><td>Ingen loggning av det som stoppas. Gör det omöjligt att se angreppsförsök.</td></tr>
+      </table>
+      <p>Saknas helt: en regel för gästnätet, eftersom det fortfarande är bryggat till VLAN 10.</p>
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 45 MIN · SKRIV EN NY REGELBAS</div>
+    Använd din flödesmatris från lektion 4. Skriv om policyn som en tabell med samma kolumner. Krav:
+    <ul>
+      <li>inga any/any-regler mellan interna zoner</li>
+      <li>varje regel har en kommentar som förklarar <em>varför</em> den finns</li>
+      <li>loggning på alla blockeringar</li>
+      <li>RDP från internet är borta. Skriv i kommentaren vad som ersätter det (lektion 7).</li>
+    </ul>
+    Spara tabellen i ditt dokument för uppgift B.
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    Nordvik kan inte byta hela regelbasen på en kväll, eftersom ERP-systemet inte får stanna. I vilken ordning skulle du införa ändringarna, och hur vet du att du inte har stängt något som behövs?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Börja med det farligaste som är lättast att ta bort: regel 3 (RDP) och regel 11. Lägg sedan in de nya, smala reglerna <em>ovanför</em> de breda, med loggning på. Låt dem gå en vecka och titta i loggen: får de breda reglerna fortfarande träffar? Då finns det trafik som du har missat i flödesmatrisen. Ta bort de breda reglerna först när de har noll träffar. Gör ändringarna i ett avtalat servicefönster och ha en plan för att backa.
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l05">
+    <label><input type="checkbox"> Jag kan förklara stateless och stateful, och värd- och nätverksbrandvägg</label>
+    <label><input type="checkbox"> Jag har skrivit fyra regler för DMZ:n och verifierat dem med tester och loggar</label>
+    <label><input type="checkbox"> Jag har sett vad som händer när ordningen ändras</label>
+    <label><input type="checkbox"> Jag kan förklara vad en NGFW gör och varför utgående trafik ska filtreras</label>
+    <label><input type="checkbox"> Jag har granskat Nordviks regelbas och skrivit en ny</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Den här sidan har två flaggor. Den ena syns för den som läser noga. Den andra syns för den som läser källkoden.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>APPLIKATIONSKONTROLL</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li>Finns en FortiGate ledig i labbet: skapa en policy som tillåter webbtrafik men blockerar applikationskategorin <em>Remote Access</em> med en <em>Application Control</em>-profil. Testa med ett fjärrstyrningsverktyg. Varför räcker det inte att blockera portar?</li>
+      <li>I pfSense: installera paketet <em>pfBlockerNG</em> och blockera en lista med kända skadliga domäner. Vilket av problemen i 2B hade det kunnat stoppa?</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/65-cyberattackslucka-2-ddos-attackerna-mot-swish-bankid-och" target="_blank" rel="noopener">65 · DDoS-attackerna mot Swish, BankID och SVT</a><br><em>Fundera:</em> Vilka av lektionens skydd mot DoS hjälper, och vilka hjälper inte när internetlinan blir full?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/174/" target="_blank" rel="noopener">174 · Pacific Rim</a>: En säkerhetsleverantör mot en statlig grupp som angrep brandväggarna själva.<br><em>Fundera:</em> Vad betyder det för Nordviks fw01, som senast uppdaterades 2023?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är en av de första uppgifterna ofta att ta reda på vilka regler som faktiskt gäller, inte vilka som står i dokumentationen. Träffräknare och brandväggsloggar är då de viktigaste källorna. Tanken bakom <em>zero trust</em> är att aldrig lita på trafik bara för att den kommer från rätt zon. Det tar vi upp i lektion 7.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning05a.html">EGEN TRÄNING 5A → värdbrandvägg på webb01 och Nordviks regelbas i uppgift B</a>
+
+  <footer>BAALSTORM LABS // Firewalls · Rule order · Egress</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = {
+  "602219ea40337b65cd9d3427ae6778591ca6e7e51054aa863bf31d0464170c2b": "Tillfälliga regler blir permanenta om ingen äger dem.",
+  "5eb77d68d5ce44446d931a68eb394ce201db1acda27738dd7cac30366991c252": "Första regeln som matchar vinner. Resten läses aldrig."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

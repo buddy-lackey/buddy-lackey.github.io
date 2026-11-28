@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 2A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  ol, ul { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · TORSDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>2A</h1>
+  <div class="status">repetition → träning → uppgift B · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Repetition av lektion 2</td><td>30 min</td></tr>
+    <tr><td>2</td><td>TryHackMe: <em>Traffic Analysis Essentials</em></td><td>ca 2 h</td></tr>
+    <tr><td>3</td><td>Uppgift B: rita Nordviks topologi och markera klartextflöden</td><td>1,5–2 h</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>REPETITION · 30 MIN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Svara först själv. Kontrollera sedan.</p>
+    <div class="q">1. Vilket visningsfilter visar bara paket till och från <code>10.10.20.30</code>?
+      <details><summary>VISA SVAR</summary><code>ip.addr == 10.10.20.30</code></details></div>
+    <div class="q">2. Vad är skillnaden mellan fångstfilter och visningsfilter?
+      <details><summary>VISA SVAR</summary>Fångstfiltret (BPF) avgör vad som <em>sparas</em>. Det som filtreras bort är borta. Visningsfiltret avgör bara vad som <em>visas</em> av det som redan fångats.</details></div>
+    <div class="q">3. Vad heter fältet i TLS Client Hello som avslöjar domännamnet?
+      <details><summary>VISA SVAR</summary>SNI, Server Name Indication.</details></div>
+    <div class="q">4. Para ihop det osäkra protokollet med en säker ersättare: Telnet, FTP, SNMPv2c, HTTP.
+      <details><summary>VISA SVAR</summary>Telnet → SSH · FTP → SFTP/FTPS · SNMPv2c → SNMPv3 (authPriv) · HTTP → HTTPS</details></div>
+    <div class="q">5. Varför syns användarnamnet dubbelt i en Telnet-ström?
+      <details><summary>VISA SVAR</summary>Servern ekar varje tecken tillbaka till klienten. Lösenord ekas inte, men skickas ändå i klartext.</details></div>
+    <div class="q">6. Nämn två platser där en angripare kan avlyssna trafik.
+      <details><summary>VISA SVAR</summary>Samma segment (t.ex. via ARP-spoofing), en SPAN-port, Wi-Fi med känd nyckel eller en komprometterad router eller brandvägg.</details></div>
+  </div>
+
+  <h2><span class="tag">2</span>TRYHACKME · CA 2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Gör rummet <strong>Traffic Analysis Essentials</strong> på TryHackMe. Sök på namnet under <em>Search</em>.
+  </div>
+  <div class="step"><div class="n">STEG 2 · REFLEKTERA</div>
+    Rummet tar upp både <em>flödesdata</em> och <em>fullständig paketfångst</em>. Vilket av dem hade varit mest realistiskt för Nordvik att börja med, med tanke på att de har 1,5 personer på IT? Skriv 3–4 meningar.
+  </div>
+  <div class="warn">Om rummet kräver premium: meddela läraren och gör i stället HTB Academy-modulen <em>Intro to Network Traffic Analysis</em>, som är gratis.</div>
+
+  <h2><span class="tag">3</span>UPPGIFT B · 1,5–2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Rita Nordviks nät i <a href="https://app.diagrams.net" target="_blank" rel="noopener">diagrams.net</a> (gratis) eller ett annat ritverktyg. Utgå från <a href="foretaget.html" target="_blank">scenariosidan</a>. Ta med zoner (Internet, DMZ, VLAN), brandväggen, kärnswitchen och de viktigaste servrarna.
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Rita in de <strong>flöden</strong> du hittade i lektion 2: HTTP mot erp01, FTP till partnern, Telnet och SNMP mot switchen. Markera klartextflöden med en tydlig färg och en förklaring.
+  </div>
+  <div class="step"><div class="n">STEG 3</div>
+    Lägg in bilden i ditt dokument under <strong>Beskrivning av miljön</strong>. Skriv en kort bildtext.
+  </div>
+
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="t02a">
+    <label><input type="checkbox"> Jag kan svara på repetitionsfrågorna</label>
+    <label><input type="checkbox"> Jag har gjort Traffic Analysis Essentials (eller alternativet)</label>
+    <label><input type="checkbox"> Jag har ritat Nordviks topologi med klartextflöden</label>
+    <label><input type="checkbox"> Bilden finns i mitt dokument för uppgift B</label>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li><a href="https://academy.hackthebox.com/course/preview/intro-to-network-traffic-analysis" target="_blank" rel="noopener">HTB Academy: Intro to Network Traffic Analysis</a>, med fokus på tcpdump.</li>
+      <li>Öppna <code>lektion02-kontoret.pcap</code> igen och prova <em>Statistics → Conversations</em> och <em>Statistics → I/O Graphs</em>. Du kommer att ha nytta av dem i morgon.</li>
+    </ul>
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning02b.html">EGEN TRÄNING 2B → pcap-utmaning: vad har hänt med receptionsdatorn?</a>
+
+  <footer>BAALSTORM LABS // Self-study 2A</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

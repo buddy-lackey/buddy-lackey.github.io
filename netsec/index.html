@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nätverkssäkerhet // Kursöversikt</title>
+<style>
+  :root {
+    --bg: #05070a;
+    --panel: #080d0c;
+    --panel2: #0b1411;
+    --accent: #00e89d;
+    --soft: #7dffcf;
+    --text: #d8eee7;
+    --muted: #77968b;
+    --border: #163c31;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Consolas, "Courier New", monospace; line-height: 1.6; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back { font-size: 0.85rem; color: var(--muted); }
+  .kicker { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.08em; margin-top: 24px; }
+  h1 { color: var(--accent); margin: 4px 0; font-size: 1.8rem; letter-spacing: 0.04em; }
+  .status { color: var(--muted); font-size: 0.9rem; }
+  .cursor { animation: blink 1s steps(1) infinite; color: var(--accent); }
+  @keyframes blink { 50% { opacity: 0; } }
+  h2 { color: var(--soft); font-size: 1rem; letter-spacing: 0.08em; margin: 40px 0 12px; font-weight: normal; }
+  .panel { background: var(--panel); border: 1px solid var(--border); padding: 16px 20px; }
+  .legend { display: grid; gap: 8px; }
+  .tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.06em; padding: 1px 8px; border: 1px solid var(--accent); color: var(--accent); margin-right: 8px; white-space: nowrap; }
+  .tag.self { border-color: var(--soft); color: var(--soft); }
+  .tag.extra { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+  .tag.exam { border-color: var(--text); color: var(--text); }
+  .tag.bg { border-color: var(--soft); color: var(--soft); }
+
+  .week { margin-top: 32px; }
+  .week-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 10px; }
+  .week-head h3 { margin: 0; font-size: 0.95rem; letter-spacing: 0.06em; font-weight: normal; }
+  .week-head span { color: var(--muted); font-size: 0.8rem; }
+
+  .day { display: grid; grid-template-columns: 110px 1fr; gap: 14px; margin-bottom: 8px; }
+  .day .when { color: var(--muted); font-size: 0.82rem; padding-top: 12px; text-align: right; }
+  .day .when strong { display: block; color: var(--text); font-weight: normal; }
+  .card { border: 1px solid var(--border); padding: 10px 14px; background: var(--panel2); }
+  .day.lektion .card { background: var(--panel); border-left: 3px solid var(--accent); }
+  .day.exam .card { border-left: 3px solid var(--text); }
+  .card .title { font-size: 0.95rem; }
+  .card .title a, .card .title span.t { margin-left: 2px; }
+  .day.lektion .card .title .t, .day.lektion .card .title a { color: var(--accent); }
+  .card ol { margin: 6px 0 4px; padding-left: 20px; font-size: 0.85rem; }
+  .card .extra-line { font-size: 0.8rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 6px; }
+  .card .note { font-size: 0.78rem; color: var(--soft); margin-top: 4px; }
+  .card .locked { font-size: 0.72rem; color: var(--muted); float: right; }
+  @media (max-width: 640px) {
+    .day { grid-template-columns: 1fr; gap: 2px; }
+    .day .when { text-align: left; padding-top: 0; }
+  }
+  footer { margin-top: 56px; color: var(--muted); font-size: 0.78rem; border-top: 1px solid var(--border); padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../index.html">&lt; RETURN TO HOME</a>
+
+  <div class="kicker">BAALSTORM // IT-SÄKERHETSSPECIALIST</div>
+  <h1>NÄTVERKSSÄKERHET</h1>
+  <div class="status">6 veckor · 12 lektioner · 18 träningsdagar · 30 yhp<span class="cursor">_</span></div>
+
+  <h2>// SÅ HÄR ANVÄNDER DU SIDAN</h2>
+  <div class="panel legend">
+    <div>Varje dag i kursen har en egen sida. Öppna dagens sida och gör uppgifterna <strong>i ordning</strong>.</div>
+    <div><span class="tag">LEKTION</span>Lärarledd dag på skolan (6 h) i ett fast mönster: <strong>Teori 1 → Labb 1 → Teori 2 → Labb 2</strong>.</div>
+    <div><span class="tag self">EGEN TRÄNING</span>Du jobbar själv: repetition, ett träningsmoment och ett steg i inlämningsuppgiften.</div>
+    <div><span class="tag bg">LÄS FÖRE</span>Bakgrund till lektionen: förklarar begreppen och sammanhanget med exempel och tankefrågor. Läs den kvällen före, så kan lektionen ägnas åt diskussion och labbar.</div>
+    <div><span class="tag extra">ÖVERKURS</span>Frivilligt. Bara för dig som är klar och vill gå djupare.</div>
+    <div>Föreläsningar (PDF), inlämning och information om tentan finns på <strong>skolans kurshemsida</strong>.</div>
+  </div>
+
+  <h2>// SCENARIO</h2>
+  <div class="panel">Hela kursen utgår från ett fiktivt företag: <a href="foretaget.html">Nordvik Logistik AB →</a></div>
+
+  <h2>// KURSPLAN</h2>
+  <div id="schedule"></div>
+
+  <noscript><p>Schemat kräver JavaScript.</p></noscript>
+
+  <footer>
+    BAALSTORM LABS // Network Security · IDS/IPS · Firewalls · Crypto
+    <span data-note="index" style="display:none">FLAG{READ_THE_PLAN_FIRST}</span>
+  </footer>
+</main>
+
+<script>
+/* =====================================================================
+   SCHEMA – ändra kursens schema HÄR, och bara här.
+
+   Varje rad är en dag i kursen. Fält:
+     v        veckonummer i kursen (1–6)
+     dag      veckodag som visas ("Mån", "Tis" …). Flytta en dag
+              genom att bara ändra detta fält.
+     datum    (valfritt) t.ex. "2027-01-18". Visas under veckodagen.
+     typ      "lektion" | "egen" | "exam"
+     sida     filnamn för dagens sida. Byt INTE namn när dagar flyttas.
+     titel    rubrik
+     steg     de obligatoriska stegen, i ordning (helst max 3)
+     overkurs (valfritt) en rad med överkurs
+     notis    (valfritt) undantag, t.ex. "Flyttad pga studiedag"
+     oppen    true = länken är aktiv. false = visas som "öppnas senare".
+     bakgrund (valfritt) filnamn för bakgrundsmaterialet att läsa före lektionen.
+   ===================================================================== */
+const SCHEMA = [
+  // ---------------- VECKA 1 ----------------
+  { v:1, dag:"Mån", typ:"lektion", sida:"lektion01.html", oppen:true, bakgrund:"bakgrund01.html",
+    titel:"Lektion 1 – Hotbild & attacker mot nätverk",
+    steg:["Teori 1: hotbild och vanliga attacker","Labb 1: hitta angreppsytan hos Nordvik Logistik","Teori 2: försvar på djupet och inlämningsuppgift B","Labb 2: riskmatris för Nordvik"],
+    overkurs:"Hotmodellering med STRIDE" },
+  { v:1, dag:"Tis", typ:"egen", sida:"traning01a.html", oppen:true,
+    titel:"Egen träning 1A",
+    steg:["Repetition: lektion 1","Konto på TryHackMe + rummet Defensive Security Intro","Uppgift B: kom igång och beskriv Nordvik"],
+    overkurs:"Konto på HTB Academy" },
+  { v:1, dag:"Ons", typ:"lektion", sida:"lektion02.html", oppen:true, bakgrund:"bakgrund02.html",
+    titel:"Lektion 2 – Trafikanalys med Wireshark",
+    steg:["Teori 1: hur trafik ser ut på nätet","Labb 1: fånga och filtrera egen trafik","Teori 2: protokoll i klartext","Labb 2: hitta inloggningarna i kontorets trafik"],
+    overkurs:"Filtrering med tshark" },
+  { v:1, dag:"Tor", typ:"egen", sida:"traning02a.html", oppen:true,
+    titel:"Egen träning 2A",
+    steg:["Repetition: lektion 2","THM: Traffic Analysis Essentials","Uppgift B: rita Nordviks topologi med klartextflöden"],
+    overkurs:"HTB Academy: Intro to Network Traffic Analysis" },
+  { v:1, dag:"Fre", typ:"egen", sida:"traning02b.html", oppen:true,
+    titel:"Egen träning 2B + veckoavslut",
+    steg:["Pcap-utmaning: vad har hänt med receptionsdatorn?","Uppgift B: inventera tjänster och protokoll","Veckans checklista"],
+    overkurs:"Malware-Traffic-Analysis.net" },
+
+  // ---------------- VECKA 2 ----------------
+  { v:2, dag:"Mån", typ:"lektion", sida:"lektion03.html", oppen:true, bakgrund:"bakgrund03.html",
+    titel:"Lektion 3 – Lager 2-attacker & skydd",
+    steg:["Teori 1: ARP-spoofing och MITM","Labb 1: hitta angriparen i Nordviks trafik (Wireshark)","Teori 2: MAC flooding, DHCP-attacker, VLAN hopping och skydd","Labb 2: port security och DHCP snooping (Packet Tracer)"],
+    overkurs:"Dynamic ARP Inspection" },
+  { v:2, dag:"Tis", typ:"egen", sida:"traning03a.html", oppen:true,
+    titel:"Egen träning 3A",
+    steg:["Repetition: lektion 3","Bygg labbnätet i VirtualBox: pfSense, Kali och Ubuntu","ARP-spoofing i ditt eget labbnät","Uppgift B: risker i lager 2"],
+    overkurs:"HTB Academy: Intermediate Network Traffic Analysis" },
+  { v:2, dag:"Ons", typ:"lektion", sida:"lektion04.html", oppen:true, bakgrund:"bakgrund04.html",
+    titel:"Lektion 4 – Härdning & segmentering",
+    steg:["Teori 1: härdning och AAA","Labb 1: härda core-sw01 i Packet Tracer","Teori 2: VLAN, DMZ och segmentering","Labb 2: segmentera Nordviks nät med en flödesmatris"],
+    overkurs:"Granskning mot CIS Benchmark" },
+  { v:2, dag:"Tor", typ:"egen", sida:"traning04a.html", oppen:true,
+    titel:"Egen träning 4A",
+    steg:["Repetition: lektion 4","Granska Nordviks switchkonfiguration","Uppgift B: förslag på segmentering"],
+    overkurs:"THM: Windows Fundamentals 3" },
+  { v:2, dag:"Fre", typ:"egen", sida:"traning04b.html", oppen:true,
+    titel:"Egen träning 4B + veckoavslut",
+    steg:["Labbnätet: lägg till en DMZ med webbserver i pfSense","Uppgift B: skriv analysdelen, första utkast","Veckans checklista"] },
+
+  // ---------------- VECKA 3 ----------------
+  { v:3, dag:"Mån", typ:"lektion", sida:"lektion05.html", oppen:true, bakgrund:"bakgrund05.html",
+    titel:"Lektion 5 – Brandväggar",
+    steg:["Teori 1: stateless, stateful och regelordning","Labb 1: regler för DMZ:n i ditt labbnät (pfSense)","Teori 2: NGFW, regeldesign och filtrering av utgående trafik","Labb 2: granska Nordviks regelbas"],
+    overkurs:"Applikationskontroll i FortiGate" },
+  { v:3, dag:"Tis", typ:"egen", sida:"traning05a.html", oppen:true,
+    titel:"Egen träning 5A",
+    steg:["Repetition: lektion 5","Värdbrandvägg med ufw på webb01: försvar på djupet","Uppgift B: utvärdera Nordviks brandväggsregler"],
+    overkurs:"THM: Extending Your Network · samma regler i nftables" },
+  { v:3, dag:"Ons", typ:"lektion", sida:"lektion06.html", oppen:true, bakgrund:"bakgrund06.html",
+    titel:"Lektion 6 – Kryptering",
+    steg:["Teori 1: symmetrisk, asymmetrisk, hash","Labb 1: hash och kryptering med OpenSSL","Teori 2: PKI, TLS och krypterad DNS","Labb 2: egen CA och HTTPS på webb01"],
+    overkurs:"Egen CA med intermediate-certifikat · JA3/JA4" },
+  { v:3, dag:"Tor", typ:"egen", sida:"traning06a.html", oppen:true,
+    titel:"Egen träning 6A",
+    steg:["Repetition: lektion 6","THM: Encryption – Crypto 101","Uppgift B: var behövs kryptering i nätet?"],
+    overkurs:"THM: Crack the Hash" },
+  { v:3, dag:"Fre", typ:"egen", sida:"traning06b.html", oppen:true,
+    titel:"Egen träning 6B + veckoavslut",
+    steg:["Certifikatutmaning: hitta felen i sex certifikat","Uppgift B: fortsätt på analysen","Veckans checklista"] },
+
+  // ---------------- VECKA 4 ----------------
+  { v:4, dag:"Mån", typ:"lektion", sida:"lektion07.html", oppen:true, bakgrund:"bakgrund07.html",
+    titel:"Lektion 7 – VPN & säkra protokoll",
+    steg:["Teori 1: säkra protokoll (SSH, SNMPv3, TLS)","Labb 1: från Telnet till SSH med nycklar","Teori 2: VPN (IPsec, WireGuard) och zero trust","Labb 2: WireGuard-tunnel och åtkomst per tjänst"],
+    overkurs:"Härdning av TLS-konfiguration" },
+  { v:4, dag:"Tis", typ:"egen", sida:"traning07a.html", oppen:true,
+    titel:"Egen träning 7A",
+    steg:["Repetition: lektion 7","THM: Protocols and Servers 2","Uppgift B: modifiera ett säkerhetsprotokoll"],
+    overkurs:"THM: Protocols and Servers 1" },
+  { v:4, dag:"Ons", typ:"lektion", sida:"lektion08.html", oppen:true, bakgrund:"bakgrund08.html",
+    titel:"Lektion 8 – IDS / IPS",
+    steg:["Teori 1: IDS/IPS, NIDS, HIDS och NDR","Labb 1: Suricata mot kursens pcap-filer","Teori 2: signatur, anomali, Zeek och falsklarm","Labb 2: jaga i en dags Zeek-loggar"],
+    overkurs:"IPS-profil i FortiGate · JA3/JA4-fingeravtryck" },
+  { v:4, dag:"Tor", typ:"egen", sida:"traning08a.html", oppen:true,
+    titel:"Egen träning 8A",
+    steg:["Repetition: lektion 8","THM: Snort","Uppgift B: var ska IDS placeras?"] },
+  { v:4, dag:"Fre", typ:"egen", sida:"traning08b.html", oppen:true,
+    titel:"Egen träning 8B + veckoavslut",
+    steg:["Suricata i pfSense: ET-regler och tre egna regler","Uppgift B: skriv åtgärdsdelen, första utkast","Veckans checklista"] },
+
+  // ---------------- VECKA 5 ----------------
+  { v:5, dag:"Mån", typ:"lektion", sida:"lektion09.html", oppen:true, bakgrund:"bakgrund09.html",
+    titel:"Lektion 9 – Webbangrepp",
+    steg:["Teori 1: OWASP Top 10","Labb 1: SQLi, XSS och kommandoinjektion i DVWA","Teori 2: WAF och reverse proxy","Labb 2: WAF med OWASP CRS framför DVWA"],
+    overkurs:"PortSwigger Web Security Academy" },
+  { v:5, dag:"Tis", typ:"egen", sida:"traning09a.html", oppen:true,
+    titel:"Egen träning 9A",
+    steg:["Repetition: lektion 9","THM: OWASP Top 10 – 2021","Uppgift B: risker med webbservern i DMZ"],
+    overkurs:"THM: SQL Injection, XSS, OWASP Juice Shop" },
+  { v:5, dag:"Ons", typ:"lektion", sida:"lektion10.html", oppen:true, bakgrund:"bakgrund10.html",
+    titel:"Lektion 10 – Skadlig programvara & antivirus",
+    steg:["Teori 1: typer av skadlig kod","Labb 1: hashar, EICAR och VirusTotal","Teori 2: AV, EDR och sandlådor","Labb 2: hitta smittan i trafiken (DNS-tunnling)"],
+    overkurs:"YARA-regler" },
+  { v:5, dag:"Tor", typ:"egen", sida:"traning10a.html", oppen:true,
+    titel:"Egen träning 10A",
+    steg:["Repetition: lektion 10","THM: Intro to Antivirus","Uppgift B: skydd av klienter och servrar"] },
+  { v:5, dag:"Fre", typ:"egen", sida:"traning10b.html", oppen:true,
+    titel:"Egen träning 10B + veckoavslut",
+    steg:["Utred en falsk faktura: från klick till exfiltrering","Uppgift B: komplettera åtgärdsdelen","Veckans checklista"] },
+
+  // ---------------- VECKA 6 ----------------
+  { v:6, dag:"Mån", typ:"lektion", sida:"lektion11.html", oppen:true, bakgrund:"bakgrund11.html",
+    titel:"Lektion 11 – Interna hot, loggning & incidenter",
+    steg:["Teori 1: insiderhot, IOC och canaries","Labb 1: hitta överträdelsen i loggarna och lägg ut en canary","Teori 2: SIEM, NAC/802.1X och incidenthantering (NIST)","Labb 2: incident från larm till åtgärd: tidslinje och ATT&CK"],
+    overkurs:"Korrelationsregler" },
+  { v:6, dag:"Tis", typ:"egen", sida:"traning11a.html", oppen:true,
+    titel:"Egen träning 11A",
+    steg:["Repetition: lektion 11","THM: Phishing Analysis Fundamentals eller ett gratis HTB Sherlock","Uppgift B: loggning, NAC och incidentplan. Färdigställ rapporten."],
+    overkurs:"THM: Threat Hunting: Foothold" },
+  { v:6, dag:"Ons", typ:"lektion", sida:"lektion12.html", oppen:true, bakgrund:"bakgrund12.html",
+    titel:"Lektion 12 – Repetition",
+    steg:["Kursens mål: vad skiljer G från VG?","Sex repetitionsstationer, en per vecka","Provtenta (90 min)","Frågestund om uppgift B"],
+    overkurs:"Framåtblick: purple teaming med ATT&CK i cyber range" },
+  { v:6, dag:"Tor", typ:"egen", sida:"traning12a.html", oppen:true,
+    titel:"Egen träning 12A",
+    steg:["Gå igenom provtentan med facit","Uppgift B: slutgranskning mot bedömningskriterierna","Lämna in uppgift B (se kurshemsidan)"] },
+  { v:6, dag:"Fre", typ:"exam", sida:"", oppen:false,
+    titel:"Salstentamen",
+    steg:["Information finns på kurshemsidan"],
+    notis:"Datum och tid: se kurshemsidan" },
+];
+
+const VECKOTEMA = {
+  1:"GRUNDER & ANALYS", 2:"ATTACKER & INFRASTRUKTUR", 3:"BRANDVÄGGAR & KRYPTERING",
+  4:"SÄKRA PROTOKOLL & DETEKTION", 5:"WEBB & SKADLIG KOD", 6:"INTERNA HOT & AVSLUTNING"
+};
+const TAGG = { lektion:'<span class="tag">LEKTION</span>', egen:'<span class="tag self">EGEN TRÄNING</span>', exam:'<span class="tag exam">EXAMINATION</span>' };
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+const root = document.getElementById("schedule");
+[...new Set(SCHEMA.map(d => d.v))].forEach(v => {
+  const days = SCHEMA.filter(d => d.v === v);
+  const lekt = days.filter(d => d.typ === "lektion").length;
+  let html = `<section class="week"><div class="week-head"><h3>VECKA ${v} — ${esc(VECKOTEMA[v]||"")}</h3><span>${lekt} lektioner · ${days.length - lekt} övriga dagar</span></div>`;
+  days.forEach(d => {
+    const titel = d.oppen && d.sida ? `<a href="${esc(d.sida)}">${esc(d.titel)}</a>` : `<span class="t">${esc(d.titel)}</span>`;
+    const lock = d.oppen || !d.sida ? "" : `<span class="locked">öppnas senare</span>`;
+    html += `<div class="day ${d.typ}">
+      <div class="when"><strong>${esc(d.dag)}</strong>${d.datum ? esc(d.datum) : ""}</div>
+      <div class="card">${lock}
+        <div class="title">${TAGG[d.typ]||""}${titel}</div>
+        <ol>${d.steg.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+        ${d.bakgrund && d.oppen ? `<div class="extra-line"><span class="tag bg">LÄS FÖRE</span><a href="${esc(d.bakgrund)}">Bakgrund: begrepp och sammanhang inför lektionen (ca 25 min)</a></div>` : ""}
+        ${d.notis ? `<div class="note">! ${esc(d.notis)}</div>` : ""}
+        ${d.overkurs ? `<div class="extra-line"><span class="tag extra">ÖVERKURS</span>${esc(d.overkurs)}</div>` : ""}
+      </div></div>`;
+  });
+  root.insertAdjacentHTML("beforeend", html + "</section>");
+});
+console.log("// tip: kursplanen styrs av en tabell i källkoden. Läs den.");
+</script>
+</body>
+</html>

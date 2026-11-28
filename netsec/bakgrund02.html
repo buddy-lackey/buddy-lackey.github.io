@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 02 // Paket, lager och klartext</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · LÄS FÖRE LEKTION 2</div>
+  <h1><span class="tag">BAKGRUND</span>Paket, lager och klartext</h1>
+  <div class="status">läsning · ca 25 min · bygger på bakgrund 1<span class="cursor">_</span></div>
+  <p>I lektion 2 öppnar du Wireshark och tittar rakt in i nätverkstrafik, din egen och Nordviks. Det första intrycket brukar vara en vägg av rader och siffror. Den här texten förklarar vad det är du ser, så att du på lektionen kan fokusera på vad det <em>betyder</em>: vem pratar med vem, och vad kan en avlyssnare läsa?</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>förklara vad ett paket är och hur det byggs upp i lager (inkapsling)</li>
+    <li>skilja på MAC-adress, IP-adress och port, och vad var och en används till</li>
+    <li>förklara skillnaden mellan TCP och UDP, och vad en handskakning är</li>
+    <li>förklara vad "klartext" betyder och vad kryptering döljer, och inte döljer</li>
+    <li>beskriva var i ett nät någon kan avlyssna trafik</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Ett paket är ett brev i flera kuvert</a><br>
+    <a href="#k2">2. Tre sorters adresser</a><br>
+    <a href="#k3">3. TCP och UDP: samtal och vykort</a><br>
+    <a href="#k4">4. Klartext, och vad kryptering döljer</a><br>
+    <a href="#k5">5. Var kan någon lyssna?</a><br>
+    <a href="#k6">6. Sessionskakor och andra fynd</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. ETT PAKET ÄR ETT BREV I FLERA KUVERT</h2>
+  <p>När din dator skickar något över nätet, till exempel en begäran om en webbsida, delas det upp i små bitar som kallas <strong>paket</strong>. Varje paket packas i flera lager, ungefär som ett brev som läggs i ett kuvert, som läggs i ett nytt kuvert, som läggs i ännu ett.</p>
+<pre>  ┌───────────────────────────────────────────────────────────────┐
+  │ Ethernet: från MAC … till MAC …          (lager 2, lokalt)    │
+  │  ┌─────────────────────────────────────────────────────────┐  │
+  │  │ IP: från 10.10.10.23 till 10.10.20.30  (lager 3, vägen)  │  │
+  │  │  ┌───────────────────────────────────────────────────┐  │  │
+  │  │  │ TCP: från port 51234 till port 8080  (lager 4)    │  │  │
+  │  │  │  ┌─────────────────────────────────────────────┐  │  │  │
+  │  │  │  │ Data: POST /login username=anna.berg …      │  │  │  │
+  │  │  │  └─────────────────────────────────────────────┘  │  │  │
+  │  │  └───────────────────────────────────────────────────┘  │  │
+  │  └─────────────────────────────────────────────────────────┘  │
+  └───────────────────────────────────────────────────────────────┘</pre>
+  <p>Varje kuvert har en egen uppgift, och varje utrustning i nätet läser bara de kuvert den behöver. En switch tittar på det yttersta kuvertet. En router öppnar det och läser nästa. Först den mottagande datorn öppnar allt och läser själva datan. Det kallas <strong>inkapsling</strong>, och de olika kuverten kallas <strong>lager</strong>. Numren (2, 3, 4, 7) kommer från OSI-modellen, en gammal referensmodell som alla fortfarande använder när de pratar om nätverk.</p>
+  <p>Wireshark visar alla kuvert på en gång. I mittenrutan kan du fälla ut dem ett i taget. Det är därför det ser så mycket ut: du ser samma paket från alla nivåer samtidigt.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Om det innersta kuvertet, datan, är krypterat men de yttre inte är det: vad kan en avlyssnare då fortfarande läsa?
+    <details><summary>VISA ETT SVAR</summary>Allt i de yttre kuverten: vilka MAC-adresser och IP-adresser som pratar med varandra, vilka portar som används (och därmed ofta vilken typ av tjänst) och hur stora paketen är. Det är som att läsa avsändare och mottagare på ett brev utan att kunna öppna det. Det kommer tillbaka i kapitel 4.</details>
+  </div>
+
+  <h2 id="k2">// 2. TRE SORTERS ADRESSER</h2>
+  <p>Ett paket har tre sorters adresser, och de svarar på olika frågor:</p>
+  <table>
+    <tr><th>Adress</th><th>Exempel</th><th>Svarar på</th><th>Liknelse</th></tr>
+    <tr><td><strong>MAC-adress</strong> (lager 2)</td><td><code>f8:bc:12:3a:9e:51</code></td><td>Vilket nätverkskort, här på det lokala nätet?</td><td>Vilken dörr i trappuppgången brevbäraren ska lägga brevet i</td></tr>
+    <tr><td><strong>IP-adress</strong> (lager 3)</td><td><code>10.10.20.30</code></td><td>Vilken dator, var som helst i världen?</td><td>Gatuadressen, som gäller hela vägen</td></tr>
+    <tr><td><strong>Port</strong> (lager 4)</td><td><code>8080</code></td><td>Vilket program på datorn?</td><td>Vem i hushållet brevet är till</td></tr>
+  </table>
+  <p>MAC-adressen sitter i nätverkskortet och används bara på det lokala nätet. När paketet går genom en router byts MAC-adresserna ut, men IP-adresserna står kvar från start till mål. Det här blir viktigt i lektion 3, där en angripare lurar datorerna om vilken MAC-adress som hör till vilken IP-adress.</p>
+  <p>Adresserna <code>10.x.x.x</code> som Nordvik använder är <strong>privata adresser</strong>. De fungerar bara på insidan. Mot internet har Nordvik en enda publik adress, och brandväggen översätter mellan dem (NAT, som du möter i vecka 3).</p>
+  <p>Ytterligare en tjänst behövs för att det ska fungera: <strong>DNS</strong>, internets telefonkatalog. Människor skriver <code>wikipedia.org</code>, men datorn behöver en IP-adress. Därför börjar nästan varje anslutning med ett DNS-uppslag: "vilken adress har wikipedia.org?" DNS-uppslag är oftast okrypterade, och de berättar mycket om vad en dator håller på med.</p>
+
+  <h2 id="k3">// 3. TCP OCH UDP: SAMTAL OCH VYKORT</h2>
+  <p>På lager 4 finns två huvudsakliga sätt att skicka data:</p>
+  <ul>
+    <li><strong>TCP</strong> är som ett telefonsamtal. Först kopplas samtalet upp, sedan pratar man, och varje del kvitteras. Försvinner något skickas det igen. Används när allt måste komma fram: webb, e-post, filöverföring, inloggning.</li>
+    <li><strong>UDP</strong> är som att skicka vykort. Man skickar och hoppas att det kommer fram. Ingen uppkoppling, ingen kvittens. Snabbt och enkelt. Används för DNS, video, röst och mycket annat där fart är viktigare än att varje bit kommer fram.</li>
+  </ul>
+  <p>Uppkopplingen i TCP kallas <strong>handskakning</strong> och består av tre paket:</p>
+<pre>  klient → server   SYN        "Hej, kan vi prata?"
+  server → klient   SYN-ACK    "Ja, jag hör dig."
+  klient → server   ACK        "Bra, då kör vi."</pre>
+  <p>Allt som sedan skickas mellan de två, åt båda hållen, kallas en <strong>ström</strong> (stream). I Wireshark kan du högerklicka och välja <em>Follow → TCP Stream</em> för att se hela samtalet som text, i stället för som hundra separata paket. Det är det mest användbara verktyget på lektionen.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    En dator skickar SYN till port 3389 på en server men får aldrig något svar. Vad kan det betyda?
+    <details><summary>VISA ETT SVAR</summary>Att något på vägen stoppar paketet, till exempel en brandvägg, eller att servern inte finns eller inte lyssnar på den porten (då brukar den i stället svara med ett "nej", RST). Just det här, att skicka SYN och se vem som svarar, är grunden för portskanning. Du kommer att se det i vecka 3 och i 10B.</details>
+  </div>
+
+  <h2 id="k4">// 4. KLARTEXT, OCH VAD KRYPTERING DÖLJER</h2>
+  <p><strong>Klartext</strong> betyder att datan skickas precis som den är, läsbar för vem som helst som ser paketet. Många av internets äldre protokoll skapades på 1970- och 80-talen, när nätet var ett litet nätverk av universitet där alla kände varandra. Ingen tänkte på att någon kunde lyssna. Därför skickar till exempel <strong>Telnet</strong> (fjärrinloggning), <strong>FTP</strong> (filöverföring) och <strong>HTTP</strong> (webb) allt i klartext, även lösenord.</p>
+  <p>Ett klartextprotokoll är som ett vykort. Alla som hanterar det på vägen kan läsa det. Ett krypterat protokoll, som <strong>HTTPS</strong> eller <strong>SSH</strong>, är som ett förseglat brev.</p>
+  <p>Men även ett förseglat brev avslöjar en del. Kuvertet syns. Med HTTPS kan en avlyssnare fortfarande se:</p>
+  <ul>
+    <li>vilka IP-adresser som pratar med varandra, och när</li>
+    <li>DNS-uppslaget före anslutningen, om det inte också är krypterat</li>
+    <li>webbplatsens namn, som skickas i klartext i början av anslutningen (fältet <strong>SNI</strong>, <em>Server Name Indication</em>), så att servern vet vilket certifikat den ska visa</li>
+    <li>hur mycket data som skickas</li>
+  </ul>
+  <p>Det som döljs är <em>innehållet</em>: vilken sida du läste, vad du skrev i formulär, cookies och lösenord. Sådan information om trafiken, alltså vem, när, hur mycket och vart, kallas <strong>metadata</strong>. Den visar sig vara mycket användbar även för försvarare. I lektion 8 hittar du skadlig kod enbart med hjälp av metadata.</p>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Det är bara internt, så det gör inget att det är okrypterat."</strong> Om en enda dator på insidan blir smittad, eller om en besökare kommer in på nätet, kan klartext på insidan läsas. Det är ofta så angripare samlar lösenord för att ta sig vidare. Interna nät ska behandlas som om någon redan lyssnar.
+  </div>
+
+  <h2 id="k5">// 5. VAR KAN NÅGON LYSSNA?</h2>
+  <p>För att läsa trafik måste man få se paketen. I ett modernt nät är det inte självklart, eftersom en <strong>switch</strong> bara skickar varje paket till den port där mottagaren sitter. Din grannes trafik passerar alltså normalt inte din dator. Men det finns flera sätt:</p>
+  <ul>
+    <li><strong>SPAN-port</strong> (även kallad mirror-port): en administratör ställer in switchen så att den skickar en kopia av all trafik till en viss port. Används för felsökning och för övervakning (IDS, vecka 4). Det är så Nordviks IT-tekniker fångade trafiken du analyserar på lektionen.</li>
+    <li><strong>Lura switchen eller datorerna</strong>: med ARP-spoofing (lektion 3) kan en angripare få andra datorer att skicka sin trafik via angriparen.</li>
+    <li><strong>Trådlöst</strong>: Wi-Fi sänds genom luften. På ett öppet nät, eller om nyckeln är känd, kan den som är i närheten fånga trafiken.</li>
+    <li><strong>En utrustning på vägen</strong>: en router, brandvägg eller server som angriparen har tagit över ser all trafik som passerar.</li>
+  </ul>
+  <p>Wireshark har två sorters filter, och de används vid olika tidpunkter. <strong>Fångstfilter</strong> bestämmer vad som sparas medan du fångar (bra när det är mycket trafik). <strong>Visningsfilter</strong> bestämmer vad som visas av det som redan är fångat. På lektionen använder du bara visningsfilter, till exempel <code>http</code>, <code>dns</code> eller <code>ip.addr == 10.10.10.5</code>.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Nordviks IT-tekniker har en SPAN-port som ser all trafik. Är det en säkerhetsrisk eller ett säkerhetsverktyg?
+    <details><summary>VISA ETT SVAR</summary>Båda. Den behövs för felsökning och för att kunna upptäcka angrepp. Men den dator som är kopplad dit ser allt, inklusive alla lösenord i klartext, och den som tar över den datorn får samma insyn. Sådana verktyg behöver skyddas lika noga som det de övervakar. Det är ett mönster du kommer att se ofta i kursen: försvarets verktyg är också mål.</details>
+  </div>
+
+  <h2 id="k6">// 6. SESSIONSKAKOR OCH ANDRA FYND</h2>
+  <p>När du loggar in på en webbplats vill du inte skriva lösenordet för varje sida du klickar på. Därför ger servern din webbläsare en lång slumpad lapp, en <strong>sessionskaka</strong> (cookie), efter inloggningen. Webbläsaren visar upp lappen vid varje klick, och servern känner igen dig.</p>
+  <p>Lappen fungerar som en garderobslapp: den som har lappen får rocken, oavsett vem som lämnade in den. Därför är en sessionskaka nästan lika värdefull som lösenordet. Om inloggningen sker över HTTP syns både lösenordet och kakan i klartext. På lektionen hittar du en sådan kaka, <code>JSESSIONID</code>, i Nordviks trafik.</p>
+  <p>Några andra saker du kommer att stöta på:</p>
+  <ul>
+    <li><strong>URL-kodning</strong>: specialtecken i formulär skickas som <code>%</code> följt av en kod. <code>%21</code> är <code>!</code> och <code>%40</code> är <code>@</code>. Det är inte kryptering, bara ett sätt att skriva tecken som annars skulle misstolkas.</li>
+    <li><strong>SNMP</strong>: ett protokoll för att övervaka och styra nätverksutrustning. I äldre versioner är lösenordet en <em>community</em>-sträng som skickas i klartext. En community med skrivrätt (RW) låter den som känner till den ändra utrustningens inställningar.</li>
+    <li><strong>Personuppgifter i klartext</strong>: om en fil med kunders namn och adresser skickas okrypterat över internet kan det vara en brist enligt GDPR, som kräver "lämpliga tekniska åtgärder" för att skydda personuppgifter.</li>
+  </ul>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Varför kan en angripare som har fångat sessionskakan logga in utan att känna till lösenordet? Och vad borde webbplatsen göra för att minska den risken?
+    <details><summary>VISA ETT SVAR</summary>Servern kontrollerar bara att kakan är giltig, inte vem som visar upp den. Skydd: skicka allt över HTTPS så att kakan inte kan avlyssnas, sätt flaggan <code>Secure</code> så att kakan aldrig skickas okrypterat, låt sessioner gå ut efter en tid och skapa en ny kaka vid varje inloggning. Du möter cookie-flaggorna igen i lektion 9.</details>
+  </div>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Vilket lager, och vilken adress, används för att leverera ett paket till rätt <em>program</em> på en dator?</p>
+    <details><summary>VISA SVAR</summary>Lager 4, porten.</details>
+    <p>2. Varför använder DNS oftast UDP och inte TCP?</p>
+    <details><summary>VISA SVAR</summary>Ett DNS-uppslag är en liten fråga och ett litet svar. Det går snabbare att skicka ett vykort än att först koppla upp ett samtal. Om svaret inte kommer frågar datorn helt enkelt igen.</details>
+    <p>3. Nämn tre saker en avlyssnare kan se om ett HTTPS-besök.</p>
+    <details><summary>VISA SVAR</summary>Till exempel IP-adresserna, webbplatsens namn (SNI), DNS-uppslaget, tidpunkten och datamängden.</details>
+    <p>4. Vad är en SPAN-port?</p>
+    <details><summary>VISA SVAR</summary>En switchport som får en kopia av trafiken från andra portar eller VLAN, för felsökning och övervakning.</details>
+    <p>5. Är <code>Sommar2026%21</code> krypterat?</p>
+    <details><summary>VISA SVAR</summary>Nej. Det är URL-kodat. <code>%21</code> är bara ett utropstecken. Lösenordet är <code>Sommar2026!</code>.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://www.wireshark.org/docs/wsug_html_chunked/ChapterIntroduction.html" target="_blank" rel="noopener">Wireshark User's Guide, kapitel 1</a>: vad programmet gör och hur fönstret är uppbyggt.</li>
+    <li>Installera Wireshark på din dator före lektionen och starta en fångst i en minut. Hur många olika protokoll ser du under <em>Statistics → Protocol Hierarchy</em>?</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b02">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion02.html">LEKTION 2 → Trafikanalys med Wireshark</a>
+
+  <footer>BAALSTORM LABS // Background 02 · Packets · Layers · Cleartext</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

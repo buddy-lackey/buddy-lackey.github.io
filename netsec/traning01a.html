@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 1A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · TISDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>1A</h1>
+  <div class="status">repetition → träning → uppgift B · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Repetition av lektion 1</td><td>30 min</td></tr>
+    <tr><td>2</td><td>Konto på TryHackMe och rummet <em>Defensive Security Intro</em></td><td>ca 2 h</td></tr>
+    <tr><td>3</td><td>Uppgift B: kom igång och beskriv Nordvik</td><td>1,5–2 h</td></tr>
+  </table>
+  <p style="font-size:.85rem;color:var(--muted)">Gör momenten i ordning. Om du kör fast: anteckna frågan och ta upp den på onsdagens lektion.</p>
+
+  <!-- 1 -->
+  <h2><span class="tag">1</span>REPETITION · 30 MIN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Svara först med egna ord, utan att titta. Kontrollera sedan.</p>
+    <div class="q">1. Vad är skillnaden mellan ett <em>hot</em>, en <em>svaghet</em> och en <em>risk</em>?
+      <details><summary>VISA SVAR</summary><strong>Hot</strong>: något som kan orsaka skada (t.ex. ransomware-grupp). <strong>Svaghet</strong>: en brist som hotet kan utnyttja (t.ex. öppen RDP). <strong>Risk</strong>: sannolikheten att hotet utnyttjar svagheten × konsekvensen.</details></div>
+    <div class="q">2. Nämn tre vägar in hos Nordvik som kan nås direkt från internet.
+      <details><summary>VISA SVAR</summary>RDP till erp01, FortiGate/VPN, kundportalen och e-posten (nätfiske). Konsultens åtkomst räknas också.</details></div>
+    <div class="q">3. Vad betyder försvar på djupet? Ge ett exempel med två lager för samma risk.
+      <details><summary>VISA SVAR</summary>Flera oberoende skyddslager. Exempel för RDP-risken: (1) stäng portforwarden och kräv VPN med MFA (perimeter), och (2) begränsa och logga inloggningar på erp01 (värd och upptäckt).</details></div>
+    <div class="q">4. Varför bedömer två personer samma risk olika?
+      <details><summary>VISA SVAR</summary>De har olika antaganden om sannolikhet och om vad som är viktigt för verksamheten. Därför ska bedömningen alltid motiveras.</details></div>
+    <div class="q">5. Vad står C, I och A för? Vilken eller vilka drabbas av ransomware med dubbel utpressning?
+      <details><summary>VISA SVAR</summary>Konfidentialitet, integritet och tillgänglighet. Ransomware med dubbel utpressning slår mot tillgängligheten (filerna krypteras) och konfidentialiteten (datan läcker).</details></div>
+    <div class="q">6. Vad är skillnaden mellan en taktik och en teknik i MITRE ATT&amp;CK?
+      <details><summary>VISA SVAR</summary>En taktik är angriparens mål i ett steg, till exempel <em>Initial Access</em>. En teknik är hur målet nås, till exempel <code>T1133</code> External Remote Services (RDP till erp01).</details></div>
+    <div class="q">7. Varför är "saknar loggning" egentligen inte en risk i sig?
+      <details><summary>VISA SVAR</summary>Det är en svaghet som gör alla andra risker värre, eftersom intrång inte upptäcks. Det saknas ett lager för <em>upptäckt</em>.</details></div>
+  </div>
+
+  <!-- 2 -->
+  <h2><span class="tag">2</span>TRYHACKME · CA 2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Skapa ett <strong>gratis</strong> konto på <a href="https://tryhackme.com" target="_blank" rel="noopener">tryhackme.com</a>. Använd gärna din skolmejl. Du behöver <em>inte</em> betala för något i kursen.
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Gör rummet <a href="https://tryhackme.com/room/defensivesecurityintro" target="_blank" rel="noopener">Defensive Security Intro</a>. Gå igenom alla tasks.
+  </div>
+  <div class="step"><div class="n">STEG 3 · REFLEKTERA</div>
+    Rummet beskriver bland annat SOC, Threat Intelligence och Incident Response. Vilken av dem hade Nordvik behövt mest? Skriv 3–4 meningar och spara dem.
+  </div>
+  <div class="warn">Om rummet kräver premium: meddela läraren. Alternativet är att läsa <a href="https://attack.mitre.org/tactics/TA0001/" target="_blank" rel="noopener">MITRE ATT&amp;CK – Initial Access</a> och koppla tre tekniker till Nordvik.</div>
+
+  <!-- 3 -->
+  <h2><span class="tag">3</span>UPPGIFT B · 1,5–2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Läs uppgiftsbeskrivningen och bedömningskriterierna för inlämningsuppgift B på <strong>kurshemsidan</strong>.
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Skapa ditt dokument med rubrikerna från uppgiftsbeskrivningen. Lägg upp det där du inte kan tappa bort det (t.ex. OneDrive).
+  </div>
+  <div class="step"><div class="n">STEG 2B · DITT EGET NORDVIK</div>
+    Du får en länk till ditt eget Nordvik-paket av läraren. Ladda ner det, packa upp det och läs <code>LASMIG.txt</code>. Skriv din <strong>variantkod</strong> (fem tecken) på rapportens första sida. Filerna analyserar du från och med vecka 2. Dela inte paketet med någon.
+  </div>
+  <div class="step"><div class="n">STEG 3</div>
+    Skriv avsnittet <strong>Beskrivning av miljön</strong> med egna ord (ca ½ sida): vad Nordvik gör, vad som är viktigast för verksamheten och hur nätet är uppbyggt. Använd <a href="foretaget.html" target="_blank">scenariosidan</a>.
+  </div>
+  <div class="step"><div class="n">STEG 4</div>
+    Klistra in din lista över vägar in och riskmatrisen från lektion 1 som <em>råmaterial</em> sist i dokumentet. Du bearbetar dem senare.
+  </div>
+
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="t01a">
+    <label><input type="checkbox"> Jag kan svara på repetitionsfrågorna utan att titta</label>
+    <label><input type="checkbox"> Jag har ett TryHackMe-konto och har gjort Defensive Security Intro</label>
+    <label><input type="checkbox"> Jag har läst uppgift B och skapat mitt dokument</label>
+    <label><input type="checkbox"> Jag har hämtat mitt Nordvik-paket och skrivit variantkoden i dokumentet</label>
+    <label><input type="checkbox"> Jag har skrivit "Beskrivning av miljön"</label>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>Skapa ett gratis konto på <a href="https://academy.hackthebox.com" target="_blank" rel="noopener">HTB Academy</a> och titta på modulen <em>Intro to Network Traffic Analysis</em>. Den passar bra inför lektion 2.</li>
+      <li>Installera Wireshark redan nu och fånga lite av din egen trafik.</li>
+    </ul>
+  </div>
+
+  <h2>// NÄSTA</h2>
+  <a class="next" href="lektion02.html">LEKTION 2 (onsdag) → Trafikanalys med Wireshark. Installera Wireshark innan!</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund02.html">Bakgrund 2: Paket, lager och klartext</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 1A</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

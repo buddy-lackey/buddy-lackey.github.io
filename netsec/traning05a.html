@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 5A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · TISDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>5A</h1>
+  <div class="status">repetition → värdbrandvägg → uppgift B · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Repetition av lektion 5</td><td>30 min</td></tr>
+    <tr><td>2</td><td>Värdbrandvägg med <code>ufw</code> på webb01</td><td>ca 2 h</td></tr>
+    <tr><td>3</td><td>Uppgift B: utvärdera Nordviks brandväggsregler</td><td>1,5–2 h</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>REPETITION · 30 MIN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Svara först själv. Kontrollera sedan.</p>
+    <div class="q">1. Varför behöver en stateful brandvägg ingen regel för svarstrafiken?
+      <details><summary>VISA SVAR</summary>Den sparar varje tillåten anslutning i en tillståndstabell. Paket som hör till en känd anslutning släpps igenom utan att reglerna läses igen.</details></div>
+    <div class="q">2. Vad är en skuggad regel? Ge ett exempel från Nordviks regelbas.
+      <details><summary>VISA SVAR</summary>En regel som aldrig kan träffa eftersom en regel högre upp matchar samma trafik först. Exempel: regel 12 (blockera RDP) står efter regel 3 (tillåt RDP).</details></div>
+    <div class="q">3. På vilket gränssnitt i pfSense skriver man regeln för trafik från DMZ till internet?
+      <details><summary>VISA SVAR</summary>På DMZ-fliken, där trafiken kommer in i brandväggen.</details></div>
+    <div class="q">4. Varför ska utgående trafik filtreras? Koppla till träning 2B.
+      <details><summary>VISA SVAR</summary>Skadlig kod behöver ta sig ut för att få instruktioner, skicka data och ladda ner mer kod. I 2B nådde receptionsdatorn sin C2-server eftersom Kontor fick nå hela internet.</details></div>
+    <div class="q">5. Nämn två saker en NGFW kan göra som en traditionell brandvägg inte kan.
+      <details><summary>VISA SVAR</summary>Känna igen applikationer oberoende av port, regler per användare, IPS, webbfilter, antivirus och TLS-inspektion.</details></div>
+  </div>
+
+  <h2><span class="tag">2</span>VÄRDBRANDVÄGG PÅ WEBB01 · CA 2 H</h2>
+  <p style="font-size:.88rem">pfSense skyddar gränsen mellan zonerna. Nu lägger du till ett skydd på själva servern, så att den klarar sig även om något i pfSense blir fel.</p>
+
+  <div class="step"><div class="n">STEG 1 · 20 MIN · VAD SER EN ANGRIPARE?</div>
+    Från Kali, skanna webb01:
+<pre>nmap -sV 192.168.50.10</pre>
+    Vilka portar är öppna? Vilka program och versioner ser du?
+    <details><summary>VISA SVAR</summary>Port 22 (OpenSSH) och port 80 (nginx), med versionsnummer. Det är exakt den information en angripare använder för att leta efter kända sårbarheter. Kom ihåg: skanna bara system som du äger eller har tillstånd att skanna.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 30 MIN · GRUNDREGLER</div>
+    På webb01:
+<pre>sudo ufw status verbose                  # inaktiv från början
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw logging on
+sudo ufw enable
+sudo ufw status numbered</pre>
+    <div class="warn">Om du är inloggad på webb01 via SSH: se till att SSH-regeln finns <strong>innan</strong> du kör <code>ufw enable</code>. Annars stänger du ute dig själv. Händer det: logga in i VirtualBox-fönstret i stället.</div>
+    Kör <code>nmap -sV 192.168.50.10</code> från Kali igen. Har något ändrats?
+    <details><summary>VISA SVAR</summary>Port 22 och 80 är fortfarande öppna, eftersom Kali ligger i <code>192.168.1.0/24</code> och är tillåten. Men titta på raden <em>Not shown</em>: de övriga portarna var tidigare <em>closed</em> (servern svarade att inget lyssnade) och är nu <em>filtered</em> (inget svar alls). ufw kastar paketen tyst, så en angripare får veta mindre.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2B · 15 MIN · HUR NMAP FRÅGAR</div>
+    nmap avgör portens status utifrån vilket svar som kommer tillbaka:
+    <table>
+      <tr><th>Skanning</th><th>Skickar</th><th>Svar → status</th></tr>
+      <tr><td>Connect (<code>-sT</code>)</td><td>Hela handskakningen, sedan avslut</td><td>SYN-ACK → <em>open</em> · RST → <em>closed</em> · inget → <em>filtered</em></td></tr>
+      <tr><td>SYN (<code>-sS</code>, kräver sudo)</td><td>Bara SYN, och RST i stället för ACK</td><td>Samma, men anslutningen blir aldrig klar, så programmet på servern loggar den sällan</td></tr>
+      <tr><td>NULL, FIN, Xmas (<code>-sN -sF -sX</code>)</td><td>Paket med konstiga flaggor</td><td>RST → <em>closed</em> · inget → <em>open|filtered</em></td></tr>
+    </table>
+    Starta Wireshark på Kali med filtret <code>tcp.port == 22</code> och kör:
+<pre>nmap -sT -p 22 192.168.50.10
+sudo nmap -sS -p 22 192.168.50.10</pre>
+    Hur skiljer sig paketen åt?
+    <details><summary>VISA SVAR</summary><code>-sT</code> gör hela handskakningen (SYN, SYN-ACK, ACK) och stänger sedan. <code>-sS</code> svarar på SYN-ACK med RST, så anslutningen blir aldrig färdig. Utan sudo kör nmap alltid <code>-sT</code>, eftersom det krävs root för att skicka egna råa paket. Ett IDS ser båda, men en SYN-skanning syns sällan i serverprogrammets egen logg.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · SMALARE SSH</div>
+    SSH ska bara gå att nå från Kali, inte från hela LAN.
+<pre>sudo ufw status numbered
+sudo ufw delete &lt;numret på SSH-regeln&gt;
+sudo ufw allow from &lt;kalis ip&gt; to any port 22 proto tcp</pre>
+    Varför är det rimligt att begränsa SSH men inte port 80?
+    <details><summary>VISA SVAR</summary>Port 80 är en tjänst som ska nås av alla som ska se webbplatsen. SSH är en administrationsväg och ska bara nås av administratörer, samma princip som ACL:en på vty-linjerna i lektion 4.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 25 MIN · UTGÅENDE TRAFIK</div>
+    Nu filtrerar du även det som webb01 själv skickar ut:
+<pre>sudo ufw default deny outgoing
+sudo ufw allow out to 192.168.50.1 port 53
+sudo ufw allow out 80/tcp
+sudo ufw allow out 443/tcp</pre>
+    Testa: <code>sudo apt update</code>, <code>resolvectl query example.com</code> och <code>ping -c 2 8.8.8.8</code>. Vad fungerar och varför?
+    <details><summary>VISA SVAR</summary>DNS och <code>apt update</code> fungerar. Ping fungerar inte, eftersom ICMP inte är tillåtet ut. Nu stoppas fel trafik på <strong>två</strong> ställen: först i webb01 och sedan i pfSense.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 15 MIN · UNDER HUVEN OCH I LOGGEN</div>
+<pre>sudo nft list ruleset | less       # så ser ufw:s regler ut i kärnan
+sudo tail -n 20 /var/log/ufw.log  # blockerade försök</pre>
+    <code>ufw</code> är bara ett enklare gränssnitt. Reglerna hamnar i Linuxkärnans brandvägg (<code>nftables</code>). Hitta en rad i loggen med <code>[UFW BLOCK]</code> och förklara vad som stoppades.
+  </div>
+  <div class="step"><div class="n">STEG 6 · 10 MIN · SPARA</div>
+    Stäng av VM:arna och ta en ögonblicksbild som heter <code>vecka3-ufw</code>.
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    pfSense stoppar redan trafik från DMZ till LAN. Varför ska webb01 ändå ha en egen brandvägg? Ge minst två skäl.
+    <details><summary>REVEAL DISCUSSION</summary>
+      <ul style="margin:0">
+        <li><strong>Inom samma zon</strong> passerar trafiken aldrig pfSense. Om Nordvik har två servrar i DMZ:n och den ena tas över, är det bara värdbrandväggen som skyddar den andra.</li>
+        <li><strong>Fel i nätverksbrandväggen</strong> händer, som när du bytte ordning på reglerna i lektion 5. Då skyddar det andra lagret.</li>
+        <li>Om servern <strong>flyttas</strong> till ett annat nät eller till molnet följer skyddet med.</li>
+      </ul>
+      Det är försvar på djupet. I ett zero trust-tänk litar man inte ens på trafik från samma zon.
+    </details>
+  </div>
+
+  <h2><span class="tag">3</span>UPPGIFT B · 1,5–2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Lägg in din granskning av Nordviks regelbas från lektion 5 i dokumentet. De allvarligaste problemen hör hemma under <strong>Analys</strong>, med regel-ID som belägg.
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Lägg in din nya regelbas under <strong>Åtgärder</strong>. Skriv en kort motivering för de tre viktigaste ändringarna och en plan för hur de ska införas utan att ERP-systemet stannar.
+  </div>
+  <div class="step"><div class="n">STEG 3</div>
+    Föreslå var Nordvik bör ha <strong>värdbrandväggar</strong>. Gäller det alla datorer eller bara vissa servrar? Motivera.
+  </div>
+
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="t05a">
+    <label><input type="checkbox"> Jag kan svara på repetitionsfrågorna</label>
+    <label><input type="checkbox"> webb01 har ufw med deny incoming, SSH bara från Kali och filtrerad utgående trafik</label>
+    <label><input type="checkbox"> Jag har sett ufw:s regler i nftables och en blockering i loggen</label>
+    <label><input type="checkbox"> Jag kan förklara varför både nätverks- och värdbrandvägg behövs</label>
+    <label><input type="checkbox"> Uppgift B: granskning, ny regelbas och förslag på värdbrandväggar</label>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>TryHackMe: <strong>Extending Your Network</strong>. NAT, portöppningar, brandväggar och VPN.</li>
+      <li>Skriv samma regler direkt i <code>nftables</code>. Stäng av ufw (<code>sudo ufw disable</code>) och skapa <code>/etc/nftables.conf</code>:
+<pre>table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif lo accept
+    ip saddr &lt;kalis ip&gt; tcp dport 22 accept
+    tcp dport { 80, 443 } accept
+  }
+}</pre>
+        Ladda med <code>sudo nft -f /etc/nftables.conf</code>. Vad händer om du tar bort raden med <code>ct state</code>? Varför?</li>
+    </ul>
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="lektion06.html">LEKTION 6 (onsdag) → Kryptering</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund06.html">Bakgrund 6: Kryptering utan matematik</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 5A · Host firewall</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

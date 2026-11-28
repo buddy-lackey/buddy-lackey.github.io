@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 4B // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · FREDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>4B</h1>
+  <div class="status">labbnätet → uppgift B → veckoavslut · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Labbnätet: lägg till en DMZ med en webbserver</td><td>ca 1,5 h</td></tr>
+    <tr><td>2</td><td>Uppgift B: skriv analysdelen, första utkast</td><td>2–2,5 h</td></tr>
+    <tr><td>3</td><td>Veckans checklista</td><td>20 min</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>LABBNÄTET: EN DMZ · CA 1,5 H</h2>
+  <p style="font-size:.88rem">Du bygger vidare på labbnätet från träning 3A. Efter idag ser det ut så här, och på måndag skriver du brandväggsreglerna:</p>
+  <pre>                 Internet
+                    │
+              ┌─────┴─────┐
+              │  pfSense  │
+              └──┬─────┬──┘
+     LAN 192.168.1.0/24  DMZ 192.168.50.0/24
+     "labbnat"     │     │  "dmz"
+               [ Kali ] [ Ubuntu = webb01 ]</pre>
+
+  <div class="step"><div class="n">STEG 1 · 10 MIN · WEBBSERVER PÅ UBUNTU</div>
+    Medan Ubuntu fortfarande sitter i <code>labbnat</code> och når internet:
+<pre>sudo apt update && sudo apt install -y nginx
+echo "&lt;h1&gt;webb01 i labbnätets DMZ&lt;/h1&gt;" | sudo tee /var/www/html/index.html</pre>
+    Stäng sedan av Ubuntu.
+  </div>
+  <div class="step"><div class="n">STEG 2 · 10 MIN · ETT NYTT NÄT I VIRTUALBOX</div>
+    <ul>
+      <li>Stäng av pfSense. Aktivera <strong>Adapter 3</strong> som Internt nätverk med namnet <code>dmz</code>.</li>
+      <li>Ändra Ubuntus <strong>Adapter 1</strong> till Internt nätverk <code>dmz</code>.</li>
+      <li>Starta pfSense och Kali. Vänta med Ubuntu.</li>
+    </ul>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 30 MIN · PFSENSE WEBBGRÄNSSNITT</div>
+    <ol>
+      <li>Öppna <code>https://192.168.1.1</code> i Firefox på Kali. Godkänn certifikatvarningen. Den beror på att pfSense använder ett självsignerat certifikat.</li>
+      <li>Logga in med standardinloggningen (står i <a href="https://docs.netgate.com/pfsense/en/latest/usermanager/defaults.html" target="_blank" rel="noopener">pfSense-dokumentationen</a>). Gå igenom guiden med standardval, men sätt <em>Hostname</em> till <code>fw-KOD</code> (din variantkod), och <strong>byt administratörslösenordet</strong> när guiden frågar. Namnet syns sedan i webbgränssnittet och ska finnas med i skärmbilderna i uppgift B.</li>
+      <li><em>Interfaces → Assignments</em>: lägg till det nya nätverkskortet (troligen <code>em2</code>) som <code>OPT1</code>.</li>
+      <li>Klicka på <code>OPT1</code>: bocka i <em>Enable</em>, sätt <em>Description</em> till <code>DMZ</code>, <em>IPv4 Configuration Type</em> till <em>Static IPv4</em> och adressen <code>192.168.50.1/24</code>. Spara och klicka <em>Apply Changes</em>.</li>
+      <li><em>Services → DHCP Server → DMZ</em>: aktivera med adresser från <code>192.168.50.100</code> till <code>192.168.50.150</code>. Spara.</li>
+    </ol>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 20 MIN · TESTA</div>
+    Starta Ubuntu och kontrollera med <code>ip a</code> att den har fått en adress i <code>192.168.50.0/24</code>. Testa sedan:
+    <table>
+      <tr><th>Från</th><th>Kommando</th><th>Fungerar?</th></tr>
+      <tr><td>Kali (LAN)</td><td><code>curl http://192.168.50.&lt;x&gt;</code></td><td></td></tr>
+      <tr><td>Ubuntu (DMZ)</td><td><code>ping -c 2 192.168.50.1</code></td><td></td></tr>
+      <tr><td>Ubuntu (DMZ)</td><td><code>ping -c 2 &lt;kalis ip&gt;</code></td><td></td></tr>
+      <tr><td>Ubuntu (DMZ)</td><td><code>curl -I http://neverssl.com</code></td><td></td></tr>
+    </table>
+    Titta sedan på <em>Firewall → Rules</em>, flikarna <em>LAN</em> och <em>DMZ</em>. Förklara resultatet.
+    <details><summary>VISA SVAR</summary>
+      Bara det första testet fungerar. LAN-fliken har en regel som installationen skapade: <em>Default allow LAN to any</em>. DMZ-fliken är tom, och i pfSense betyder en tom regellista att <strong>allt blockeras</strong>. Ubuntu kan alltså inte starta en enda anslutning, inte ens ping mot sin egen gateway.<br>
+      Ändå kommer svaret från webbservern tillbaka till Kali. Brandväggen är <strong>stateful</strong>: den minns att Kali startade anslutningen och släpper igenom svaret.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 10 MIN · SPARA</div>
+    Skriv <strong>inga regler</strong> för DMZ ännu. Det gör du på måndag. Stäng av alla maskiner och ta en ögonblicksbild som heter <code>vecka2</code>.
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Är det bra eller dåligt att DMZ:n inte kan nå något alls? Tänk på vad en webbserver behöver göra i verkligheten.
+    <details><summary>REVEAL DISCUSSION</summary>
+      Som startläge är det bra: neka allt och öppna bara det som behövs. Men en webbserver behöver till exempel uppdateringar, DNS och kanske en databas. Varje sådant behov blir en regel med så smalt mål och så få portar som möjligt. Det är precis det du gör i lektion 5, med din flödesmatris som underlag.
+    </details>
+  </div>
+
+  <h2><span class="tag">2</span>UPPGIFT B: ANALYSDELEN · 2–2,5 H</h2>
+  <div class="step"><div class="n">STEG 1 · SAMLA</div>
+    Gå igenom allt du har sparat under två veckor: vägarna in och riskmatrisen (lektion 1), klartextfynden (lektion 2), incidenten (träning 2B), lager 2-riskerna (3A), konfigurationsgranskningen (4A) och flödesmatrisen (lektion 4).
+  </div>
+  <div class="step"><div class="n">STEG 1B · DITT EGET NORDVIK</div>
+    Gå igenom de tre filerna i ditt paket med samma metoder som i labbarna: switchkonfigurationen som i 4A, brandväggsreglerna som i lektion 5 (läs uppifrån och ned) och trafikfångsten som i lektion 2 och 2B. Det finns fem brister. Varje brist du hittar blir ett fynd med belägg från dina egna filer.
+  </div>
+  <div class="step"><div class="n">STEG 2 · SKRIV</div>
+    Skriv ett första utkast av <strong>Analys</strong>. Välj de <strong>6–8 viktigaste fynden</strong> och ordna dem efter risk, högst först. Skriv varje fynd på samma sätt:
+<pre>### Fynd 1: RDP till erp01 är öppet mot internet
+Belägg:      Scenariot: portöppning 3389 sedan 2022. Ingen MFA.
+Risk:        Sannolikhet 5 × konsekvens 5 = 25
+Konsekvens:  Ransomware i ERP-systemet stoppar leveranserna.
+Åtgärd:      (skrivs i nästa del) VPN med MFA, stäng portöppningen.</pre>
+    <p style="font-size:.85rem;margin-bottom:0"><strong>Belägg</strong> är det som skiljer en analys från en gissning. Hänvisa till vad du faktiskt har sett: en pcap, en konfigurationsrad eller scenariot.</p>
+  </div>
+  <div class="step"><div class="n">STEG 3 · LÄS IGENOM</div>
+    Läs texten som om du vore Nordviks VD. Förstår man vad som är viktigast och varför? Stryk teknisk jargong som inte behövs.
+  </div>
+  <div class="step"><div class="n">STEG 4 · AVSTÄMNING 1</div>
+    Lämna in ditt utkast som PDF enligt kurshemsidan, med filnamnet <code>UppgiftB_Efternamn_Fornamn.pdf</code>. Utkastet betygsätts inte, men det ska lämnas in. Du får kort återkoppling.
+  </div>
+
+  <h2><span class="tag">3</span>VECKANS CHECKLISTA · 20 MIN</h2>
+  <div class="panel check" data-check="v02">
+    <label><input type="checkbox"> Jag kan förklara ARP-spoofing och känna igen det i Wireshark</label>
+    <label><input type="checkbox"> Jag kan förklara och konfigurera port security och DHCP snooping, och förklara VLAN hopping</label>
+    <label><input type="checkbox"> Jag kan härda en switch: secret, SSH, ACL på vty, tidsgränser och loggning</label>
+    <label><input type="checkbox"> Jag kan förklara zoner, DMZ och varför VLAN inte räcker, och göra en flödesmatris</label>
+    <label><input type="checkbox"> Mitt labbnät har LAN och DMZ och ögonblicksbilden "vecka2"</label>
+    <label><input type="checkbox"> Uppgift B: lager 2-risker, segmenteringsförslag och ett första utkast av analysen</label>
+    <label><input type="checkbox"> Uppgift B: fynden från mitt eget paket finns med, och utkastet är inlämnat (avstämning 1)</label>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Kan du inte bocka i allt? Skriv ner vad som saknas och ta upp det på måndagens lektion.</p>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>Kör Wireshark på Kali och fånga trafiken när du öppnar pfSense webbgränssnitt. Vilken TLS-version används? Vad står i certifikatet?</li>
+      <li>Lägg till en <em>alias</em> i pfSense (<em>Firewall → Aliases</em>) som heter <code>WEBB01</code> och pekar på Ubuntus adress. Du har nytta av den på måndag.</li>
+    </ul>
+  </div>
+
+  <h2>// NÄSTA VECKA</h2>
+  <a class="next" href="lektion05.html">LEKTION 5 (måndag) → Brandväggar</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund05.html">Bakgrund 5: Hur en brandvägg tänker</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 4B · DMZ</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

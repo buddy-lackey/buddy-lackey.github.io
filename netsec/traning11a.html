@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 11A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · TISDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>11A</h1>
+  <div class="status">repetition → tryhackme → uppgift B · ca 5,5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Repetition av lektion 11</td><td>30 min</td></tr>
+    <tr><td>2</td><td>TryHackMe: <em>Phishing Analysis Fundamentals</em>, eller ett gratis Sherlock på Hack The Box</td><td>ca 2 h</td></tr>
+    <tr><td>3</td><td>Uppgift B: loggning, åtkomst och incidentplan. Färdigställ rapporten.</td><td>3 h</td></tr>
+  </table>
+  <p style="font-size:.88rem;color:var(--muted)">Det här är den sista dagen med nytt innehåll i uppgift B. På torsdag granskar du rapporten mot bedömningskriterierna och lämnar in.</p>
+
+  <h2><span class="tag">1</span>REPETITION · 30 MIN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Svara först själv. Kontrollera sedan.</p>
+    <div class="q">1. Ge ett exempel på en illvillig, en oaktsam och en komprometterad insider hos Nordvik.
+      <details><summary>VISA SVAR</summary>Illvillig: jlind som tar med sig kundmapparna. Oaktsam: lösenordsfilen i Gemensamt. Komprometterad: kontot erpkonsult som togs över via RDP.</details></div>
+    <div class="q">2. Varför ger en canary så få falsklarm?
+      <details><summary>VISA SVAR</summary>Ingen behörig har anledning att röra den. Varje larm är därför värt att undersöka. Det löser en stor del av basfrekvensproblemet från lektion 8.</details></div>
+    <div class="q">3. Varför gick erp01:s klocka inte att lita på, och vad är åtgärden?
+      <details><summary>VISA SVAR</summary>erp01 synkade inte tiden, och klockan gick nästan sex minuter efter. Alla servrar och nätverksenheter ska synka mot samma tidskälla med NTP. Annars går det inte att lägga ihop loggar till en tidslinje.</details></div>
+    <div class="q">4. Vilka är de tre rollerna i 802.1X? Varför är MAB svagare?
+      <details><summary>VISA SVAR</summary>Supplicant (datorn), authenticator (switchen eller accesspunkten) och authentication server (RADIUS). MAB släpper in enheter efter MAC-adress, och en MAC-adress kan förfalskas.</details></div>
+    <div class="q">5. Vilka är incidenthanteringens fyra faser? Inom hur lång tid ska IMY ha en anmälan?
+      <details><summary>VISA SVAR</summary>Förberedelse, upptäckt och analys, begränsning/utrotning/återställning, efterarbete. En personuppgiftsincident ska anmälas till IMY inom 72 timmar från att man fick kännedom om den.</details></div>
+  </div>
+
+  <h2><span class="tag">2</span>TRYHACKME ELLER HACK THE BOX · CA 2 H</h2>
+  <div class="step"><div class="n">ALTERNATIV A · TRYHACKME</div>
+    Gör rummet <strong>Phishing Analysis Fundamentals</strong>. Du lär dig läsa e-postrubriker och hitta tecknen på nätfiske, alltså det första steget i incidenten i 10B.
+  </div>
+  <div class="step"><div class="n">ALTERNATIV B · HACK THE BOX SHERLOCK</div>
+    Logga in på <a href="https://app.hackthebox.com/sherlocks" target="_blank" rel="noopener">Hack The Box → Sherlocks</a>, filtrera på <em>Free</em> och välj ett Sherlock med svårighetsgraden <em>Very Easy</em> eller <em>Easy</em>. Ett Sherlock är en utredning med loggar eller en trafikfångst, precis som igår.
+  </div>
+  <div class="step"><div class="n">REFLEKTERA</div>
+    Skriv fem meningar: vilka loggkällor behövdes för att lösa uppgiften, och vilken av dem saknas hos Nordvik idag?
+  </div>
+  <div class="warn">Om ingen av dem är gratis: meddela läraren och gör i stället en utredning på <a href="https://cyberdefenders.org/blueteam-ctf-challenges/" target="_blank" rel="noopener">CyberDefenders</a> (filtrera på gratis och lätt).</div>
+
+  <h2><span class="tag">3</span>UPPGIFT B · 3 H</h2>
+  <div class="step"><div class="n">STEG 1 · LOGGNING OCH ÖVERVAKNING · 45 MIN</div>
+    Lägg till ett avsnitt i åtgärdsdelen. Svara på:
+    <ul>
+      <li>Vilka källor ska loggas centralt? Använd listan i lektion 11, del 2.</li>
+      <li>Hur hålls tiden lika överallt (NTP)? Hur länge sparas loggarna, och hur skyddas de mot radering?</li>
+      <li>Vem läser larmen, även på natten? Egen personal, jour eller en extern SOC-tjänst?</li>
+      <li>Korrelationsregeln från labb 1 och dina tre canaries från steg 9.</li>
+    </ul>
+  </div>
+  <div class="step"><div class="n">STEG 2 · ÅTKOMST TILL NÄTET · 30 MIN</div>
+    Föreslå NAC för Nordvik: 802.1X på switchportar i kontoret, WPA2/WPA3-Enterprise i stället för den delade nyckeln på <code>NV-Lager</code>, och vad som händer med skrivare, kameror och handskannrar (MAB i ett begränsat VLAN). Koppla till fynden om gästnätet och nyckeln på lappen.
+  </div>
+  <div class="step"><div class="n">STEG 3 · INCIDENTPLAN · 45 MIN</div>
+    Bygg vidare på planen från 10B:
+<pre>1. Roller         vem leder, vem gör det tekniska, vem kommunicerar, vem beslutar (VD)
+2. Kontaktlista   IT, ERP-leverantören, internetleverantören, försäkringsbolaget, IMY, polisen
+3. Faser          förberedelse → upptäckt och analys → begränsning, utrotning, återställning → efterarbete
+4. Första timmen  checklista: vad gör vi, vad gör vi INTE (stänger inte av, städar inte innan bevis säkrats)
+5. Rapportering   IMY inom 72 h vid personuppgiftsincident. Omfattas Nordvik av cybersäkerhetslagen?
+6. Övning         hur ofta planen övas, till exempel en bordsövning per år</pre>
+  </div>
+  <div class="step"><div class="n">STEG 4 · HELA RAPPORTEN · 60 MIN</div>
+    Läs igenom hela rapporten från början. Kontrollera att:
+    <ul>
+      <li>alla fem brister från ditt <strong>eget Nordvik-paket</strong> finns med, med värdena ur dina filer (inte exemplen från lektionerna)</li>
+      <li>varje fynd i analysen har ett <strong>belägg</strong> (en logg, en pcap, en konfiguration eller en sida i scenariot)</li>
+      <li>varje fynd har en <strong>åtgärd</strong>, och att åtgärderna är <strong>prioriterade</strong> och motiverade</li>
+      <li>protokollmodifikationen från 7A finns med</li>
+      <li>det finns en sammanfattning som VD:n förstår på en minut</li>
+      <li>källor är angivna</li>
+    </ul>
+  </div>
+
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="t11a">
+    <label><input type="checkbox"> Jag kan svara på repetitionsfrågorna</label>
+    <label><input type="checkbox"> Jag har gjort Phishing Analysis Fundamentals eller ett Sherlock (eller alternativet)</label>
+    <label><input type="checkbox"> Uppgift B: avsnitt om loggning och övervakning</label>
+    <label><input type="checkbox"> Uppgift B: förslag på NAC och 802.1X</label>
+    <label><input type="checkbox"> Uppgift B: incidentplan med roller, faser och rapportering</label>
+    <label><input type="checkbox"> Uppgift B: hela rapporten genomläst, med belägg och prioriterade åtgärder</label>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>TryHackMe: <strong>Threat Hunting: Foothold</strong>. Att aktivt leta efter angripare som inga larm har hittat.</li>
+      <li>Fler gratis Sherlocks på Hack The Box. Välj ett i kategorin <em>SOC</em> eller <em>DFIR</em>.</li>
+      <li>Installera <a href="https://documentation.wazuh.com/current/quickstart.html" target="_blank" rel="noopener">Wazuh</a> på en egen VM med 4 GB RAM eller mer, och skicka loggar från webb01 till den. Får du ett larm när någon misslyckas logga in med SSH?</li>
+    </ul>
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="lektion12.html">LEKTION 12 (onsdag) → repetition, provtenta och frågestund om uppgift B</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund12.html">Bakgrund 12: Kursen som en helhet</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 11A</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

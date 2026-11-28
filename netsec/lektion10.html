@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 10 // Skadlig programvara och antivirus</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  .hash { word-break:break-all; }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 5 · ONSDAG</div>
+  <h1>LEKTION 10 — SKADLIG PROGRAMVARA &amp; ANTIVIRUS</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund10.html">Bakgrund: Skadlig kod: vad den gör och hur den syns</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från träning 9A</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Typer av skadlig kod och hur ett angrepp går till (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Hashar, EICAR och VirusTotal</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad betyder "0 av 70"?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>Antivirus, EDR och sandlådor (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Hitta smittan i trafiken: DNS-tunnling</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Vad hade stoppat det här hos Nordvik?</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara de vanligaste typerna av skadlig kod och hur ett angrepp brukar gå till</li>
+      <li>använda hashar för att söka efter kända filer, och förklara varför "okänd" inte betyder "ofarlig"</li>
+      <li>förklara skillnaden mellan antivirus, EDR, sandlåda och allowlisting</li>
+      <li>hitta och avkoda DNS-tunnling i en trafikfångst</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: TYPER AV SKADLIG KOD</h2>
+  <div class="theory">
+    <table>
+      <tr><th>Typ</th><th>Kännetecken</th></tr>
+      <tr><td>Virus</td><td>Fäster sig i andra filer och sprids när de körs</td></tr>
+      <tr><td>Mask</td><td>Sprider sig själv över nätet utan att någon klickar (WannaCry 2017)</td></tr>
+      <tr><td>Trojan</td><td>Ser ut som något nyttigt, till exempel en faktura eller en uppdatering (träning 2B)</td></tr>
+      <tr><td>Loader / dropper</td><td>Första steget. Laddar ner det egentliga programmet.</td></tr>
+      <tr><td>RAT / bakdörr</td><td>Fjärrstyrning av datorn via C2 (beaconingen i 2B och lektion 8)</td></tr>
+      <tr><td>Infostealer</td><td>Stjäl lösenord, sessionskakor och filer</td></tr>
+      <tr><td><strong>Ransomware</strong></td><td>Krypterar filer och kräver lösen. Ofta stjäls data först (<em>dubbel utpressning</em>).</td></tr>
+      <tr><td>Rootkit</td><td>Gömmer sig själv och annan skadlig kod djupt i systemet</td></tr>
+      <tr><td>Filfri skadlig kod</td><td>Körs i minnet med verktyg som redan finns, till exempel PowerShell. Lämnar få filer att hitta.</td></tr>
+    </table>
+    <h3>Ett typiskt förlopp</h3>
+<pre>Nätfiske → användaren kör filen → loader hämtar mer → C2-kontakt → avsökning av nätet
+        → spridning till servrar → datastöld → ransomware</pre>
+    <p>Varje steg är en ATT&amp;CK-taktik och en chans att upptäcka angreppet. Du har redan sett flera av dem i kursen: C2 (2B, lektion 8), avsökning (lektion 3) och exfiltrering (lektion 8). På fredag följer du ett helt förlopp i en trafikfångst.</p>
+    <h3>Utan klick: när ett program har ett minnesfel</h3>
+    <p>Maskar som WannaCry behöver ingen användare. De utnyttjar ett fel i en nätverkstjänst. Ett vanligt sådant fel är <strong>buffertöverskridning</strong> (<em>buffer overflow</em>):</p>
+<pre>programmet reserverar 8 byte för ett namn  →  angriparen skickar 300 byte
+→ det som ligger efter i minnet skrivs över, bland annat adressen programmet ska hoppa tillbaka till
+→ programmet hoppar till angriparens kod i stället</pre>
+    <table>
+      <tr><th>Skydd i operativsystemet</th><th>Gör</th></tr>
+      <tr><td>ASLR</td><td>Slumpar var saker ligger i minnet, så att angriparen inte vet vart det ska hoppa</td></tr>
+      <tr><td>NX/DEP</td><td>Minne för data får inte köras som kod</td></tr>
+      <tr><td>Stackkanarie</td><td>Ett slumpat värde före returadressen. Har det ändrats avbryts programmet.</td></tr>
+    </table>
+    <p>Namnet kommer från gruvarbetarnas kanariefåglar, som varnade för gas innan människorna märkte något. Samma idé återkommer i lektion 11. Skydden gör angrepp svårare men inte omöjliga. Därför är det viktigaste att <strong>patcha</strong>, och att inte exponera tjänster som SMB mot internet. Nyare program skrivs ofta i minnessäkra språk som Rust, där den här typen av fel inte kan uppstå.</p>
+    <h3>Hashar som fingeravtryck</h3>
+    <p>En fil kan identifieras med sin hash (lektion 6). Säkerhetsföretag delar hashar för kända skadliga filer, så kallade IOC:er (<em>indicators of compromise</em>). Men det räcker att ändra en enda byte för att få en ny hash. Hashsökningar hittar bara det redan kända.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>HASHAR, EICAR OCH VIRUSTOTAL</h2>
+  <div class="warn">⚠ Ladda <strong>aldrig</strong> upp en fil från en arbetsplats till VirusTotal. Uppladdade filer delas med säkerhetsföretag och kan laddas ner av andra. Sök på <strong>hashen</strong> i stället.</div>
+
+  <div class="step"><div class="n">STEG 1 · 15 MIN · EICAR</div>
+    EICAR är en ofarlig textrad som alla antivirusprogram är överens om att larma på. Den används för att testa att skyddet fungerar. Skapa den på Kali:
+<pre>echo -n 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR' &gt; eicar.com
+echo -n '-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' &gt;&gt; eicar.com
+wc -c eicar.com
+sha256sum eicar.com</pre>
+    Filen ska vara 68 byte. Jämför hashen med den här:
+<pre class="hash">275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f</pre>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 20 MIN · SÖK I VIRUSTOTAL</div>
+    Gå till <a href="https://www.virustotal.com/" target="_blank" rel="noopener">virustotal.com</a>, välj <em>Search</em> och klistra in hashen. Hur många antivirusprogram larmar? Vad kallar de filen?
+    <details><summary>VISA SVAR</summary>De flesta larmar, med namn som <em>EICAR-Test-File</em>. Det är en ofarlig textrad, men en signatur matchar den. Antivirus larmar på mönster, inte på vad koden gör.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 25 MIN · EN RIKTIG SKADLIG FIL</div>
+    Sök på den här hashen. Det är ett känt exemplar av en ransomware från 2017:
+<pre class="hash">ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa</pre>
+    <ol>
+      <li>Vad heter den? Hur många larmar?</li>
+      <li>När sågs den första gången (<em>Details</em>)?</li>
+      <li>Vilka domäner kontaktar den (<em>Relations</em> eller <em>Behavior</em>)? En av dem är mycket speciell. Sök på vad den användes till.</li>
+    </ol>
+    <details><summary>OM VIRUSTOTAL KRÄVER INLOGGNING</summary>Vissa flikar kräver ett gratiskonto. Du kan också söka på hashen i <a href="https://bazaar.abuse.ch/" target="_blank" rel="noopener">MalwareBazaar</a>, som är fritt.</details>
+    <details><summary>VISA SVAR</summary>Det är <strong>WannaCry</strong>, som spreds som en mask via en sårbarhet i SMB och slog ut bland annat delar av den brittiska sjukvården i maj 2017. Den kontaktade en lång, slumpmässig domän: om domänen svarade avbröt WannaCry sig själv. En säkerhetsforskare registrerade domänen och stoppade spridningen, en så kallad <em>kill switch</em>. Lärdomen för nätverkssäkerhet: patcha (A06), och exponera aldrig SMB mot internet.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 15 MIN · OKÄND</div>
+    Sök på hashen för avtal A från lektion 6:
+<pre class="hash">68949274ac1fd96ba1e739e24ff1147d8b69e3e63d996d281ba0f2b3d8e5ca0b</pre>
+    Vad säger VirusTotal? Vad betyder det?
+    <details><summary>VISA SVAR</summary>Inget hittades. Det betyder bara att ingen har laddat upp filen. Den är ofarlig här, men ny skadlig kod som är specialskriven för ett angrepp ger exakt samma svar. <strong>Okänd betyder inte ofarlig.</strong> Den lärdomen är också en flagga i sidans källkod.</details>
+  </div>
+  <!-- Ingen träff i VirusTotal är inget friande besked: FLAG{UNKNOWN_IS_NOT_SAFE} -->
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Ändra ett tecken i <code>eicar.com</code> (till exempel det sista <code>*</code> till <code>#</code>) och räkna fram hashen igen. Sök på den nya hashen. Vad säger det om hashbaserad detektion?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Den nya hashen är okänd. En angripare behöver bara ändra en byte, och det gör många skadliga program automatiskt för varje offer. Hashsökningar är snabba och exakta, men de hittar bara det redan kända. Därför behövs detektion som tittar på <em>beteende</em>. Det är del 2.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: ANTIVIRUS, EDR OCH SANDLÅDOR</h2>
+  <div class="theory">
+    <table>
+      <tr><th>Skydd</th><th>Hur det fungerar</th><th>Svaghet</th></tr>
+      <tr><td><strong>Antivirus</strong></td><td>Signaturer (hashar och mönster) och heuristik: ser filen misstänkt ut?</td><td>Missar nytt och ändrat. Missar filfri kod.</td></tr>
+      <tr><td><strong>EDR</strong></td><td>Spelar in vad som händer på datorn: processer, nätverk, filer, register. Larmar på <em>beteende</em> och kan isolera datorn.</td><td>Kräver någon som läser larmen. Kan stängas av av en angripare med admin-rättigheter.</td></tr>
+      <tr><td><strong>Sandlåda</strong></td><td>Kör en misstänkt fil i en isolerad miljö och ser vad den gör</td><td>Skadlig kod kan känna igen sandlådan och vänta</td></tr>
+      <tr><td><strong>Allowlisting</strong></td><td>Bara godkända program får köras (t.ex. AppLocker)</td><td>Kräver arbete att underhålla</td></tr>
+    </table>
+    <h3>Beteende i stället för filer</h3>
+    <p>En EDR ser till exempel den här kedjan, även om varje fil är okänd:</p>
+<pre>outlook.exe → explorer.exe → wscript.exe Faktura_4471.js → bitsadmin.exe (hämtar fil från internet)</pre>
+    <p>Ett JavaScript från en zip i ett mejl som startar en nedladdning är misstänkt, oavsett vad filerna heter. Det är precis det förlopp du utreder på fredag.</p>
+    <h3>Mot ransomware</h3>
+    <ul>
+      <li><strong>Säkerhetskopior enligt 3-2-1:</strong> tre kopior, två olika media, en utanför huset och helst <em>offline</em> eller oföränderlig. Nordviks backup-NAS står i samma rum och nås från hela serverzonen.</li>
+      <li><strong>Patcha</strong> det som står mot internet först (VPN, RDP, webb).</li>
+      <li><strong>MFA</strong> och inga lokala administratörsrättigheter för vanliga användare.</li>
+      <li><strong>Segmentering</strong>, så att en smittad klient inte når alla servrar.</li>
+    </ul>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>HITTA SMITTAN I TRAFIKEN: DNS-TUNNLING</h2>
+  <div class="step">
+    <strong>Scenario:</strong> Efter lektion 5 får klienterna bara slå upp DNS via den interna resolvern <code>10.10.20.10</code>. Ändå har DNS-loggen blivit märklig: en dator gör många uppslag av typen TXT. IT-teknikern fångade trafiken till resolvern i några minuter.<br>
+    <a class="dl" href="filer/lektion10-dns.pcap" download>↓ lektion10-dns.pcap</a>
+    <span style="font-size:.8rem;color:var(--muted)">Syntetisk trafik, skapad för övningen.</span>
+  </div>
+  <div class="step"><div class="n">STEG 1 · 15 MIN · ÖVERSIKT</div>
+    Öppna filen i Wireshark. Gå till <em>Statistics → DNS</em>. Vilka frågetyper finns? Filtrera sedan på <code>dns.qry.type == 16</code> (TXT). Vilken dator gör uppslagen, och mot vilken domän?
+    <details><summary>VISA SVAR</summary><code>10.10.10.44</code> gör alla TXT-uppslag, mot domänen <code>t.exfil-cdn.example</code>. Vanliga klienter gör nästan bara A-uppslag (namn till IP-adress).</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 15 MIN · LÅNGA NAMN</div>
+    På Kali:
+<pre>tshark -r lektion10-dns.pcap -Y "dns.flags.response==0" -T fields -e ip.src -e dns.qry.name \
+  | awk '{print length($2), $1, $2}' | sort -rn | head</pre>
+    Hur ser de längsta namnen ut? Vilka tecken används i första delen?
+    <details><summary>VISA SVAR</summary>Första etiketten är 60 tecken lång och består bara av <code>0–9</code> och <code>a–f</code>, alltså hexadecimalt. Den andra är ett löpnummer: <code>000</code>, <code>001</code>, <code>002</code> … Det är data som har delats upp i bitar. Vanliga domännamn ser inte ut så.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · ORDERNA</div>
+    Några uppslag börjar med <code>poll</code>. Titta på <strong>svaren</strong>:
+<pre>tshark -r lektion10-dns.pcap -Y 'dns.flags.response==1 && dns.qry.name contains "poll"' -T fields -e dns.txt \
+  | while read l; do echo "$l" | base64 -d; echo; done</pre>
+    Vad får datorn för order?
+    <details><summary>VISA SVAR</summary><code>sleep 30</code>, <code>whoami</code> och <code>upload C:\Users\Public\Documents\kunder.csv</code>. DNS-svaren används som kommandokanal (C2), Base64-kodade i TXT-poster. ATT&amp;CK <code>T1071.004</code> (C2 över DNS).</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 25 MIN · ÅTERSKAPA FILEN</div>
+    Plocka ut hexdelen ur varje fråga i ordning, slå ihop den och gör om den till text:
+<pre>tshark -r lektion10-dns.pcap -Y 'dns.flags.response==0 && dns.qry.name contains "t.exfil-cdn"' \
+  -T fields -e dns.qry.name | grep -v -e '^poll' -e '^done' | cut -d. -f1 | tr -d '\n' | xxd -r -p</pre>
+    Vad har skickats ut? Varför är det allvarligt?
+    <details><summary>VISA SVAR</summary>Nordviks kundregister med namn, orter och telefonnummer, plus en flagga. Det är personuppgifter som har lämnat företaget (GDPR, igen). ATT&amp;CK <code>T1041</code>, exfiltrering över C2-kanalen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 15 MIN · VARFÖR STOPPADES DET INTE?</div>
+    Klienterna får bara använda den interna resolvern. Varför hjälpte inte det?
+    <details><summary>VISA SVAR</summary>Den interna resolvern gör precis sitt jobb: den frågar vidare ut på internet efter <code>t.exfil-cdn.example</code>, och angriparen äger den domänens namnserver. Data passerar alltså genom Nordviks egen DNS-server. Det som hade hjälpt är att <strong>övervaka</strong> DNS (långa namn, många TXT-uppslag, hög entropi, nya domäner), som i lektion 8, och att blockera kända dåliga och nyregistrerade domäner i resolvern.</details>
+  </div>
+
+  <div class="challenge"><div class="n">RESONERA</div>
+    Den här datorn hade antivirus. Ge tre förklaringar till att det inte larmade, och föreslå vad Nordvik ska ha i stället eller som komplement. Spara svaret till uppgift B.
+    <details><summary>REVEAL DISCUSSION</summary>
+      Programmet kan vara nytt eller ändrat (okänd hash), det kan köras filfritt i PowerShell, eller så kan det vara ett legitimt verktyg som används fel. Inget av det fångas av signaturer. Komplement: EDR som larmar på beteendet (ett program som gör hundratals DNS-uppslag), DNS-övervakning, allowlisting av program, och segmentering så att klienter inte når kundregistret i onödan.
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l10">
+    <label><input type="checkbox"> Jag kan förklara de vanligaste typerna av skadlig kod och ett typiskt angreppsförlopp</label>
+    <label><input type="checkbox"> Jag har sökt på hashar i VirusTotal och kan förklara varför "okänd" inte betyder "ofarlig"</label>
+    <label><input type="checkbox"> Jag kan förklara antivirus, EDR, sandlåda och allowlisting</label>
+    <label><input type="checkbox"> Jag har hittat orderna och återskapat filen från DNS-tunneln</label>
+    <label><input type="checkbox"> Jag kan förklara hur man skyddar sig mot ransomware</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">DNS-tunneln innehåller en flagga, och den här sidans källkod en.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>YARA</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li><strong>YARA</strong> är ett regelspråk för att känna igen filer på mönster i stället för hash. Installera på Kali (<code>sudo apt install yara</code>) och skriv en regel som hittar EICAR-filen även när du har ändrat sista tecknet:
+<pre>rule eicar_variant {
+  strings:
+    $a = "EICAR-STANDARD-ANTIVIRUS-TEST-FILE"
+  condition:
+    $a
+}</pre>
+        Kör med <code>yara regel.yar eicar.com</code>. Varför fungerar den när hashen inte gör det?</li>
+      <li>Skriv en Suricata-regel (lektion 8) som larmar på DNS-frågor längre än 50 tecken. Tips: nyckelordet <code>bsize</code> på bufferten <code>dns.query</code>.</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/vad-ar-ransomeware" target="_blank" rel="noopener">Vad är ransomware? (efter angreppet mot Tietoevry)</a><br><em>Fundera:</em> Hur fungerar ransomware som tjänst, och i vilket steg hade lektionens skydd brutit kedjan?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/63-cyberattackslucka-1-sportadmin-intranget-som-drabbade-idr" target="_blank" rel="noopener">63 · SportAdmin-intrånget</a><br><em>Fundera:</em> Data stals innan något krypterades. Varför räcker det då inte med bra backup?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/59-the-journey-of-mikko-hypponen-from-brain-to-iloveyou-thro" target="_blank" rel="noopener">59 · Mikko Hyppönen: From Brain to ILOVEYOU (engelska)</a><br><em>Fundera:</em> Vad har förändrats från de första virusen till dagens ransomware, och vad är sig likt?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/73/" target="_blank" rel="noopener">73 · WannaCry</a>: Ransomware-masken från 2017.<br><em>Fundera:</em> Koppla till labb 1: hur fungerade kill switch-domänen?</li>
+      <li><a href="https://darknetdiaries.com/episode/158/" target="_blank" rel="noopener">158 · MalwareTech</a>: Forskaren som registrerade domänen och stoppade WannaCry.<br><em>Fundera:</em> Vad gjordes under de första timmarna, och vilka verktyg från kursen känner du igen?</li>
+      <li><a href="https://darknetdiaries.com/episode/54/" target="_blank" rel="noopener">54 · NotPetya</a>: Ett av de dyraste angreppen någonsin, via en uppdatering från en betrodd leverantör.<br><em>Fundera:</em> Vilka skydd hade begränsat skadan när leverantören själv var smittad?</li>
+      <li><a href="https://darknetdiaries.com/episode/29/" target="_blank" rel="noopener">29 · Stuxnet</a>: Skadlig kod som saboterade centrifuger i ett nät utan internet.<br><em>Fundera:</em> Hur tog sig koden in, och vad säger det om att ett nät är "isolerat"?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range finns ofta riktig skadlig kod, eller trogna efterbildningar, i en isolerad miljö. Där övar man på det som är svårt i verkligheten: att se hela kedjan från första klick till exfiltrering i nätverksloggar, EDR-data och DNS, och att avgöra vad som ska isoleras först.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning10a.html">EGEN TRÄNING 10A → Intro to Antivirus och skydd av klienter och servrar</a>
+
+  <footer>BAALSTORM LABS // Malware · Hashes · EDR · DNS tunneling</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = {
+  "e864759f3f48f3dc3c5c4ff2c93dfeea5fe2c4a11ae13de7d06a9180819217d2": "DNS kan bära data åt båda hållen, även genom din egen resolver.",
+  "7761675a2812654d1683ed94d4901e65423c1b8cff3756f52f49aab1ea7fd9f5": "Ingen träff betyder bara att ingen har sett filen förut."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

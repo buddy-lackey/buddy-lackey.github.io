@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 05 // Hur en brandvägg tänker</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · LÄS FÖRE LEKTION 5</div>
+  <h1><span class="tag">BAKGRUND</span>Hur en brandvägg tänker</h1>
+  <div class="status">läsning · ca 25 min · bygger på bakgrund 2 och 4<span class="cursor">_</span></div>
+  <p>I lektion 5 skriver du brandväggsregler i pfSense och granskar Nordviks regelbas i deras FortiGate. Brandväggar kan verka magiska, men de följer några få enkla principer. Den som förstår principerna kan läsa vilken regelbas som helst, oavsett tillverkare. Den här texten går igenom dem.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>läsa en brandväggsregel och säga vad den gör</li>
+    <li>förklara skillnaden mellan en stateless och en stateful brandvägg</li>
+    <li>förklara varför ordningen på reglerna spelar roll, och vad en skuggad regel är</li>
+    <li>förklara vad NAT och portöppning (portforward) är</li>
+    <li>förklara varför utgående trafik också behöver regler</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Vakten med en lista</a><br>
+    <a href="#k2">2. Minns brandväggen vem som gick ut?</a><br>
+    <a href="#k3">3. Första träffen vinner</a><br>
+    <a href="#k4">4. NAT och portöppningar</a><br>
+    <a href="#k5">5. Ut är också en riktning</a><br>
+    <a href="#k6">6. Nästa generation, och vad som är kvar</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. VAKTEN MED EN LISTA</h2>
+  <p>Föreställ dig en vakt vid en dörr. Vakten har en lista med regler, och för varje person som vill passera läser hen listan uppifrån tills en rad stämmer. Där står vad som ska hända. En brandvägg gör exakt samma sak med varje anslutning.</p>
+  <p>En regel består av ett antal villkor och ett beslut:</p>
+<pre>  [ var kommer den in? ] [ från ] [ till ] [ protokoll / port ] → [ beslut ] [ logga? ] [ kommentar ]
+    DMZ                    webb01   any      TCP 443               släpp      ja         "uppdateringar"</pre>
+  <ul>
+    <li><strong>Källa och mål</strong> är adresser eller grupper av adresser: en enskild server, ett helt nät, eller <code>any</code> (vilken som helst).</li>
+    <li><strong>Protokoll och port</strong> säger vilken sorts trafik, till exempel TCP 443 för HTTPS. Repetera portarna i bakgrund 1 och 2 om de känns oklara.</li>
+    <li><strong>Beslutet</strong> är oftast ett av tre: <em>pass</em> (släpp igenom), <em>block</em> (släng tyst) eller <em>reject</em> (släng och säg nej). Mot internet används oftast block. Den som knackar får inget svar alls, och lär sig därför ingenting.</li>
+  </ul>
+  <p>För att slippa skriva samma adresser och portar om och om igen kan man ge dem namn, så kallade <strong>alias</strong> eller objekt. <code>WEB_PORTS</code> kan till exempel betyda 80 och 443. Det gör reglerna lättare att läsa och svårare att skriva fel.</p>
+
+  <h2 id="k2">// 2. MINNS BRANDVÄGGEN VEM SOM GICK UT?</h2>
+  <p>Tänk dig att du går ut från ett kontor för att hämta lunch. När du kommer tillbaka med maten vill du inte att vakten ska behandla dig som en främling. Det finns två sorters vakter:</p>
+  <ul>
+    <li><strong>Stateless</strong>: vakten har inget minne. Varje person bedöms för sig, efter listan. För att du ska komma tillbaka in måste det finnas en regel som släpper in alla som "ser ut som" någon som kommer tillbaka med lunch. Det kan en angripare utnyttja genom att se ut så.</li>
+    <li><strong>Stateful</strong>: vakten skriver upp alla som går ut i en anteckningsbok, en <strong>tillståndstabell</strong>. När du kommer tillbaka kollar vakten boken: "Ja, du gick ut för tio minuter sedan." Du släpps in, utan någon särskild regel.</li>
+  </ul>
+  <p>Enkla filter i switchar och routrar (ACL:er) är oftast stateless. Riktiga brandväggar som pfSense och FortiGate är stateful. Det har en viktig följd: du skriver regler för vem som får <em>starta</em> en anslutning, och svaren släpps igenom automatiskt.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    En stateless brandvägg har regeln "släpp in allt som kommer från port 80", för att svar från webbservrar ska komma fram. Hur kan en angripare utnyttja det?
+    <details><summary>VISA ETT SVAR</summary>Genom att skicka sina egna paket <em>från</em> port 80, till vilken port som helst innanför. Regeln kontrollerar bara avsändarporten, och den kan angriparen välja fritt. En stateful brandvägg skulle i stället fråga: har någon på insidan startat ett samtal med den här adressen? Om inte stoppas paketet.</details>
+  </div>
+
+  <h3>När minnet blir målet</h3>
+  <p>Anteckningsboken har ett begränsat antal sidor. En angripare kan fylla den genom att skicka tusentals början på samtal (TCP:s första paket, SYN, se bakgrund 2) från falska avsändare som aldrig fullföljer. Det är som en restaurang där någon bokar alla bord under falska namn. Ingen kommer, men riktiga gäster får inget bord. Det kallas <strong>SYN flood</strong>, en sorts <strong>DoS</strong>-attack (<em>denial of service</em>). Brandväggar och servrar har motmedel, till exempel gränser för hur många nya anslutningar en avsändare får starta per sekund.</p>
+
+  <h2 id="k3">// 3. FÖRSTA TRÄFFEN VINNER</h2>
+  <p>Vakten läser listan uppifrån och slutar vid den första rad som stämmer. Resten läses inte. Det kallas <strong>first match wins</strong>, och det är den vanligaste källan till fel i riktiga regelbaser.</p>
+  <p>Ett exempel:</p>
+<pre>  1. Kontor → Server   allt        släpp
+  2. Kontor → erp01    TCP 8080    släpp      ← når aldrig hit
+  3. Kontor → erp01    RDP         blockera   ← når aldrig hit heller</pre>
+  <p>Regel 1 släpper igenom allt från kontoret till servrarna. Regel 2 och 3 ser ut att begränsa, men all trafik de gäller har redan släppts av regel 1. De kallas <strong>skuggade</strong>. Det farliga är inte bara att de inte gör något, utan att den som läser regelbasen tror att de gör det. Regel 3 kan stå där i flera år och ge en falsk känsla av säkerhet.</p>
+  <p>Det finns också en sista, osynlig regel: om ingen rad stämmer gäller <strong>standardpolicyn</strong>. I pfSense och FortiGate är den att blockera. Den syns ibland som regel 0, "implicit deny".</p>
+  <p>Tumregeln blir: <em>specifika regler först, breda sist</em>. Och en regel som har haft noll träffar på mycket lång tid är antingen skuggad eller onödig. Därför är brandväggens <strong>träffräknare</strong>, som räknar hur många gånger varje regel har använts, ett av de bästa verktygen för att granska en regelbas.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Någon på Nordvik lade till en regel "Blockera RDP!" efter en incident 2024. Den står längst ned och har noll träffar. Är RDP blockerat?
+    <details><summary>VISA ETT SVAR</summary>Nej. Noll träffar betyder att ingen trafik har nått fram till regeln, eftersom en regel högre upp redan släpper igenom RDP. Den som skrev regeln trodde att problemet var löst. Det är precis den situationen du hittar i labb 2.</details>
+  </div>
+
+  <h2 id="k4">// 4. NAT OCH PORTÖPPNINGAR</h2>
+  <p>Nordvik har många datorer på insidan men bara en adress mot internet (bakgrund 2). Hur kan alla surfa samtidigt? Brandväggen gör <strong>NAT</strong> (<em>network address translation</em>): när en dator inifrån skickar något ut byter brandväggen avsändaradressen till den publika, och antecknar vem som egentligen frågade. När svaret kommer byter den tillbaka. Det fungerar som en företagsväxel där alla ringer ut från samma nummer.</p>
+  <p>Men vad händer när någon utifrån ringer in? Växeln vet inte vem samtalet ska till, så det blir inget. Om ett samtal utifrån <em>ska</em> nå en viss server måste man ställa in det: "samtal till port 443 kopplas till webb01". Det kallas <strong>portöppning</strong> eller <strong>portforward</strong>. I FortiGate heter det en <strong>VIP</strong> (virtual IP).</p>
+  <p>Varje portöppning är en dörr från internet rakt in till en server. Nordvik har tre: till kundportalen, till e-posten och till RDP på erp01. Den sista öppnades "tillfälligt" 2022 för en leverantör, och står fortfarande öppen för hela internet.</p>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"NAT är en brandvägg."</strong> NAT gör att ingen utifrån kan nå en dator innanför <em>av misstag</em>, eftersom växeln inte vet vart samtalet ska. Men det är en bieffekt, inte ett skydd. En enda portöppning, eller en dator på insidan som själv ringer ut till en angripare, och NAT hjälper inte alls.
+  </div>
+
+  <h2 id="k5">// 5. UT ÄR OCKSÅ EN RIKTNING</h2>
+  <p>De flesta regelbaser är noggranna med vad som får komma in, men släpper ut allt. Det känns logiskt: det är ju våra egna datorer. Men tänk på vad skadlig kod behöver göra när den väl har kommit in:</p>
+  <ul>
+    <li>kontakta angriparens server för att få order, så kallad <strong>C2</strong> (<em>command and control</em>)</li>
+    <li>ladda ner fler verktyg</li>
+    <li>skicka ut stulen data</li>
+  </ul>
+  <p>Allt det är <em>utgående</em> trafik. En server som bara behöver nå en uppdateringstjänst ska bara få nå den, inte hela internet. Klienter kan gå ut via ett webbfilter. Och DNS bör bara få gå via företagets egen DNS-server, så att alla uppslag syns i en logg. Att filtrera utgående trafik kallas <strong>egress filtering</strong>, och det är ett av de mest effektiva och mest bortglömda skydden.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    I träning 2B (fredag vecka 1) hittade du en dator som kontaktade en okänd server med jämna mellanrum. Vilken regel i en brandvägg hade kunnat stoppa det, och vilken hade åtminstone gjort det synligt?
+    <details><summary>VISA ETT SVAR</summary>Stoppa: en regel som bara släpper ut klienternas webbtrafik via ett webbfilter, eller bara till godkända mål. Göra synligt: loggning av utgående trafik. Då hade någon kunnat se att samma dator pratade med samma okända adress med jämna mellanrum hela dagen. Det är just det du gör med Zeek-loggar i lektion 8.</details>
+  </div>
+
+  <h2 id="k6">// 6. NÄSTA GENERATION, OCH VAD SOM ÄR KVAR</h2>
+  <p>En traditionell brandvägg ser adresser, protokoll och portar. En <strong>NGFW</strong> (<em>next generation firewall</em>), som Nordviks FortiGate, kan dessutom:</p>
+  <ul>
+    <li>känna igen <strong>applikationer</strong>, alltså se att trafiken på port 443 är Teams, Dropbox eller ett fjärrstyrningsprogram</li>
+    <li>skriva regler för <strong>användare och grupper</strong> i stället för bara adresser</li>
+    <li>leta efter angrepp och skadlig kod i trafiken (IPS och antivirus, som du möter i lektion 8 och 10)</li>
+    <li>göra <strong>TLS-inspektion</strong>: öppna krypterad trafik, granska den och kryptera den igen. Det kräver att alla datorer litar på brandväggens certifikat, och det väcker frågor om de anställdas integritet.</li>
+  </ul>
+  <p>Men alla funktioner kräver licens, inställningar och någon som läser larmen. Nordviks IPS-licens har gått ut. En dyr brandvägg med dåliga regler är fortfarande en dålig brandvägg.</p>
+  <p>Till sist: en <strong>nätverksbrandvägg</strong> som fw01 eller pfSense styr trafiken <em>mellan</em> zoner. Den ser inte trafik mellan två datorer i samma zon. Därför har varje dator också en egen <strong>värdbrandvägg</strong> (Windows Defender-brandväggen, eller ufw på Linux). Du sätter upp en sådan på webb01 i 5A. Två lager, igen.</p>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Vad gör en stateful brandvägg som en stateless inte gör?</p>
+    <details><summary>VISA SVAR</summary>Den kommer ihåg vilka anslutningar som har startats och släpper automatiskt igenom svar som hör till dem. Paket som inte hör till någon känd anslutning stoppas.</details>
+    <p>2. Vad är en skuggad regel?</p>
+    <details><summary>VISA SVAR</summary>En regel som aldrig kan matcha, eftersom en bredare regel ovanför redan har fångat all trafik den gäller.</details>
+    <p>3. Vad är skillnaden mellan block och reject?</p>
+    <details><summary>VISA SVAR</summary>Block slänger trafiken utan svar. Reject slänger den och skickar ett felmeddelande tillbaka.</details>
+    <p>4. Vad är en portforward, och varför är den en risk?</p>
+    <details><summary>VISA SVAR</summary>En inställning som kopplar trafik från internet på en viss port till en intern server. Den gör servern nåbar för hela internet.</details>
+    <p>5. Varför ska utgående trafik filtreras?</p>
+    <details><summary>VISA SVAR</summary>Skadlig kod behöver ta sig ut för att få order, hämta verktyg och skicka ut data. Utan filter och loggning syns det inte.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://docs.netgate.com/pfsense/en/latest/firewall/fundamentals.html" target="_blank" rel="noopener">pfSense-dokumentationen: Firewall Fundamentals</a>, om stateful filtrering och regelordning i den brandvägg du använder i labbet.</li>
+    <li>Läs Nordviks regelbas i lektion 5 redan nu, och försök hitta den regel som har en flagga i kommentaren.</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b05">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion05.html">LEKTION 5 → Brandväggar</a>
+
+  <footer>BAALSTORM LABS // Background 05 · Firewalls · State · Rule order · NAT</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

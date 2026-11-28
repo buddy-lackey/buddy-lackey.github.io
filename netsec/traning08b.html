@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 8B // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 4 · FREDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>8B</h1>
+  <div class="status">suricata i pfsense → uppgift B → veckoavslut · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Suricata i pfSense: ET-regler och tre egna regler</td><td>ca 2 h</td></tr>
+    <tr><td>2</td><td>Uppgift B: åtgärdsdelen, första utkast</td><td>2,5 h</td></tr>
+    <tr><td>3</td><td>Veckans checklista</td><td>20 min</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>SURICATA I PFSENSE · CA 2 H</h2>
+  <p style="font-size:.88rem">I lektion 8 körde du Suricata mot sparade filer. Nu sätter du den i brandväggen, där den ser trafiken till DMZ:n medan den händer.</p>
+
+  <div class="step"><div class="n">STEG 1 · 20 MIN · INSTALLERA</div>
+    <ol>
+      <li>Stäng av pfSense och höj minnet till <strong>2 GB</strong> i VirtualBox. Suricata med ET-reglerna behöver mer än 1 GB.</li>
+      <li>Ta en ögonblicksbild av pfSense, och kalla den <code>fore-suricata</code>. Starta den sedan.</li>
+      <li><em>System → Package Manager → Available Packages</em>: installera <strong>suricata</strong>.</li>
+      <li><em>Services → Suricata → Global Settings</em>: bocka i <em>Install ETOpen Emerging Threats rules</em>. Spara.</li>
+      <li>Fliken <em>Updates</em>: klicka <em>Update</em> och vänta tills reglerna är nedladdade.</li>
+    </ol>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 20 MIN · AKTIVERA PÅ DMZ</div>
+    <ol>
+      <li>Fliken <em>Interfaces → Add</em>: välj <strong>DMZ</strong>, spara.</li>
+      <li>Under DMZ-gränssnittets <em>Categories</em>: välj bland annat <code>emerging-scan</code>, <code>emerging-web_server</code>, <code>emerging-policy</code> och <code>emerging-user_agents</code>. Spara.</li>
+      <li>Starta Suricata på gränssnittet (ikonen i listan under <em>Interfaces</em>).</li>
+    </ol>
+    <div class="warn">Låt <em>Block Offenders</em> vara <strong>avstängt</strong> tills vidare. Då är det en IDS, inte en IPS.</div>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · SKAPA TRAFIK OCH LÄS LARMEN</div>
+    Från Kali:
+<pre>nmap -sV --script=http-enum 192.168.50.10
+curl -A "sqlmap/1.8" "http://192.168.50.10/?id=1"
+curl -A "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)" http://192.168.50.10/</pre>
+    Titta i <em>Services → Suricata → Alerts</em>. Vilka larm fick du? Vilken ATT&amp;CK-taktik hör de till?
+    <details><summary>VISA SVAR</summary>Du bör se larm från <code>ET SCAN</code>-kategorin för nmaps skript och för sqlmap. Exakt vilka beror på regelversionen. De hör till taktiken <em>Reconnaissance</em> (<code>TA0043</code>), till exempel <code>T1595</code> Active Scanning. Den gamla User-Agenten ger kanske inget larm alls. ET-reglerna vet inte vad som är normalt hos dig.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 40 MIN · TRE EGNA REGLER</div>
+    Under DMZ-gränssnittets flik <em>Rules</em>, välj <em>custom.rules</em> i listan och skriv egna regler. Ett exempel:
+<pre>alert http any any -&gt; 192.168.50.10 any (msg:"LABB Foraldrad User-Agent MSIE 6.0"; flow:to_server,established; http.user_agent; content:"MSIE 6.0"; sid:9100001; rev:1;)</pre>
+    Skriv sedan <strong>två egna</strong> regler med <code>sid</code> 9100002 och 9100003. Förslag:
+    <ul>
+      <li>larma när någon försöker nå sökvägen <code>/admin</code> på webb01 (<code>http.uri</code>)</li>
+      <li>larma på nya SSH-anslutningar till webb01 från andra adresser än Kali (<code>flags:S;</code>, och <code>!</code> framför en adress betyder "inte")</li>
+    </ul>
+    Spara, starta om Suricata på gränssnittet och testa varje regel med ett kommando som ska larma och ett som inte ska det.
+    <details><summary>VISA ETT MÖJLIGT SVAR</summary>
+<pre>alert http any any -&gt; 192.168.50.10 any (msg:"LABB Forsok att na /admin"; flow:to_server,established; http.uri; content:"/admin"; nocase; sid:9100002; rev:1;)
+alert tcp !&lt;kalis ip&gt; any -&gt; 192.168.50.10 22 (msg:"LABB SSH mot webb01 fran annan an Kali"; flags:S; sid:9100003; rev:1;)</pre>
+      Den tredje regeln är svår att testa när Kali är den enda klienten på LAN. Byt tillfälligt <code>!&lt;kalis ip&gt;</code> mot Kalis egen adress för att se att den larmar, och byt sedan tillbaka.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 20 MIN · IDS BLIR IPS</div>
+    Slå på <em>Block Offenders</em> på DMZ-gränssnittet. Kör <code>nmap</code> från Kali igen. Försök sedan nå webb01 med <code>curl</code> och SSH. Vad händer? Titta under fliken <em>Blocks</em>.
+    <details><summary>VISA SVAR</summary>Kali blockeras, och sedan når du inte webb01 alls, inte ens för administration. Du har stängt ute dig själv. Det är precis risken med IPS: ett larm, även ett korrekt, kan stoppa legitim trafik. Lösningen är en <em>Pass List</em> med administratörernas adresser, och att bara blockera på regler man litar på. Ta bort blockeringen under <em>Blocks</em> och stäng av <em>Block Offenders</em> igen. Om du inte heller når webbgränssnittet: logga in på pfSense-konsolen i VirtualBox, välj <em>8) Shell</em> och töm blockeringslistan med <code>pfctl -t snort2c -T flush</code>.</details>
+  </div>
+  <div class="step"><div class="n">STEG 6 · 5 MIN · SPARA</div>
+    Ta en ögonblicksbild av alla tre maskinerna som heter <code>vecka4</code>.
+  </div>
+
+  <h2><span class="tag">2</span>UPPGIFT B: ÅTGÄRDSDELEN · 2,5 H</h2>
+  <div class="step"><div class="n">STEG 1 · EN ÅTGÄRD PER FYND</div>
+    Gå igenom analysen. Skriv en åtgärd för varje fynd i en tabell:
+<pre>| Fynd                 | Åtgärd                            | Prioritet | Insats | Ansvar     | Verifiering            |
+|----------------------|-----------------------------------|-----------|--------|------------|------------------------|
+| RDP öppet mot internet | Stäng regel 3, VPN med MFA      | Nu        | Låg    | IT         | nmap utifrån, fw-logg  |</pre>
+    Prioritet: <em>nu</em>, <em>inom en månad</em> eller <em>senare</em>. Insats: låg, medel eller hög.
+  </div>
+  <div class="step"><div class="n">STEG 2 · SAMLA DET DU HAR</div>
+    Lägg in det du redan har skrivit som underavsnitt under <strong>Åtgärder</strong>: segmenteringen (vecka 2), den nya regelbasen och värdbrandväggarna (vecka 3), protokollbytet (7A) och sensorerna (8A).
+  </div>
+  <div class="step"><div class="n">STEG 3 · FÖRSTA STEGET</div>
+    Avsluta med ett stycke: om Nordvik bara gör <strong>tre</strong> saker nästa månad, vilka ska det vara och varför? Motivera med risk och insats.
+  </div>
+  <div class="step"><div class="n">STEG 4 · AVSTÄMNING 2</div>
+    Kontrollera att alla brister från ditt eget Nordvik-paket har en åtgärd, och att skärmbilderna från labbarna visar <code>fw-KOD</code> och <code>webb-KOD</code>. Lämna sedan in hela utkastet som PDF enligt kurshemsidan. Det betygsätts inte, men det ska lämnas in.
+  </div>
+
+  <h2><span class="tag">3</span>VECKANS CHECKLISTA · 20 MIN</h2>
+  <div class="panel check" data-check="v04">
+    <label><input type="checkbox"> Jag kan förklara hur SSH, SNMPv3 och TLS skyddar, och genomföra ett protokollbyte i fyra steg</label>
+    <label><input type="checkbox"> Jag kan sätta upp en WireGuard-tunnel och förklara VPN, split tunnel och zero trust</label>
+    <label><input type="checkbox"> Jag kan förklara IDS, IPS och NDR och var sensorer ska sitta</label>
+    <label><input type="checkbox"> Jag kan läsa och skriva Suricata-regler och tolka larm</label>
+    <label><input type="checkbox"> Jag kan jaga i Zeek-loggar och förklara problemet med falsklarm</label>
+    <label><input type="checkbox"> Uppgift B: protokollbyte, sensorer och åtgärdstabell (första utkast)</label>
+    <label><input type="checkbox"> Uppgift B: hela utkastet är inlämnat (avstämning 2)</label>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Kan du inte bocka i allt? Skriv ner vad som saknas och ta upp det på måndagens lektion.</p>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>Aktivera Suricata även på LAN-gränssnittet. Vad ser den där som den inte såg på DMZ?</li>
+      <li>Installera <code>zeek</code> på Kali om paketet finns i ditt förråd, och kör <code>zeek -r traning02b-incident.pcap</code>. Jämför dina egna loggar med de förenklade i lektion 8.</li>
+    </ul>
+  </div>
+
+  <h2>// NÄSTA VECKA</h2>
+  <a class="next" href="lektion09.html">LEKTION 9 (måndag) → Webbangrepp</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund09.html">Bakgrund 9: När data blir kod</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 8B · Suricata on pfSense</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

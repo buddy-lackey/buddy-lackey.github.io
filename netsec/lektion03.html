@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 03 // Lager 2-attacker och skydd</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · MÅNDAG</div>
+  <h1>LEKTION 03 — LAGER 2-ATTACKER &amp; SKYDD</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund03.html">Bakgrund: Det lokala nätet och varför det litar på alla</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <div class="warn"><strong>Förberedelse:</strong> Installera <a href="https://www.netacad.com/cisco-packet-tracer" target="_blank" rel="noopener">Cisco Packet Tracer</a> innan lektionen. Det är gratis men kräver ett konto på Cisco Networking Academy. Du behöver det i labb 2 idag och i lektion 4.</div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från vecka 1 och veckans checklista</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>ARP, ARP-spoofing och man-in-the-middle (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Hitta angriparen i Nordviks trafik</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Hur upptäckte ni den?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>Fler lager 2-attacker och hur switchen skyddar sig (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Port security och DHCP snooping i Packet Tracer</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Diskussion och genomgång av egen träning</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara hur ARP fungerar och varför det går att förfalska</li>
+      <li>känna igen ARP-spoofing och man-in-the-middle i en trafikfångst</li>
+      <li>förklara MAC flooding, DHCP-attacker och VLAN hopping</li>
+      <li>konfigurera port security och DHCP snooping på en switch</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: ARP OCH MAN-IN-THE-MIDDLE</h2>
+  <div class="theory">
+    <h3>Hur ARP fungerar</h3>
+    <p>För att skicka en ram på det lokala nätet behöver datorn mottagarens <strong>MAC-adress</strong>. ARP tar reda på den:</p>
+<pre>Anna  →  alla (broadcast):  Vem har 10.10.10.1? Svara 10.10.10.23.
+core-sw01  →  Anna:         10.10.10.1 finns på 00:1e:f7:4a:10:01</pre>
+    <p>Svaret sparas i datorns <strong>ARP-cache</strong> (<code>arp -a</code> på Windows, <code>ip neigh</code> på Linux).</p>
+    <h3>Problemet: ARP har ingen autentisering</h3>
+    <ul>
+      <li>Vem som helst på samma segment kan <strong>svara</strong>, även om ingen har frågat.</li>
+      <li>Datorn litar på det senaste svaret och skriver över sin cache.</li>
+    </ul>
+    <h3>ARP-spoofing ger man-in-the-middle</h3>
+    <p>Angriparen skickar falska svar till båda parter: till Anna att <em>gatewayen</em> har angriparens MAC, och till gatewayen att <em>Anna</em> har angriparens MAC. All trafik mellan dem går sedan via angriparen, som skickar den vidare så att ingen märker något.</p>
+<pre>Före:   Anna ───────────────────► gateway
+Efter:  Anna ──► angripare ──► gateway     (och samma väg tillbaka)</pre>
+    <p>Angriparen kan nu <strong>läsa</strong> allt som är okrypterat, <strong>ändra</strong> det eller <strong>stoppa</strong> det. Verktyg som gör detta heter till exempel <code>arpspoof</code>, Ettercap och Bettercap.</p>
+    <h3>Hur märks det?</h3>
+    <ul>
+      <li>Samma MAC-adress svarar för <strong>flera IP-adresser</strong>.</li>
+      <li>Samma IP-adress får <strong>en ny MAC-adress</strong>. Wireshark varnar för <em>Duplicate IP address</em>.</li>
+      <li>Många ARP-svar som ingen har frågat efter, med jämna mellanrum.</li>
+    </ul>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>HITTA ANGRIPAREN I NORDVIKS TRAFIK</h2>
+  <div class="step">
+    <strong>Scenario:</strong> Efter förra veckans fynd lät IT-teknikern SPAN-porten på <code>core-sw01</code> vara kvar på VLAN 10. En eftermiddag klagar Anna på ekonomi på att ERP-systemet "hackar till". Teknikern sparade knappt en minuts trafik. Kom ihåg att <strong>gäst-Wi-Fi:t är bryggat till VLAN 10</strong>.<br>
+    <a class="dl" href="filer/lektion03-arp.pcap" download>↓ lektion03-arp.pcap</a>
+    <span style="font-size:.8rem;color:var(--muted)">Syntetisk trafik, skapad för övningen.</span>
+    <table style="margin-top:10px">
+      <tr><th>IP</th><th>Vem</th></tr>
+      <tr><td><code>10.10.10.1</code></td><td>core-sw01, gateway för VLAN 10</td></tr>
+      <tr><td><code>10.10.10.5</code></td><td>IT-teknikerns dator</td></tr>
+      <tr><td><code>10.10.10.23</code></td><td>Annas dator, ekonomi</td></tr>
+      <tr><td><code>10.10.10.31</code></td><td>Olas dator, lagerkontoret</td></tr>
+    </table>
+  </div>
+
+  <div class="step"><div class="n">STEG 1 · 15 MIN · NORMALLÄGET</div>
+    Filtrera på <code>arp</code>. Titta på de första paketen. Vilken MAC-adress har gatewayen <code>10.10.10.1</code>? Vilken tillverkare visar Wireshark?
+    <details><summary>VISA SVAR</summary><code>00:1e:f7:4a:10:01</code>, som Wireshark visar som <em>Cisco_4a:10:01</em>. De första tre byten (OUI) avslöjar tillverkaren. Klientdatorerna är från Dell.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 15 MIN · NÅGON NY DYKER UPP</div>
+    Efter ungefär 17 sekunder börjar en ny enhet skicka ARP-frågor. Vilken IP- och MAC-adress har den? Vad gör den?
+    <details><summary>LEDTRÅD</summary>Titta på kolumnen <em>Info</em>: vilka adresser frågar den efter, och i vilken ordning? Prova <em>Statistics → Endpoints → Ethernet</em>.</details>
+    <details><summary>VISA SVAR</summary><code>10.10.10.200</code> med MAC <code>08:00:27:c4:13:37</code>, som Wireshark visar som <em>PCSSystemtec</em>. Det är tillverkarkoden för VirtualBox nätverkskort, alltså en virtuell maskin. Den frågar efter <code>.1</code>, <code>.2</code>, <code>.3</code> … <code>.40</code> i snabb följd. Det är en <strong>ARP-avsökning</strong>: angriparen kartlägger vilka datorer som finns.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 15 MIN · VARNINGEN</div>
+    Öppna <em>Analyze → Expert Information</em>. Vilka varningar finns? Vilka IP-adresser gäller de?
+    <details><summary>LEDTRÅD</summary>Filtret <code>arp.duplicate-address-detected</code> visar samma paket.</details>
+    <details><summary>VISA SVAR</summary><em>Duplicate IP address configured</em> för <code>10.10.10.1</code> och <code>10.10.10.23</code>. Wireshark har sett två olika MAC-adresser för samma IP. Angriparen säger till Anna att <em>den</em> är gatewayen, och till gatewayen att <em>den</em> är Anna.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 20 MIN · VAD FÅNGADE ANGRIPAREN?</div>
+    Filtrera på trafik som skickas <strong>till</strong> angriparens MAC-adress men gäller andra IP-adresser: <code>eth.dst == 08:00:27:c4:13:37 &amp;&amp; ip</code>. Vad passerar? Kan angriparen läsa allt?
+    <details><summary>VISA SVAR</summary>Annas inloggning i ERP-systemet går via angriparen: <code>anna.berg</code> / <code>Vinter2026!</code>. Hon har alltså bytt från <code>Sommar2026!</code> till ett lika förutsägbart lösenord. Sessionskakan och dashboard-sidan passerar också, och där finns en flagga. Annas Outlook-trafik går också via angriparen, men den är krypterad med TLS och kan inte läsas.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 15 MIN · VARFÖR SYNS ALLT TVÅ GÅNGER?</div>
+    Titta på POST-paketet och paketet direkt efter. Jämför <em>Source</em> och <em>Destination</em> i Ethernet-lagret, och <em>Time to Live</em> i IP-lagret. Varför kallar Wireshark det andra paketet <em>TCP Retransmission</em>?
+    <details><summary>VISA SVAR</summary>
+      Samma IP-paket syns två gånger på SPAN-porten: först <strong>Anna → angriparen</strong> (TTL 64), sedan <strong>angriparen → gatewayen</strong> (TTL 63, eftersom angriparen routar paketet vidare). IP-adresserna är oförändrade, bara MAC-adresserna skiljer. Wireshark ser samma TCP-segment igen och tror att det är en omsändning. I verkligheten är det ett tecken på man-in-the-middle.
+    </details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Mot slutet av fångsten skickar angriparen ARP-svar med <strong>rätt</strong> MAC-adresser. Varför gör den det?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Verktyg som <code>arpspoof</code> "städar" när de avslutas: de återställer offrens ARP-cache. Annars skulle trafiken fortsätta mot en MAC-adress som inte längre vidarebefordrar något, och Anna skulle tappa nätet. Det skulle märkas, och angriparen vill inte märkas.
+    </details>
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    <ol>
+      <li>Hur kunde angriparen komma åt VLAN 10 utan att vara inne i Nordviks lokaler?</li>
+      <li>Hade angreppet gett lika mycket om ERP-systemet använt HTTPS?</li>
+      <li>Vad hade IT-teknikern behövt för att upptäcka angreppet medan det pågick?</li>
+    </ol>
+    <details><summary>REVEAL DISCUSSION</summary>
+      1. Gäst-Wi-Fi:t är bryggat till VLAN 10, så en gäst hamnar på samma segment som kontorsdatorerna. Det räcker att sitta på parkeringen.<br>
+      2. Nej. Med HTTPS ser angriparen bara krypterad trafik. Det enda sättet är då att lura offret att godkänna ett falskt certifikat, och webbläsaren varnar för det. Kryptering är alltså ett skydd även mot MITM på lager 2.<br>
+      3. Något som larmar på ARP-avvikelser: Dynamic ARP Inspection på switchen, ett IDS (lektion 8) eller ett enkelt verktyg som <code>arpwatch</code>.<br><br>
+      I MITRE ATT&amp;CK: avsökningen är <code>T1018</code> Remote System Discovery och förfalskningen <code>T1557.002</code> ARP Cache Poisoning. Den falska DHCP-servern i labb 2 är <code>T1557.003</code>.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: FLER LAGER 2-ATTACKER OCH SKYDD</h2>
+  <div class="theory">
+    <p>Switchen litar på allt som kommer in på dess portar. Det utnyttjar flera attacker:</p>
+    <table>
+      <tr><th>Attack</th><th>Hur den fungerar</th><th>Skydd på switchen</th></tr>
+      <tr><td>MAC flooding</td><td>Angriparen skickar tusentals ramar med påhittade MAC-adresser. MAC-tabellen blir full och switchen skickar ut trafiken på alla portar, som en hubb.</td><td><strong>Port security</strong>: max antal MAC-adresser per port</td></tr>
+      <tr><td>DHCP starvation</td><td>Angriparen ber om alla lediga adresser med falska MAC-adresser. Riktiga klienter får ingen adress.</td><td>Port security, DHCP snooping med hastighetsgräns</td></tr>
+      <tr><td>Falsk DHCP-server</td><td>Angriparen svarar på DHCP-frågor och anger sig själv som gateway eller DNS. Resultatet blir man-in-the-middle.</td><td><strong>DHCP snooping</strong>: bara betrodda portar får skicka DHCP-svar</td></tr>
+      <tr><td>ARP-spoofing</td><td>Som i labb 1</td><td><strong>Dynamic ARP Inspection</strong>, som bygger på DHCP snooping</td></tr>
+      <tr><td>VLAN hopping (switch spoofing)</td><td>Angriparen låtsas vara en switch och förhandlar fram en trunk med DTP. Då når den alla VLAN.</td><td>Sätt <code>switchport mode access</code> och <code>switchport nonegotiate</code></td></tr>
+      <tr><td>VLAN hopping (double tagging)</td><td>Två VLAN-taggar. Den yttre tas bort av första switchen och den inre skickar ramen till ett annat VLAN. Det fungerar bara om angriparens VLAN är trunkens native VLAN.</td><td>Native VLAN som ingen använder, t.ex. VLAN 999</td></tr>
+      <tr><td>STP-manipulation</td><td>Angriparen skickar BPDU:er och blir root bridge. Trafiken dras om via angriparen.</td><td><strong>BPDU Guard</strong> på accessportar</td></tr>
+    </table>
+    <h3>Port security i korthet</h3>
+<pre>interface Fa0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown</pre>
+    <p><code>sticky</code> gör att switchen lär sig den första MAC-adressen och sparar den. Om en annan enhet ansluts stängs porten (<em>err-disabled</em>).</p>
+    <h3>DHCP snooping i korthet</h3>
+    <p>Alla portar är <strong>otillförlitliga</strong> som standard. Bara porten mot den riktiga DHCP-servern (eller uplinken) markeras <code>trust</code>. Switchen bygger samtidigt en tabell över vilken IP som hör till vilken MAC och port, och den tabellen använder Dynamic ARP Inspection.</p>
+    <h3>Och IPv6?</h3>
+    <p>IPv6 har ingen ARP, men samma problem. Grannar hittas med <em>Neighbor Discovery</em>, som också saknar autentisering, och routrar annonserar sig med <em>Router Advertisements</em>. En angripare som skickar falska annonser blir gateway för alla, precis som med en falsk DHCP-server. Skydden heter <strong>RA Guard</strong> och <strong>DHCPv6 Guard</strong>. Många nät har IPv6 påslaget på alla datorer utan att någon har tänkt på det, och då är det en angreppsväg som ingen övervakar.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>PORT SECURITY OCH DHCP SNOOPING</h2>
+  <div class="warn">Labben görs i <strong>Packet Tracer</strong>. Finns en Catalyst eller FortiSwitch ledig i labbet kan du göra den där i stället. Fråga läraren.</div>
+
+  <div class="step"><div class="n">STEG 1 · 20 MIN · BYGG NÄTET</div>
+    Bygg den här topologin i Packet Tracer:
+<pre>               [ dhcp01 ]  Server, Fa0/24
+                   |
+ [ PC1 ]──Fa0/1──[ 2960 sw-lab ]──Fa0/10──[ fejk-dhcp ]  Server
+ [ PC2 ]──Fa0/2──┘</pre>
+    <ul>
+      <li><code>dhcp01</code>: IP <code>10.10.10.10/24</code>, DHCP-tjänst på med pool <code>10.10.10.100</code>–, gateway <code>10.10.10.1</code>, DNS <code>10.10.20.10</code>.</li>
+      <li><code>fejk-dhcp</code>: IP <code>10.10.10.66/24</code>, DHCP-tjänst på med gateway <strong>och</strong> DNS <code>10.10.10.66</code>. Det är angriparen.</li>
+      <li>PC1 och PC2: <em>IP Configuration → DHCP</em>.</li>
+    </ul>
+    Vilken gateway fick PC1 och PC2? Byt mellan <em>Static</em> och <em>DHCP</em> några gånger. Ändras det?
+    <details><summary>VISA SVAR</summary>Det varierar. Den server som svarar först vinner. Får en PC gateway <code>10.10.10.66</code> går all dess trafik till angriparen. Det är man-in-the-middle utan en enda ARP-förfalskning.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 20 MIN · DHCP SNOOPING</div>
+    Konfigurera switchen:
+<pre>sw-lab(config)# ip dhcp snooping
+sw-lab(config)# ip dhcp snooping vlan 1
+sw-lab(config)# no ip dhcp snooping information option
+sw-lab(config)# interface Fa0/24
+sw-lab(config-if)# ip dhcp snooping trust</pre>
+    Förnya adresserna på PC1 och PC2. Vilken gateway får de nu? Kontrollera med <code>show ip dhcp snooping binding</code>.
+    <details><summary>VISA SVAR</summary>Båda får <code>10.10.10.1</code> från <code>dhcp01</code>. Svaren från <code>fejk-dhcp</code> kastas eftersom Fa0/10 inte är betrodd. Tabellen visar vilken MAC, IP och port som hör ihop.</details>
+    <details><summary>VARFÖR "NO ... INFORMATION OPTION"?</summary>Med DHCP snooping lägger switchen till <em>option 82</em> i DHCP-frågorna. En DHCP-server som inte väntar sig det kan kasta frågan. I ett nät med relay-agent behövs option 82, men inte här.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 25 MIN · PORT SECURITY</div>
+    Aktivera port security på Fa0/1 och Fa0/2 (se teorin ovan, använd <code>interface range Fa0/1 - 2</code>). Pinga från PC1 så att switchen lär sig MAC-adressen. Kontrollera med:
+<pre>show port-security interface Fa0/1
+show port-security address</pre>
+    Testa sedan: koppla bort PC1 och anslut en ny bärbar dator till Fa0/1. Pinga. Vad händer med porten?
+    <details><summary>VISA SVAR</summary>Porten går till <em>err-disabled</em> (rött i Packet Tracer). <code>show interfaces status</code> visar det. Porten kommer bara upp igen när en administratör kör <code>shutdown</code> och <code>no shutdown</code> på den.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 15 MIN · STÄNG RESTEN</div>
+    Stäng alla oanvända portar och förhindra trunk-förhandling på accessportarna:
+<pre>sw-lab(config)# interface range Fa0/3 - 9 , Fa0/11 - 23
+sw-lab(config-if-range)# shutdown
+sw-lab(config)# interface range Fa0/1 - 2
+sw-lab(config-if-range)# switchport nonegotiate
+sw-lab(config-if-range)# spanning-tree bpduguard enable</pre>
+    Spara med <code>copy running-config startup-config</code>.
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Port security med <code>maximum 1</code> fungerar inte på porten där Nordviks gäst-Wi-Fi är anslutet. Varför inte, och vad är rätt lösning?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Bakom en accesspunkt finns många enheter med olika MAC-adresser, så porten skulle stängas direkt. Grundproblemet är att gästerna hamnar i VLAN 10 över huvud taget. Rätt lösning är ett <strong>eget gäst-VLAN</strong> som bara släpps ut mot internet. Det är segmentering, och det tar vi på onsdag.
+    </details>
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    Vilka av dagens skydd skulle du föreslå för Nordviks <code>core-sw01</code> och åtkomstswitchar? Vilket skulle du börja med, och vad kan gå fel när man inför det? Spara svaren till uppgift B.
+    <details><summary>REVEAL DISCUSSION</summary>
+      Ett rimligt förslag är att börja med det som är billigt och ofarligt: stänga oanvända portar, stänga av DTP och sätta BPDU Guard. Därefter DHCP snooping, och sist Dynamic ARP Inspection, som kräver att snooping fungerar. Port security med <code>maximum 1</code> kan ställa till det för IP-telefoner med en dator bakom, för dockningsstationer och när någon byter dator. Därför behövs en rutin för att öppna stängda portar.
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l03">
+    <label><input type="checkbox"> Jag kan förklara hur ARP fungerar och varför det går att förfalska</label>
+    <label><input type="checkbox"> Jag har hittat angriparen, offren och den stulna inloggningen i pcap-filen</label>
+    <label><input type="checkbox"> Jag kan förklara MAC flooding, falsk DHCP-server och VLAN hopping</label>
+    <label><input type="checkbox"> Jag har konfigurerat DHCP snooping och port security och sett dem fungera</label>
+    <label><input type="checkbox"> Jag har sparat mina RESONERA-svar till uppgift B</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Pcap-filen innehåller en flagga, och den här sidan har en.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>DYNAMIC ARP INSPECTION</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li>Aktivera DAI i din Packet Tracer-topologi: <code>ip arp inspection vlan 1</code> och <code>ip arp inspection trust</code> på Fa0/24. Vad händer med en PC som har statisk IP? Hur löser man det? (Tips: <code>arp access-list</code>.)</li>
+      <li>Varför fungerar DAI inte utan DHCP snooping?</li>
+      <li>Skriv ett visningsfilter för Wireshark som visar ARP-svar som ingen har frågat efter. Hur skiljer man dem från vanliga svar?</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/34-julkalender-2024-lucka-14-vad-ar-man-in-the-middle" target="_blank" rel="noopener">34 · Vad är man-in-the-middle? (7 min)</a><br><em>Fundera:</em> Vilka av sätten att hamna i mitten bygger på lager 2, och vilka på Wi-Fi eller DNS?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/32-julkalender-2024-vad-ar-spoofing" target="_blank" rel="noopener">32 · Vad är spoofing? (kort)</a><br><em>Fundera:</em> ARP-spoofing är en sort. Vilka andra sorter nämns, och vilka av dem stoppar switchen?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/41/" target="_blank" rel="noopener">41 · Just Visiting</a>: En pentestare kopplar in en egen dator i kundens nät.<br><em>Fundera:</em> Vilka av dagens skydd (port security, DHCP snooping) hade upptäckt eller stoppat datorn? Och 802.1X, som kommer i lektion 11?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är det vanligt att angriparen redan finns på insidan, på samma segment som offren. Då är lager 2 första försvarslinjen. Den som vet hur ARP-spoofing ser ut i trafiken och vilka switchskydd som finns kan både upptäcka angreppet och stänga vägen.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning03a.html">EGEN TRÄNING 3A → bygg labbnätet i VM och gör ARP-spoofing själv</a>
+
+  <footer>BAALSTORM LABS // ARP · MITM · Port security</footer>
+</main>
+
+<script>
+// En port, en dator, en MAC-adress. Port security i en mening: FLAG{ONE_MAC_PER_PORT}
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = {
+  "b2807e203df543af905cd0419b3f408fc18a730a4c62bcac8edf5a24a52240e5": "ARP saknar autentisering. Den som svarar blir trodd.",
+  "57546a2c29a57fc205e8eb3028d016f363356f3f9b3b145e5e72dd6f28814569": "Port security begränsar vem som får använda porten."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

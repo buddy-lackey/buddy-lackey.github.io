@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 2B // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .ticket { border:1px solid var(--border); border-left:3px solid var(--soft); background:var(--panel); padding:12px 18px; font-size:.9rem; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · FREDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>2B</h1>
+  <div class="status">utredning → uppgift B → veckoavslut · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Pcap-utmaning: vad har hänt med receptionsdatorn?</td><td>ca 2 h</td></tr>
+    <tr><td>2</td><td>Uppgift B: inventera tjänster och protokoll</td><td>1,5–2 h</td></tr>
+    <tr><td>3</td><td>Veckans checklista</td><td>20 min</td></tr>
+  </table>
+
+  <!-- 1 -->
+  <h2><span class="tag">1</span>PCAP-UTMANING · CA 2 H</h2>
+  <div class="ticket">
+    <strong>Ärende #1043 · från: Receptionen · prio: normal</strong><br>
+    "Hej! Datorn i receptionen har varit seg sedan i förrgår. Igår klickade jag på en uppdatering som dök upp. Och en sak till, kameran i lagret har bytt vinkel, men det är väl inte ni?"<br><br>
+    IT-teknikern fångade trafik från receptionsdatorn <code>10.10.10.57</code> i ungefär åtta minuter. Det är din uppgift att utreda.
+  </div>
+  <a class="dl" href="filer/traning02b-incident.pcap" download>↓ traning02b-incident.pcap</a>
+  <span style="font-size:.8rem;color:var(--muted)">Syntetisk trafik. Innehåller ingen skadlig kod.</span>
+
+  <div class="step"><div class="n">FRÅGA 1 · ÖVERSIKT</div>
+    Öppna <em>Statistics → Conversations</em> och fliken <em>TCP</em>. Vilken extern adress har <code>10.10.10.57</code> flest anslutningar till?
+    <details><summary>LEDTRÅD</summary>Sortera på <em>Address B</em> och räkna, eller filtrera på <code>ip.src == 10.10.10.57 &amp;&amp; tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code>.</details>
+    <details><summary>VISA SVAR</summary><code>203.0.113.66</code>, med nio anslutningar under hela fångsten.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 2 · DNS</div>
+    Vilket domännamn hör till den adressen? Varför är namnet misstänkt?
+    <details><summary>LEDTRÅD</summary>Filtrera på <code>dns.a == 203.0.113.66</code>.</details>
+    <details><summary>VISA SVAR</summary><code>update-check.cdn-nordvik.example</code>. Namnet <strong>liknar</strong> Nordviks eget namn men tillhör inte företaget. Det är ett vanligt knep för att trafiken ska se legitim ut.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 3 · NEDLADDNINGEN</div>
+    Filtrera på <code>http.request</code>. Vad laddades ner först? Följ strömmen. Innehållet ser ut som nonsens men är det inte. Avkoda det.
+    <details><summary>LEDTRÅD</summary>Texten slutar ofta på <code>=</code> och består bara av A–Z, a–z, 0–9, + och /. Prova <a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener">CyberChef</a> med <em>From Base64</em>, eller PowerShell: <code>[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("..."))</code></details>
+    <details><summary>VISA SVAR</summary>Filen <code>/win/update.txt</code> är <strong>Base64-kodad</strong> konfiguration: intervall 60 s, id <code>RECEP-PC07</code>, målnät <code>10.10.30.0/24</code> (lagret!) och en flagga. Base64 är <em>kodning</em>, inte kryptering. Vem som helst kan avkoda det.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 4 · KAMERAN</div>
+    Receptionsdatorn pratar med <code>10.10.30.101</code>. Vad gör den där, och med vilka inloggningsuppgifter?
+    <details><summary>LEDTRÅD</summary>Leta efter rubriken <code>Authorization: Basic</code>. Wireshark avkodar den åt dig om du fäller ut den.</details>
+    <details><summary>VISA SVAR</summary>Den hämtar en bild från kameran (<code>/cgi-bin/snapshot.cgi</code>) med <code>admin:admin</code>. Det är kamerans standardinloggning. HTTP Basic Auth är bara Base64, alltså klartext i praktiken.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 5 · MÖNSTRET</div>
+    Filtrera på <code>http.request.method == "POST"</code>. Hur ofta skickas förfrågningarna? Vad kallas det här beteendet?
+    <details><summary>LEDTRÅD</summary>Titta på kolumnen <em>Time</em>, eller lägg till <em>Statistics → I/O Graphs</em> med filtret ovan.</details>
+    <details><summary>VISA SVAR</summary>Ungefär var <strong>60:e sekund</strong>, vilket stämmer med <code>interval=60</code> i konfigurationen. Det kallas <strong>beaconing</strong>: skadlig kod som regelbundet kontaktar sin <em>command &amp; control</em>-server (C2) för att få nya order.</details>
+  </div>
+
+  <div class="challenge"><div class="n">SAMMANFATTA · RESONERA</div>
+    Skriv en kort incidentrapport (5–8 meningar) till Nordviks VD, som inte är tekniker. Vad har hänt, hur allvarligt är det, och vad bör göras <strong>nu</strong>?
+    <details><summary>REVEAL DISCUSSION</summary>
+      <strong>Vad:</strong> Receptionsdatorn är sannolikt infekterad via en falsk uppdatering. Den kontaktar en extern server varje minut och har redan använt kamerans standardlösenord för att ta sig in i lagernätet.<br>
+      <strong>Allvar:</strong> Högt. Angriparen har fotfäste på insidan och undersöker VLAN 30. Brandväggen stoppar inte trafik mellan kontoret och lagret.<br>
+      <strong>Nu:</strong> Isolera datorn från nätet (men stäng inte av den, eftersom bevis kan finnas i minnet), blockera <code>203.0.113.66</code> och domänen i brandväggen, byt lösenord på kamerorna och kontrollera om andra datorer pratar med samma adress.<br>
+      <strong>Sedan:</strong> Segmentering (lektion 4), brandväggsregler mellan VLAN (lektion 5) och IDS som hade larmat på beaconingen (lektion 8).<br><br>
+      <strong>I MITRE ATT&amp;CK</strong> heter stegen <code>T1204.002</code> (användaren körde en skadlig fil), <code>T1071.001</code> (C2 över HTTP) och <code>T1078.001</code> (standardkonto på kameran). Slå upp dem på <a href="https://attack.mitre.org/" target="_blank" rel="noopener">attack.mitre.org</a>. Där står också hur man upptäcker och förhindrar dem. Vi använder tekniknumren resten av kursen.
+    </details>
+  </div>
+
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Det finns en flagga i trafiken.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <!-- 2 -->
+  <h2><span class="tag">2</span>UPPGIFT B · 1,5–2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Gör en <strong>inventering av tjänster</strong> för Nordvik i ditt dokument. Använd scenariosidan, dina fynd från lektion 2 och dagens utredning.
+<pre>| Tjänst / system | Port/protokoll | Krypterat? | Vem kan nå den?   | Kommentar |
+|-----------------|----------------|------------|-------------------|-----------|
+| ERP (erp01)     | 8080/HTTP      | Nej        | Hela kontorsnätet |           |</pre>
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Markera de tre rader som du tycker är <strong>mest akuta</strong>. Motivera kort. Det blir underlag till analysdelen nästa vecka.
+  </div>
+
+  <!-- 3 -->
+  <h2><span class="tag">3</span>VECKANS CHECKLISTA · 20 MIN</h2>
+  <div class="panel check" data-check="v01">
+    <label><input type="checkbox"> Jag kan förklara angreppsyta, hot, svaghet och risk</label>
+    <label><input type="checkbox"> Jag kan förklara försvar på djupet med ett eget exempel</label>
+    <label><input type="checkbox"> Jag kan använda Wireshark: fånga, filtrera, följa strömmar och använda Statistics</label>
+    <label><input type="checkbox"> Jag kan nämna fem klartextprotokoll och deras säkra ersättare</label>
+    <label><input type="checkbox"> Uppgift B: jag har miljöbeskrivning, topologi, lista över vägar in, riskmatris och inventering av tjänster</label>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Kan du inte bocka i allt? Skriv ner vad som saknas och ta upp det på måndagens lektion.</p>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>Skriv ett visningsfilter som hittar <strong>all</strong> trafik som liknar beaconing från vilken klient som helst, alltså HTTP POST till samma URI från samma källa.</li>
+      <li><a href="https://www.malware-traffic-analysis.net/training-exercises.html" target="_blank" rel="noopener">Malware-Traffic-Analysis.net – training exercises</a>: riktiga pcap-filer med skadlig trafik.
+        <div class="warn" style="margin-top:6px">⚠ Filerna där innehåller <strong>riktig</strong> skadlig trafik. Öppna dem bara i Wireshark, gärna i en VM. Exportera aldrig filer ur dem till din egen dator.</div></li>
+    </ul>
+  </div>
+
+  <h2>// NÄSTA VECKA</h2>
+  <a class="next" href="lektion03.html">LEKTION 3 (måndag) → Lager 2-attacker &amp; skydd</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund03.html">Bakgrund 3: Det lokala nätet och varför det litar på alla</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 2B · Incident triage</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = { "4110f6ec959d005366ff6f0bb738ae190f6b33b212dcc22b40364113fc42023e": "Base64 är kodning, inte kryptering." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

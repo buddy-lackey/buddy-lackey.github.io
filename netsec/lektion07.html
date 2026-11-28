@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 07 // VPN och säkra protokoll</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 4 · MÅNDAG</div>
+  <h1>LEKTION 07 — VPN &amp; SÄKRA PROTOKOLL</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund07.html">Bakgrund: Säkra protokoll, tunnlar och tillit</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <div class="warn"><strong>Förberedelse:</strong> Labbnätet med webb01 från vecka 3: ufw, SSH från Kali och HTTPS med din egen CA.</div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från vecka 3 och veckans checklista</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Säkra protokoll och hur man byter ut ett osäkert (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Från Telnet till SSH med nycklar, och verifiera</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Hur bevisar man att bytet fungerade?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>VPN och zero trust (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>WireGuard-tunnel till webb01</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>VPN eller zero trust för Nordviks leverantör?</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara vad som gör SSH, SNMPv3 och TLS säkra, och vad som skiljer dem från föregångarna</li>
+      <li>förklara cacheförgiftning i DNS och vad DNSSEC och DoH skyddar mot</li>
+      <li>genomföra och dokumentera ett protokollbyte i fyra steg: identifiera, ersätt, verifiera, dokumentera</li>
+      <li>sätta upp SSH med nycklar och stänga av lösenordsinloggning</li>
+      <li>förklara IPsec, WireGuard och OpenVPN, och skillnaden mellan site-to-site och fjärråtkomst</li>
+      <li>förklara skillnaden mellan VPN och zero trust (ZTNA)</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: SÄKRA PROTOKOLL</h2>
+  <div class="theory">
+    <p>I lektion 2 hittade du lösenord i Telnet, FTP och HTTP. De säkra ersättarna löser samma tre problem på samma sätt:</p>
+    <table>
+      <tr><th>Problem</th><th>Lösning</th></tr>
+      <tr><td>Avlyssning</td><td><strong>Kryptering</strong> av all data efter handskakningen</td></tr>
+      <tr><td>Fel server (man-in-the-middle)</td><td><strong>Serverautentisering</strong>: certifikat i TLS, värdnyckel i SSH</td></tr>
+      <tr><td>Ändrad data</td><td><strong>Integritetskontroll</strong> av varje paket</td></tr>
+    </table>
+    <h3>SSH</h3>
+    <ul>
+      <li>Servern har en <strong>värdnyckel</strong>. Första gången du ansluter visas dess fingeravtryck, och klienten sparar det i <code>~/.ssh/known_hosts</code>. Ändras nyckeln senare varnar klienten. Det kan vara man-in-the-middle.</li>
+      <li>Användare loggar in med lösenord eller, bättre, med ett <strong>nyckelpar</strong>. Den privata nyckeln lämnar aldrig klienten, så det finns inget lösenord att fånga eller gissa.</li>
+      <li>SSH används också för filöverföring (SFTP, <code>scp</code>) och tunnlar.</li>
+    </ul>
+    <h3>SNMPv3</h3>
+    <p>SNMPv1 och v2c skickar <em>community-strängen</em> (<code>public</code>, <code>nordvik-rw</code>) i klartext. SNMPv3 har användare och tre säkerhetsnivåer: <code>noAuthNoPriv</code>, <code>authNoPriv</code> och <code>authPriv</code>. Bara <strong>authPriv</strong> ger både autentisering och kryptering.</p>
+    <h3>TLS överallt</h3>
+    <p>Samma TLS som i HTTPS skyddar många andra protokoll: LDAPS (636), IMAPS (993), SMTP med STARTTLS och FTPS. Det är samma certifikat och samma problem som i lektion 6.</p>
+    <h3>DNS: ett protokoll utan något av skydden</h3>
+    <p>Vanlig DNS har varken kryptering, serverautentisering eller integritetskontroll. En resolver godtar det första svaret som har rätt <em>transaktions-ID</em> (16 bitar, alltså 65 536 möjliga) och kommer till rätt port. En angripare som skickar tusentals falska svar snabbare än det riktiga kan få resolvern att spara en falsk adress, till exempel för en bank. Alla som frågar den resolvern skickas sedan fel. Det kallas <strong>cacheförgiftning</strong>.</p>
+    <table>
+      <tr><th>Skydd</th><th>Löser</th><th>Löser inte</th></tr>
+      <tr><td>Slumpad källport (sedan 2008)</td><td>Gör gissningen tusentals gånger svårare</td><td>Grundproblemet: svaren är fortfarande inte äkthetskontrollerade</td></tr>
+      <tr><td><strong>DNSSEC</strong></td><td>Svaren är signerade, så resolvern kan kontrollera att de är äkta och oförändrade (integritet och autentisering)</td><td>Avlyssning: uppslagen är fortfarande läsbara</td></tr>
+      <tr><td><strong>DNS över TLS/HTTPS</strong> (DoT, DoH)</td><td>Krypterar uppslagen mellan klient och resolver</td><td>Att resolvern själv blir lurad längre upp i kedjan</td></tr>
+    </table>
+    <p>DNSSEC är alltså ett exempel på en <strong>modifiering av ett säkerhetsprotokoll</strong>: samma protokoll, med signaturer tillagda. Tänk på lektion 10: en DoH-klient som går förbi Nordviks interna resolver gör också DNS-övervakningen blind.</p>
+    <h3>Att byta ett protokoll i fyra steg</h3>
+<pre>1. IDENTIFIERA   Vilket protokoll, var, vem använder det? (pcap, konfiguration)
+2. ERSÄTT        Inför det säkra alternativet. Behåll det gamla tills det nya fungerar.
+3. VERIFIERA     Bevisa att det fungerar och att det gamla är borta (pcap, nmap, test)
+4. DOKUMENTERA   Vad, varför, hur det verifierades, risker och hur man backar</pre>
+    <p>Det här är precis vad uppgift B menar med att <strong>modifiera ett säkerhetsprotokoll</strong>.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>FRÅN TELNET TILL SSH MED NYCKLAR</h2>
+  <div class="step"><div class="n">STEG 1 · 20 MIN · IDENTIFIERA: TELNET PÅ WEBB01</div>
+    För att ha något att byta ut installerar du Telnet på webb01, tillfälligt:
+<pre>sudo apt install -y telnetd
+sudo ufw allow from &lt;kalis ip&gt; to any port 23 proto tcp</pre>
+    Starta Wireshark på Kali och logga in från Kali: <code>telnet 192.168.50.10</code> (installera klienten med <code>sudo apt install -y telnet</code> om den saknas). Följ TCP-strömmen. Vad ser du?
+    <details><summary>VISA SVAR</summary>Ditt eget användarnamn och lösenord, ett tecken per paket, precis som i Nordviks trafik i lektion 2. Nu har du ett belägg från din egen miljö.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 30 MIN · ERSÄTT: SSH MED NYCKLAR</div>
+    På Kali:
+<pre>ssh-keygen -t ed25519 -C "kali-admin"
+ssh-copy-id &lt;användare&gt;@192.168.50.10
+ssh &lt;användare&gt;@192.168.50.10          # ska fungera utan lösenord</pre>
+    På webb01, stäng av lösenordsinloggning. <strong>Låt en SSH-session vara öppen</strong> medan du testar, så att du inte stänger ute dig själv:
+<pre>sudo tee /etc/ssh/sshd_config.d/90-hardning.conf &lt;&lt;'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sudo sshd -t && sudo systemctl reload ssh</pre>
+    <details><summary>VAD GÖR RADERNA?</summary><code>PasswordAuthentication no</code> och <code>KbdInteractiveAuthentication no</code> stänger av alla former av lösenordsinloggning. <code>PermitRootLogin no</code> gör att ingen kan logga in direkt som root. <code>sshd -t</code> kontrollerar syntaxen innan tjänsten läses om.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 25 MIN · VERIFIERA</div>
+    <ol>
+      <li>Från Kali, försök med lösenord: <code>ssh -o PubkeyAuthentication=no &lt;användare&gt;@192.168.50.10</code>. Vad händer?</li>
+      <li>Logga in med nyckel och fånga sessionen i Wireshark. Vad kan du läsa?</li>
+      <li>Kör <code>ssh -v &lt;användare&gt;@192.168.50.10 exit 2&gt;&amp;1 | grep -i -E "kex|host key|cipher"</code>. Vilka algoritmer används?</li>
+    </ol>
+    <details><summary>VISA SVAR</summary>
+      Försöket med lösenord ger <em>Permission denied (publickey)</em>. I Wireshark syns bara versionssträngarna och nyckelutbytet i klartext. Allt därefter är krypterat. <code>ssh -v</code> visar nyckelutbytet (t.ex. <code>curve25519-sha256</code> eller en hybrid med ett postkvantutbyte, som i lektion 6), värdnyckeltypen och krypteringen.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 10 MIN · TA BORT DET GAMLA</div>
+<pre>sudo apt purge -y telnetd inetutils-telnetd
+sudo ufw status numbered        # ta bort regeln för port 23
+sudo ufw delete &lt;nummer&gt;</pre>
+    Kontrollera från Kali: <code>nmap -p 22,23 192.168.50.10</code>. Port 23 ska inte längre vara öppen.
+  </div>
+  <div class="step"><div class="n">STEG 5 · 10 MIN · DOKUMENTERA</div>
+    Skriv en kort ändringslogg. Du använder samma mall i uppgift B:
+<pre>Ändring:      Telnet ersatt av SSH med nyckelinloggning på webb01
+Varför:       Telnet skickar lösenord i klartext (belägg: pcap, steg 1)
+Verifiering:  Lösenordsinloggning nekas. SSH-sessionen är krypterad (pcap).
+              Port 23 stängd (nmap).
+Risker:       Den som tappar sin privata nyckel kommer inte in.
+Återställning: Ta bort 90-hardning.conf och läs om ssh. Konsolen i VirtualBox fungerar alltid.</pre>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Första gången du anslöt till webb01 med SSH fick du frågan <em>Are you sure you want to continue connecting?</em>. Vad skyddar den frågan mot, och varför klickar nästan alla bara "yes"?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Den skyddar mot man-in-the-middle, som i lektion 3. Om en angripare står mellan dig och servern visar den ett annat fingeravtryck. Men bara om du jämför fingeravtrycket med ett du vet är rätt, till exempel genom att köra <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> på servern. Det kallas <em>trust on first use</em>. Det är samma mänskliga problem som med certifikatvarningarna i 6B.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: VPN OCH ZERO TRUST</h2>
+  <div class="theory">
+    <h3>Vad en VPN gör</h3>
+    <p>En VPN är en krypterad tunnel över ett nät man inte litar på. Två vanliga användningar:</p>
+    <ul>
+      <li><strong>Site-to-site:</strong> två kontor kopplas ihop, brandvägg till brandvägg.</li>
+      <li><strong>Fjärråtkomst:</strong> en användare kopplar upp sig mot företagets nät, till exempel en leverantör eller någon som jobbar hemifrån.</li>
+    </ul>
+    <h3>Tre vanliga protokoll</h3>
+    <table>
+      <tr><th>Protokoll</th><th>Kännetecken</th></tr>
+      <tr><td><strong>IPsec</strong></td><td>Standarden mellan brandväggar. IKE förhandlar nycklar, ESP krypterar. Kraftfullt men komplext. FortiGate och pfSense har stöd.</td></tr>
+      <tr><td><strong>WireGuard</strong></td><td>Modernt och litet. UDP, fasta moderna algoritmer, nyckelpar per enhet. Lite kod ger liten angreppsyta.</td></tr>
+      <tr><td><strong>OpenVPN</strong> och SSL-VPN</td><td>Bygger på TLS, fungerar nästan överallt. Mycket utbrett.</td></tr>
+    </table>
+    <p>VPN-gateways står direkt mot internet och är därför ett av de mest angripna målen. Flera allvarliga sårbarheter i VPN-produkter har utnyttjats de senaste åren. Patcha snabbt, och kräv <strong>MFA</strong>.</p>
+    <h3>Split tunnel och full tunnel</h3>
+    <p>Med <strong>full tunnel</strong> går all trafik genom VPN:en och företagets skydd. Med <strong>split tunnel</strong> går bara jobbtrafiken genom tunneln. Det sparar bandbredd, men klienten är samtidigt direkt ute på internet utan företagets skydd.</p>
+    <h3>Problemet med VPN: allt eller inget</h3>
+    <p>En klassisk VPN ger <strong>nätåtkomst</strong>. När leverantören är inloggad kan den nå allt som nätet släpper fram, inte bara ERP-servern. Om leverantörens inloggning stjäls har angriparen samma åtkomst. Tanken att "det som är på insidan är säkert" håller inte efter en enda nätfiskad dator.</p>
+    <h3>Zero trust</h3>
+    <ol>
+      <li><strong>Verifiera uttryckligen:</strong> varje åtkomst kontrolleras med identitet, MFA och enhetens skick, inte bara varifrån den kommer.</li>
+      <li><strong>Minsta möjliga behörighet:</strong> åtkomst till en applikation, inte till ett nät.</li>
+      <li><strong>Utgå från intrång:</strong> lita aldrig på trafik bara för att den kommer från insidan.</li>
+    </ol>
+    <p><strong>ZTNA</strong> (Zero Trust Network Access) ger åtkomst per applikation, per användare och per tillfälle. Om en ZTNA-inloggning stjäls når angriparen en applikation, inte ett nät. I praktiken finns VPN fortfarande överallt. Förstå den, och använd den säkert: med MFA, smala regler och loggning.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>WIREGUARD-TUNNEL TILL WEBB01</h2>
+  <div class="step">
+    Kali spelar Nordviks leverantör och webb01 spelar ERP-servern. Du bygger en tunnel mellan dem och ser vad den skyddar, och vad den inte begränsar.
+<pre>Kali  10.99.0.2  ══════ WireGuard, UDP 51820 ══════  10.99.0.1  webb01
+(192.168.1.x)                                              (192.168.50.10)</pre>
+  </div>
+  <div class="step"><div class="n">STEG 1 · 15 MIN · INSTALLERA OCH SKAPA NYCKLAR</div>
+    På <strong>båda</strong> maskinerna:
+<pre>sudo apt install -y wireguard
+umask 077
+wg genkey | tee privat.key | wg pubkey &gt; publik.key
+cat publik.key</pre>
+    Skriv upp båda publika nycklarna. Den privata nyckeln lämnar aldrig sin maskin.
+  </div>
+  <div class="step"><div class="n">STEG 2 · 25 MIN · KONFIGURERA</div>
+    På <strong>webb01</strong>, skapa <code>/etc/wireguard/wg0.conf</code>:
+<pre>[Interface]
+Address    = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = &lt;webb01:s privata nyckel&gt;
+
+[Peer]
+PublicKey  = &lt;kalis publika nyckel&gt;
+AllowedIPs = 10.99.0.2/32</pre>
+    På <strong>Kali</strong>, skapa <code>/etc/wireguard/wg0.conf</code>:
+<pre>[Interface]
+Address    = 10.99.0.2/24
+PrivateKey = &lt;kalis privata nyckel&gt;
+
+[Peer]
+PublicKey  = &lt;webb01:s publika nyckel&gt;
+Endpoint   = 192.168.50.10:51820
+AllowedIPs = 10.99.0.1/32</pre>
+    Öppna porten på webb01 och starta tunneln på båda sidor:
+<pre>sudo ufw allow 51820/udp            # bara på webb01
+sudo wg-quick up wg0
+sudo wg show</pre>
+    <details><summary>VARFÖR BEHÖVS INGEN NY REGEL I PFSENSE?</summary>Kali står på LAN, och LAN får nå DMZ:n (regeln <em>Default allow LAN to any</em>). I verkligheten skulle tunneln komma från internet till brandväggens WAN-sida och kräva en regel där.</details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · TESTA OCH TITTA</div>
+<pre>ping -c 3 10.99.0.1
+curl --cacert ~/ca/ca.crt --resolve webb01.labb.local:443:10.99.0.1 https://webb01.labb.local
+curl --resolve webb01.labb.local:80:10.99.0.1 http://webb01.labb.local</pre>
+    Fånga i Wireshark på Kali, först på <code>eth0</code> och sedan på <code>wg0</code>. Vad syns på respektive gränssnitt när du kör det sista <code>curl</code>-kommandot (HTTP utan TLS)?
+    <details><summary>VARFÖR --RESOLVE?</summary>Certifikatet gäller <code>webb01.labb.local</code> och <code>192.168.50.10</code>, inte <code>10.99.0.1</code>. Med <code>--resolve</code> använder curl rätt namn men går via tunneladressen. Utan det får du samma fel som på wrong.host.badssl.com i 6B.</details>
+    <details><summary>VISA SVAR</summary>På <code>eth0</code> syns bara UDP-paket till port 51820, som Wireshark visar som WireGuard. Innehållet är krypterat. På <code>wg0</code>, alltså inne i tunneln, syns HTTP-trafiken i klartext. Tunneln skyddar trafiken <em>mellan</em> ändpunkterna, inte på dem. Det som går okrypterat in i tunneln kommer ut okrypterat på andra sidan.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 20 MIN · VAD NÅR LEVERANTÖREN?</div>
+    Testa från Kali genom tunneln: <code>ssh &lt;användare&gt;@10.99.0.1</code> och <code>nmap -p 1-1000 10.99.0.1</code>. Leverantören ska bara nå webbtjänsten. Vad når den? Begränsa sedan med ufw på webb01 så att tunneln bara ger åtkomst till port 443:
+<pre>sudo ufw deny in on wg0 to any port 80 proto tcp
+sudo ufw status numbered</pre>
+    Testa <code>curl</code> mot port 80 via tunneln igen. Stoppas det? Titta på ordningen i <code>ufw status numbered</code>. Känner du igen problemet från lektion 5? Lös det med <code>sudo ufw insert 1 ...</code>.
+    <details><summary>VISA SVAR</summary>
+      Webbtjänsten nås via tunneln eftersom ufw sedan 5A tillåter port 80 och 443 från alla. SSH via tunneln nekas redan, eftersom SSH-regeln bara gäller Kalis LAN-adress och inte <code>10.99.0.2</code>.<br>
+      Den nya deny-regeln hamnar <strong>sist</strong> och skuggas av <code>allow 80/tcp</code>: första träffen vinner, precis som i pfSense. Ta bort den och lägg in den först med <code>sudo ufw insert 1 deny in on wg0 to any port 80 proto tcp</code>. Då når leverantören bara 443.<br>
+      Det är en enkel variant av zero trust-tanken: åtkomst till en tjänst, inte till ett nät. ZTNA-produkter gör samma sak, men styrt av identitet och MFA i stället för adresser.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 5 MIN · STÄNG</div>
+    <code>sudo wg-quick down wg0</code> på båda. Ta en ögonblicksbild av webb01 och Kali som heter <code>vecka4-vpn</code>.
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    Nordviks leverantör når idag erp01 via RDP direkt från internet (regel 3 i fw01). Föreslå en ersättning. Jämför två alternativ: VPN med MFA i FortiGate, och en ZTNA-lösning. Vad kostar respektive alternativ i tid och komplexitet för ett IT-team på 1,5 personer? Spara svaret till uppgift B.
+    <details><summary>REVEAL DISCUSSION</summary>
+      <strong>VPN med MFA</strong> finns redan i FortiGate och är snabbt att införa. Kombinera med en smal regel: VPN-användaren leverantör får bara nå erp01 på RDP, bara under avtalad tid, och allt loggas. <strong>ZTNA</strong> ger snävare åtkomst och bättre spårbarhet men kräver mer licens och arbete. Ett rimligt förslag för Nordvik: VPN med MFA nu (stänger den största risken direkt), ZTNA som ett senare steg. Det viktiga är att stänga portöppningen.
+    </details>
+  </div>
+  <!-- En VPN litar på nätet, zero trust litar på ingen: FLAG{VPN_IS_NETWORK_TRUST} -->
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l07">
+    <label><input type="checkbox"> Jag kan förklara hur SSH, SNMPv3 och TLS skyddar mot avlyssning, fel server och ändrad data</label>
+    <label><input type="checkbox"> Jag har bytt Telnet mot SSH med nycklar och verifierat bytet med pcap och nmap</label>
+    <label><input type="checkbox"> Jag har skrivit en ändringslogg i fyra delar</label>
+    <label><input type="checkbox"> Jag har satt upp en WireGuard-tunnel och sett skillnaden mellan eth0 och wg0</label>
+    <label><input type="checkbox"> Jag kan förklara skillnaden mellan VPN och zero trust</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Den här sidan har en flagga i källkoden, nära slutet av labb 2.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>HÄRDNING AV TLS OCH SSH</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li>Använd <a href="https://ssl-config.mozilla.org/" target="_blank" rel="noopener">Mozillas SSL Configuration Generator</a> för att ta fram en <em>intermediate</em>-konfiguration för nginx. Lägg in den på webb01 och jämför med <code>nmap --script ssl-enum-ciphers -p 443 192.168.50.10</code> före och efter.</li>
+      <li>Installera <code>ssh-audit</code> på Kali (<code>sudo apt install ssh-audit</code>) och granska webb01. Vilka algoritmer rekommenderar verktyget att du tar bort?</li>
+      <li>Sätt upp WireGuard i pfSense (paketet <em>WireGuard</em> under <em>System → Package Manager</em>) i stället för på webb01. Vilka brandväggsregler behövs då?</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/71-mot-anne-marie-eklund-lowinder-en-av-sveriges-framsta-ros" target="_blank" rel="noopener">71 · Anne-Marie Eklund Löwinder</a><br><em>Fundera:</em> Toppdomänen .se var tidigt ute med DNSSEC. Vad skyddar det mot, och vad skyddar det inte mot?</li>
+    </ul>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är det vanligt att angriparen kommer in med stulna inloggningsuppgifter, till exempel via en VPN utan MFA, och sedan rör sig fritt på insidan. Den som förstår skillnaden mellan nätåtkomst och applikationsåtkomst kan både förklara varför det gick och föreslå hur det stängs.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning07a.html">EGEN TRÄNING 7A → TryHackMe och ett protokollbyte i uppgift B</a>
+
+  <footer>BAALSTORM LABS // SSH · SNMPv3 · VPN · Zero trust</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = { "42ccdca4ff445cc4af7a3cb08fcda532cd5a2f2de9137189e2ad2f19a8b5dca3": "En VPN ger tillgång till ett nät. Zero trust ger tillgång till en applikation." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

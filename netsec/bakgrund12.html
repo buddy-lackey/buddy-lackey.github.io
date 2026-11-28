@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 12 // Kursen som en helhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · LÄS FÖRE LEKTION 12</div>
+  <h1><span class="tag">BAKGRUND</span>Kursen som en helhet</h1>
+  <div class="status">läsning · ca 25 min · repetition av bakgrund 1–11<span class="cursor">_</span></div>
+  <p>Lektion 12 är en repetitionsdag med provtenta. Den här texten är inte ny teori. Den hjälper dig att se hur de elva lektionerna hänger ihop, att förstå vad en tentafråga egentligen ber om, och att få en första bild av hur nästa kurs bygger vidare. Läs den gärna med dina anteckningar bredvid.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>beskriva kursen som en sammanhängande berättelse om försvar på djupet</li>
+    <li>förklara vad verben i kursmålen (redogöra, beskriva, analysera) kräver av ett svar</li>
+    <li>bygga upp ett svar som går från godkänt till fördjupat</li>
+    <li>förklara vad red team, blue team och purple team gör</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. En berättelse i elva delar</a><br>
+    <a href="#k2">2. Tre trådar genom kursen</a><br>
+    <a href="#k3">3. Vad frågan egentligen ber om</a><br>
+    <a href="#k4">4. Från G till VG</a><br>
+    <a href="#k5">5. Uppgift B: belägg, inte påståenden</a><br>
+    <a href="#k6">6. Nästa steg: rött, blått och lila</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. EN BERÄTTELSE I ELVA DELAR</h2>
+  <p>Kursen har följt ett och samma företag, Nordvik, från första blicken till ett intrång. Om man lägger lektionerna i rad blir de en berättelse om hur man försvarar ett nät, lager för lager:</p>
+  <table>
+    <tr><th>Vecka</th><th>Frågan</th><th>Svaret i korthet</th></tr>
+    <tr><td>1</td><td>Vad hotar oss, och vad syns i nätet?</td><td>Hot, risk och angreppsyta. Klartext läcker allt.</td></tr>
+    <tr><td>2</td><td>Hur skyddar vi själva nätet?</td><td>Lager 2 litar på alla. Härdning och segmentering begränsar hur långt en angripare kommer.</td></tr>
+    <tr><td>3</td><td>Hur styr och skyddar vi trafiken?</td><td>Brandväggar bestämmer vad som får passera. Kryptering skyddar det som passerar.</td></tr>
+    <tr><td>4</td><td>Hur byter vi ut det osäkra, och hur märker vi intrång?</td><td>Säkra protokoll och VPN. IDS och metadata hittar det som ändå kom in.</td></tr>
+    <tr><td>5</td><td>Hur angrips applikationer och datorer?</td><td>Injektion och XSS i webben. Skadlig kod i en kedja som kan brytas i varje steg.</td></tr>
+    <tr><td>6</td><td>Vad gör vi när hotet redan är inne?</td><td>Loggar, korrelation och canaries. Incidenthantering med förberedelse som grund.</td></tr>
+  </table>
+  <p>Lägg märke till riktningen. Kursen började vid perimetern och rörde sig inåt, och samtidigt från <em>förebygga</em> via <em>upptäcka</em> till <em>agera</em>. Det är försvar på djupet från bakgrund 1, utfört i praktiken.</p>
+
+  <h2 id="k2">// 2. TRE TRÅDAR GENOM KURSEN</h2>
+  <p>Några idéer har kommit tillbaka gång på gång, i nya kläder. Om du förstår dem kan du resonera dig fram även på frågor du inte har sett förut.</p>
+  <h3>Tråd 1: förtroende som byggts in för tidigt</h3>
+  <p>ARP litar på alla som svarar. DHCP tar första svaret. Klartextprotokoll litar på att ingen lyssnar. En VPN litar på allt innanför tunneln. Webbprogram litar på indata. Varje gång har lösningen varit densamma: <strong>kontrollera i stället för att lita</strong>. Signaturer, certifikat, DHCP snooping, parametriserade frågor, zero trust.</p>
+  <h3>Tråd 2: "tillfälligt" och "bara internt"</h3>
+  <p>RDP-portöppningen från 2022 dök upp i lektion 1, var regel 3 i lektion 5, syntes som en lång session i lektion 8 och blev vägen in i lektion 11. Klartext "bara internt" lästes av en angripare på gästnätet i lektion 3. De farligaste svagheterna är sällan avancerade. De är saker som någon tänkte fixa sen.</p>
+  <h3>Tråd 3: mönster mot beteende</h3>
+  <p>Signaturer i IDS, hashar i antivirus och listor i WAF:ar hittar det kända. Anomalier, metadata, EDR och korrelation hittar det som beter sig konstigt. Det första ger få falsklarm men missar det nya. Det andra hittar det nya men larmar fel oftare. Båda behövs, och någon måste läsa larmen.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Välj en av de tre trådarna och hitta ett exempel på den från minst tre olika veckor, utan att titta i materialet.
+    <details><summary>VISA ETT SVAR (TRÅD 3)</summary>Vecka 4: Suricata-reglerna hittade beaconingen i 2B, men bara för att reglerna skrevs efter att vi visste vad vi letade efter. Zeek-loggarna hittade beaconing med metadata. Vecka 5: VirusTotal gav ingen träff på en okänd hash, men en EDR hade sett kedjan outlook → skript → BITS. WAF:en stoppade de vanliga angreppen men kunde luras. Vecka 6: ingen enskild logg avslöjade jlind, men korrelationen gjorde det.</details>
+  </div>
+
+  <h2 id="k3">// 3. VAD FRÅGAN EGENTLIGEN BER OM</h2>
+  <p>Kursplanen använder några verb som säger vad du ska kunna. De är också nycklar till hur en tentafråga ska besvaras:</p>
+  <table>
+    <tr><th>Verb</th><th>Betyder</th><th>Ett svar innehåller</th></tr>
+    <tr><td><strong>Beskriva</strong></td><td>Tala om hur något är eller fungerar</td><td>Vad det är och vad det gör</td></tr>
+    <tr><td><strong>Redogöra för</strong></td><td>Beskriva ordnat och sammanhängande</td><td>Delarna, hur de hänger ihop, och varför</td></tr>
+    <tr><td><strong>Jämföra</strong></td><td>Visa likheter och skillnader</td><td>Båda sakerna, längs samma punkter</td></tr>
+    <tr><td><strong>Analysera</strong></td><td>Dela upp och förklara orsaker och följder</td><td>Vad som är fel, varför, och vad det leder till</td></tr>
+    <tr><td><strong>Föreslå</strong></td><td>Ge en lösning och motivera den</td><td>Åtgärden och skälet till att den hjälper</td></tr>
+  </table>
+  <p>En vanlig miss är att svara på en annan fråga än den som ställs. "Vad är <em>skillnaden</em> mellan IDS och IPS?" kräver att du säger något om <em>båda</em>. Ett svar som bara förklarar IDS, hur bra det än är, svarar på halva frågan.</p>
+
+  <h2 id="k4">// 4. FRÅN G TILL VG</h2>
+  <p>För G ska du kunna <em>redogöra för</em> och <em>beskriva</em>. För VG ska du göra det <em>fördjupat</em> och <em>utförligt</em>. Det låter vagt, men i praktiken finns fyra sätt att fördjupa ett svar. Lägg till dem ett i taget:</p>
+  <ol>
+    <li><strong>Förklara varför.</strong> Inte bara att en stateful brandvägg släpper igenom svar, utan varför: den har en tabell över startade anslutningar.</li>
+    <li><strong>Jämför.</strong> Ställ två lösningar mot varandra längs samma punkter: säkerhet, kostnad, krångel, vad som händer om de går sönder.</li>
+    <li><strong>Ge ett exempel.</strong> Helst ett konkret från kursen: Nordviks regel 3, beaconingen i lektion 8, canaryn i lektion 11. Det visar att du kan använda kunskapen.</li>
+    <li><strong>Visa en begränsning.</strong> Vad skyddar lösningen <em>inte</em> mot? En WAF ersätter inte rättad kod. En VPN bestämmer inte vart man får gå.</li>
+  </ol>
+  <p>Ett exempel, frågan "Vad är en DMZ?":</p>
+  <div class="panel">
+    <p style="margin-top:0"><strong>G:</strong> En DMZ är en egen zon för servrar som ska nås från internet, till exempel en webbserver. Den är skild från det interna nätet med brandväggsregler.</p>
+    <p style="margin-bottom:0"><strong>Mot VG:</strong> … <em>Varför:</em> servrar som nås från internet är lättast att angripa, så om en av dem tas över ska angriparen inte stå mitt i kontorsnätet. <em>Exempel:</em> Nordviks webb01 står i DMZ:n, men regel 6 i fw01 släpper fram den till alla servrar, vilket gör DMZ:n nästan verkningslös. <em>Begränsning:</em> en DMZ skyddar inte själva webbservern. Den begränsar bara skadan när den har tagits över, så servern behöver fortfarande härdas, patchas och övervakas.</p>
+  </div>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Skriv ett G-svar på frågan "Vad gör ett antivirusprogram?" i två meningar. Lägg sedan till en mening för varje sätt att fördjupa. Vilket av de fyra var svårast?
+    <details><summary>VISA ETT EXEMPEL</summary>G: Ett antivirusprogram letar efter skadlig kod i filer genom att jämföra dem med kända signaturer och mönster. Hittar det något kan filen stoppas eller tas bort. Varför: signaturer är snabba och exakta, men en ny eller ändrad fil får en ny hash. Jämför: en EDR larmar på beteende i stället och kan därför hitta okänd kod. Exempel: avtal A i lektion 10 gav noll träffar i VirusTotal, vilket bara betydde att filen var okänd. Begränsning: filfri kod som använder PowerShell syns inte för ett antivirus. Många tycker att begränsningen är svårast, men det är ofta den som visar djupast förståelse.</details>
+  </div>
+
+  <h2 id="k5">// 5. UPPGIFT B: BELÄGG, INTE PÅSTÅENDEN</h2>
+  <p>I uppgift B är skillnaden mellan ett svagt och ett starkt arbete ofta en enda sak: <strong>belägg</strong>. "Nordvik har dålig säkerhet på switchen" är ett påstående. "I switchkonfigurationen i mitt Nordvik-paket står <code>snmp-server community … RW</code>, vilket ger den som känner till strängen skrivrätt till switchen" är ett belägg. Det visar var du såg det, vad det betyder och varför det spelar roll.</p>
+  <p>Samma tanke gäller åtgärder. "Jag har stängt av Telnet" är ett påstående. En skärmbild där en skanning visar att port 23 inte svarar, och att SSH fungerar, är ett belägg. Det var därför lektion 7 lade så stor vikt vid steget <em>verifiera</em>.</p>
+  <p>Använd checklistan i 12A innan du lämnar in, och läs rapporten en sista gång med VD:ns ögon. Förstår någon som inte är tekniker sammanfattningen på en minut?</p>
+
+  <h2 id="k6">// 6. NÄSTA STEG: RÖTT, BLÅTT OCH LILA</h2>
+  <p>I nästa kurs, Avancerad nätverkssäkerhet, arbetar du i en <strong>cyber range</strong>: en hel IT-miljö byggd för övning, där angrepp sker på riktigt men i en kontrollerad miljö. Där möts två roller som du har sett skymtar av här:</p>
+  <ul>
+    <li><strong>Red team</strong> agerar angripare. De genomför kända tekniker, till exempel lösenordssprejning (<code>T1110.003</code>), för att se om försvaret håller.</li>
+    <li><strong>Blue team</strong> försvarar. De övervakar, upptäcker, utreder och agerar, precis som du gjorde i lektion 8 och 11.</li>
+    <li><strong>Purple team</strong> är när de två arbetar tillsammans i stället för mot varandra. Rött gör en teknik, blått kontrollerar: syntes det, i vilken logg, kom det ett larm? Sedan förbättrar de detektionen och provar igen.</li>
+  </ul>
+  <p>ATT&amp;CK-numren som du har märkt ut genom hela kursen är det gemensamma språket mellan dem. På lektionen samlar du alla tekniker du har sett och färgar dem efter om Nordvik hade upptäckt dem. Det blir en karta över vad du kan, och vad som återstår.</p>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Nämn de tre delarna i förebygg, upptäck och agera, med ett verktyg från kursen för varje.</p>
+    <details><summary>VISA SVAR</summary>Till exempel förebygg: brandvägg eller segmentering. Upptäck: IDS, Zeek eller canary. Agera: incidenthantering, EDR som isolerar en dator.</details>
+    <p>2. Vad kräver en fråga som börjar med "jämför"?</p>
+    <details><summary>VISA SVAR</summary>Att du tar upp båda sakerna och ställer dem mot varandra längs samma punkter.</details>
+    <p>3. Vilka är de fyra sätten att fördjupa ett svar?</p>
+    <details><summary>VISA SVAR</summary>Förklara varför, jämför, ge exempel, visa begränsningar.</details>
+    <p>4. Vad är skillnaden mellan ett påstående och ett belägg i uppgift B?</p>
+    <details><summary>VISA SVAR</summary>Ett belägg visar var du såg något, till exempel en rad i en fil, ett paket eller en skärmbild, och vad det betyder. Ett påstående gör inte det.</details>
+    <p>5. Vad gör ett purple team?</p>
+    <details><summary>VISA SVAR</summary>Red team och blue team arbetar tillsammans: en teknik genomförs, man kontrollerar om den upptäcktes, förbättrar detektionen och provar igen.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener">ATT&amp;CK Navigator</a>: verktyget du använder på lektionen. Öppna det och skapa ett tomt lager för <em>Enterprise</em>.</li>
+    <li>Gå igenom KLAR FÖR IDAG-listorna på alla tolv lektionssidor. Det du inte kan bocka i är det du ska repetera.</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b12">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion12.html">LEKTION 12 → Repetition</a>
+
+  <footer>BAALSTORM LABS // Background 12 · Big picture · Exam technique · Purple teaming</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

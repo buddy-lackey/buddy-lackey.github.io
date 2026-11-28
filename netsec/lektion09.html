@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 09 // Webbangrepp</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 5 · MÅNDAG</div>
+  <h1>LEKTION 09 — WEBBANGREPP</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund09.html">Bakgrund: När data blir kod</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <div class="warn">
+    <strong>Förberedelse (gör kvällen innan, det tar tid att ladda ner):</strong> Höj webb01 till <strong>2 GB</strong> RAM i VirtualBox. Kör sedan på webb01:
+<pre>sudo apt update && sudo apt install -y docker.io jq
+sudo docker pull vulnerables/web-dvwa
+sudo docker pull owasp/modsecurity-crs:nginx</pre>
+    DVWA (<em>Damn Vulnerable Web Application</em>) är en avsiktligt sårbar webbapplikation för övning.
+  </div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från vecka 4. Startar DVWA?</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>OWASP Top 10, SQL-injektion och XSS (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Angrip DVWA på webb01, och läs koden som skyddar</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vilket angrepp var lättast?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>WAF och reverse proxy (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Sätt en WAF framför DVWA</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Hade en WAF räddat Nordviks kundportal?</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara OWASP Top 10 och koppla flera av punkterna till det du redan sett i kursen</li>
+      <li>förklara och genomföra SQL-injektion, XSS och kommandoinjektion i en övningsmiljö</li>
+      <li>förklara hur koden ska skrivas för att stoppa dem</li>
+      <li>förklara vad en reverse proxy och en WAF gör, och var de placeras</li>
+      <li>sätta upp en WAF med OWASP Core Rule Set och tolka dess loggar</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: OWASP TOP 10, SQL-INJEKTION OCH XSS</h2>
+  <div class="theory">
+    <h3>OWASP Top 10 (2021)</h3>
+    <p>OWASP är en ideell organisation som sammanställer de vanligaste riskerna i webbapplikationer. Listan uppdateras med några års mellanrum. Kontrollera på <a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">owasp.org</a> om en nyare version har kommit.</p>
+    <table>
+      <tr><th>#</th><th>Risk</th><th>Har du sett det i kursen?</th></tr>
+      <tr><td>A01</td><td>Broken Access Control</td><td>Gästnätet når kontoret (lektion 3)</td></tr>
+      <tr><td>A02</td><td>Cryptographic Failures</td><td>Inloggningar i klartext (lektion 2), MD5 (idag)</td></tr>
+      <tr><td>A03</td><td><strong>Injection</strong> (SQL, kommandon, XSS)</td><td>Idag</td></tr>
+      <tr><td>A04</td><td>Insecure Design</td><td>–</td></tr>
+      <tr><td>A05</td><td>Security Misconfiguration</td><td>core-sw01 (träning 4A)</td></tr>
+      <tr><td>A06</td><td>Vulnerable and Outdated Components</td><td>Gammal firmware i fw01, TLSv10 på NAS:en</td></tr>
+      <tr><td>A07</td><td>Identification and Authentication Failures</td><td>Kamerans <code>admin:admin</code> (träning 2B)</td></tr>
+      <tr><td>A08</td><td>Software and Data Integrity Failures</td><td>Den falska uppdateringen (träning 2B)</td></tr>
+      <tr><td>A09</td><td>Security Logging and Monitoring Failures</td><td>Ingen central loggning hos Nordvik</td></tr>
+      <tr><td>A10</td><td>Server-Side Request Forgery</td><td>–</td></tr>
+    </table>
+    <h3>SQL-injektion</h3>
+    <p>Applikationen bygger en SQL-fråga genom att klistra in det användaren skrev:</p>
+<pre>SELECT first_name, last_name FROM users WHERE user_id = '<strong>1</strong>';
+SELECT first_name, last_name FROM users WHERE user_id = '<strong>1' OR '1'='1</strong>';   ← alla rader</pre>
+    <p>Indata blir en del av <em>koden</em>. Lösningen är <strong>parametriserade frågor</strong> (prepared statements): frågan och värdet skickas separat, så att värdet aldrig kan tolkas som kod.</p>
+    <h3>Cross-site scripting (XSS)</h3>
+    <p>Applikationen skriver ut det användaren skrev i en webbsida utan att koda om det. Då körs angriparens JavaScript i <em>offrets</em> webbläsare, med offrets cookies.</p>
+    <ul>
+      <li><strong>Reflected:</strong> skriptet finns i en länk som offret luras att klicka på.</li>
+      <li><strong>Stored:</strong> skriptet sparas, till exempel i en gästbok, och körs för alla som besöker sidan.</li>
+    </ul>
+    <p>Lösningen är <strong>utdatakodning</strong>: <code>&lt;</code> skrivs ut som <code>&amp;lt;</code>, så att webbläsaren visar tecknet i stället för att tolka det.</p>
+    <h3>Webbläsarens egna skydd</h3>
+    <p><strong>Same Origin Policy:</strong> kod från en webbplats får bara läsa data från samma <em>ursprung</em>, alltså samma protokoll, domän och port. <code>http://webb01</code> och <code>https://webb01</code> är olika ursprung. Det är därför XSS är så farligt: skriptet körs <em>inne på</em> den sårbara sidan och räknas som dess eget.</p>
+    <table>
+      <tr><th>Flagga på en cookie</th><th>Betyder</th><th>Skyddar mot</th></tr>
+      <tr><td><code>HttpOnly</code></td><td>JavaScript kan inte läsa cookien</td><td>Att XSS stjäl sessionen med <code>document.cookie</code>, som i labbet</td></tr>
+      <tr><td><code>Secure</code></td><td>Skickas bara över HTTPS</td><td>Avlyssning (lektion 2)</td></tr>
+      <tr><td><code>SameSite</code></td><td>Skickas inte med förfrågningar som startas från andra webbplatser</td><td>CSRF, nedan</td></tr>
+    </table>
+    <p><strong>CSRF</strong> (<em>cross-site request forgery</em>): offret är inloggat på en webbplats och besöker sedan en elak sida. Den sidan får webbläsaren att skicka en förfrågan till den första webbplatsen, till exempel "byt lösenord", och webbläsaren skickar med offrets cookie. Skydd: en slumpad <em>token</em> i varje formulär, som angriparen inte kan känna till, och <code>SameSite</code> på cookien.</p>
+    <h3>Grundregeln</h3>
+    <p>Lita aldrig på indata. Allt som kommer från användaren ska kontrolleras när det kommer in och kodas om när det skickas vidare, till databasen, till webbsidan eller till operativsystemet.</p>
+    <p>Indata är inte bara formulär. 2014 visade sig skalet <code>bash</code> köra kommandon som gömts i miljövariabler (<em>Shellshock</em>). Webbservrar som körde bash-skript lade HTTP-rubriker som <code>User-Agent</code> i miljövariabler, så det räckte att skicka en förfrågan med en specialskriven rubrik för att köra kommandon på servern. Rubriker, cookies och filnamn är också indata.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>ANGRIP DVWA, OCH LÄS KODEN SOM SKYDDAR</h2>
+  <div class="warn">⚠ Det du gör idag är brottsligt mot system du inte äger. Gör det bara mot DVWA i ditt eget labbnät.</div>
+
+  <div class="step"><div class="n">STEG 1 · 15 MIN · STARTA DVWA</div>
+    På webb01:
+<pre>sudo docker run -d --name dvwa -p 8080:80 vulnerables/web-dvwa</pre>
+    Öppna <code>http://192.168.50.10:8080</code> i Firefox på Kali. Klicka <em>Create / Reset Database</em>, logga in med DVWA:s standardinloggning (står på startsidan och i projektets dokumentation), gå till <em>DVWA Security</em> och välj <strong>Low</strong>.
+    <details><summary>VARFÖR NÅR KALI PORT 8080 FAST UFW INTE TILLÅTER DEN?</summary>Docker skriver egna brandväggsregler för publicerade portar, och de hamnar före ufw:s regler. En container som publicerar en port är alltså nåbar oavsett ufw. Det är en känd fälla. Här skyddar pfSense fortfarande, eftersom bara LAN når DMZ:n. Ett exempel på varför försvar på djupet behövs, och på att man alltid ska verifiera med en skanning.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 25 MIN · SQL-INJEKTION</div>
+    Gå till <em>SQL Injection</em>. Prova i tur och ordning:
+<pre>1
+1'
+1' OR '1'='1
+1' UNION SELECT user, password FROM users#</pre>
+    Vad händer vid varje steg? Vad är de långa strängarna i sista svaret?
+    <details><summary>VISA SVAR</summary>
+      <code>1</code> ger en användare. <code>1'</code> ger ett SQL-fel: tecknet bröt frågan, ett säkert tecken på injektion. <code>OR '1'='1'</code> gör villkoret alltid sant och ger alla användare. <code>UNION SELECT</code> hämtar data från en annan kolumn: användarnamn och lösenordshashar.<br>
+      Hasharna är 32 tecken hex, alltså <strong>MD5 utan salt</strong> (lektion 6). Sök på en av dem i en hashdatabas, till exempel <code>5f4dcc3b5aa765d61d8327deb882cf99</code>. Den knäcks direkt.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · XSS</div>
+    <ol>
+      <li><em>XSS (Reflected)</em>: skriv <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code> som namn. Vad visas? Titta på adressfältet.</li>
+      <li><em>XSS (Stored)</em>: skriv ett gästboksinlägg med <code>&lt;script&gt;alert('Hej från angriparen')&lt;/script&gt;</code> i meddelandet. Ladda om sidan. Gå till en annan sida och tillbaka.</li>
+    </ol>
+    <details><summary>VISA SVAR</summary>Reflected XSS visar din sessionskaka (<code>PHPSESSID</code>). Skriptet ligger i URL:en, så en angripare kan skicka länken till ett offer och låta skriptet skicka kakan till sig själv. Med kakan kan angriparen ta över sessionen, precis som med JSESSIONID i lektion 2. Stored XSS körs för <strong>alla</strong> som öppnar gästboken, varje gång. Det är farligare.<br>Att kakan syns betyder att den saknar flaggan <code>HttpOnly</code>. Med den flaggan hade skriptet fortfarande körts, men inte kunnat läsa sessionen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 15 MIN · KOMMANDOINJEKTION</div>
+    Gå till <em>Command Injection</em>. Sidan pingar en adress. Prova <code>127.0.0.1</code> och sedan <code>127.0.0.1; cat /etc/passwd</code>.
+    <details><summary>VISA SVAR</summary>Den andra raden kör ett eget kommando på servern. Det är det allvarligaste av dagens fel: angriparen kan köra vad som helst med webbserverns behörighet, och kan till exempel ladda ner ett verktyg och starta en beacon som i 2B. I en riktig DMZ är det här ögonblicket då segmenteringen från lektion 4 och 5 avgör hur långt angriparen kommer.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 15 MIN · LÄS KODEN SOM SKYDDAR</div>
+    Ställ <em>DVWA Security</em> på <strong>Impossible</strong>. Gör om steg 2 och 3. Klicka sedan <em>View Source</em> på respektive sida. Vad gör koden annorlunda?
+    <details><summary>VISA SVAR</summary>SQL-sidan använder en <strong>parametriserad fråga</strong> (<code>prepare</code> och <code>bindParam</code>) och kontrollerar att indata är ett tal. XSS-sidorna använder <code>htmlspecialchars()</code>, som kodar om <code>&lt;</code> och <code>&gt;</code>. Sidorna har också en <em>token</em> mot CSRF. Felet rättas i koden, inte i nätverket.</details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: WAF OCH REVERSE PROXY</h2>
+  <div class="theory">
+    <h3>Reverse proxy</h3>
+    <p>En reverse proxy står framför webbservern och tar emot alla förfrågningar. Den kan avsluta TLS, dölja hur servrarna bakom ser ut, fördela last och cacha. Klienten pratar aldrig direkt med applikationsservern.</p>
+<pre>Internet ──► [ fw01 ] ──► DMZ: reverse proxy + WAF ──► intern zon: applikationsserver</pre>
+    <p>Med den placeringen behöver själva applikationen inte stå i DMZ:n alls. Bara proxyn gör det.</p>
+    <h3>WAF (Web Application Firewall)</h3>
+    <p>En WAF granskar HTTP-förfrågningar och blockerar de som ser ut som angrepp. Den vanligaste fria regeluppsättningen är <strong>OWASP Core Rule Set (CRS)</strong>. CRS ger varje förfrågan en <em>poäng</em> för misstänkta mönster och blockerar när poängen blir för hög.</p>
+    <ul>
+      <li><strong>Paranoia level</strong> 1–4 avgör hur misstänksam WAF:en är. Högre nivå fångar mer men ger fler falsklarm.</li>
+      <li><strong>Virtuell patch:</strong> en WAF-regel kan skydda mot en känd sårbarhet tills koden har rättats.</li>
+      <li>En WAF <strong>ersätter inte</strong> rättad kod. Det finns ofta sätt att formulera ett angrepp så att det tar sig förbi.</li>
+    </ul>
+    <p>Produkter: ModSecurity eller Coraza med CRS (fritt), FortiWeb och en WAF-profil i FortiGate, och molntjänster som Cloudflare.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>SÄTT EN WAF FRAMFÖR DVWA</h2>
+  <div class="step"><div class="n">STEG 1 · 20 MIN · STARTA WAF:EN</div>
+    På webb01: skapa ett internt Docker-nät, koppla DVWA till det och starta WAF:en framför:
+<pre>sudo docker network create labb
+sudo docker network connect labb dvwa
+sudo docker run -d --name waf --network labb -p 8081:8080 \
+  -e BACKEND=http://dvwa:80 -e BLOCKING_PARANOIA=1 owasp/modsecurity-crs:nginx
+sudo docker ps</pre>
+    Öppna <code>http://192.168.50.10:8081</code> på Kali. Du ska se samma DVWA, men nu via WAF:en. Logga in och ställ säkerheten på <strong>Low</strong> igen.
+    <details><summary>OM PORT 8081 INTE SVARAR</summary>Kör <code>sudo docker logs waf 2&gt;&amp;1 | tail -20</code>. Aktuella versioner av avbildningen lyssnar på port 8080 i containern, men äldre lyssnar på port 80. Ta då bort containern (<code>sudo docker rm -f waf</code>) och starta om med <code>-p 8081:80</code>.</details>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 30 MIN · GÖR OM ANGREPPEN</div>
+    Gör om angreppen från labb 1 via port 8081 och fyll i tabellen:
+    <table>
+      <tr><th>Angrepp</th><th>Port 8080 (direkt)</th><th>Port 8081 (WAF)</th></tr>
+      <tr><td><code>1' OR '1'='1</code></td><td></td><td></td></tr>
+      <tr><td><code>UNION SELECT</code></td><td></td><td></td></tr>
+      <tr><td>Reflected XSS</td><td></td><td></td></tr>
+      <tr><td><code>; cat /etc/passwd</code></td><td></td><td></td></tr>
+    </table>
+    Titta sedan i WAF:ens logg. Vilka regel-ID:n slog till?
+<pre>sudo docker logs waf 2&gt;/dev/null | grep '^{' \
+  | jq -r '.transaction.messages[] | [.details.ruleId, .message] | @tsv' | sort | uniq -c | sort -rn</pre>
+    <p style="font-size:.85rem;margin:4px 0">WAF:en skriver en detaljerad granskningslogg i JSON-format, en rad per stoppad förfrågan, med alla regler som slog till.</p>
+    <details><summary>VISA SVAR</summary>
+      Alla fyra blockeras med <em>403 Forbidden</em> via WAF:en men fungerar direkt. I loggen syns regler i 942-serien (SQL-injektion, t.ex. <code>942100</code> via libinjection), 941-serien (XSS, t.ex. <code>941100</code>) och 932-serien (kommandoinjektion i Unix, <code>932160</code>). Regel <code>949110</code> är den som till sist blockerar, när den sammanlagda poängen blev för hög.<br>
+      Regel <code>920350</code> (<em>Host header is a numeric IP address</em>) slår till på nästan varje förfrågan, eftersom du surfar till en IP-adress och inte ett namn. Den ger lite poäng men blockerar inte ensam. Det är ett litet falsklarm som man i en riktig installation tar bort med ett undantag.<br>
+      Port 8080 är fortfarande öppen. En WAF hjälper bara om all trafik måste gå igenom den.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 25 MIN · FALSKLARM</div>
+    Starta om WAF:en med högsta misstänksamhet:
+<pre>sudo docker rm -f waf
+sudo docker run -d --name waf --network labb -p 8081:8080 \
+  -e BACKEND=http://dvwa:80 -e BLOCKING_PARANOIA=4 owasp/modsecurity-crs:nginx</pre>
+    Använd DVWA som en vanlig användare: logga in, slå upp användare <code>1</code> på SQL-sidan och skriv ett helt vanligt gästboksinlägg med lite skiljetecken, till exempel <code>Hej! Vi ses kl. 10:00 -- /Anna (rum 2B, plan 1)</code>. Blockeras något som inte är ett angrepp? Vilka regler slår till?
+    <details><summary>VISA SVAR</summary>
+      På nivå 4 blockeras både det vanliga gästboksinlägget och den helt ofarliga uppslagningen av användare <code>1</code>. Gästboksinlägget fastnar på regler som <code>942431</code> och <code>942432</code> (för många specialtecken), <code>942440</code> (<code>--</code> liknar en SQL-kommentar), <code>942460</code> (upprepade skiljetecken), <code>932350</code> och <code>920273</code>. Det är samma problem som falsklarmen i lektion 8. Man börjar på nivå 1, gör undantag för det som är legitimt och höjer nivån försiktigt. En WAF måste trimmas för sin applikation.<br>
+      (I avbildningen finns både <code>DETECTION_PARANOIA</code> och <code>BLOCKING_PARANOIA</code>. Med bara en högre detektionsnivå loggas reglerna utan att något blockeras, vilket är ett bra sätt att prova en ny nivå innan man slår på den.)
+    </details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Prova att ta dig förbi WAF:en på nivå 1 med en variant av SQL-injektionen, till exempel med kommentarer, andra versaler eller URL-kodning. Lyckas det? Vad säger det om WAF:ens roll?
+    <details><summary>REVEAL DISCUSSION</summary>
+      CRS är bra på de vanliga varianterna, och de flesta enkla försök blockeras. Men det finns hela samlingar med tekniker för att ta sig förbi WAF:ar, och nya hittas hela tiden. En WAF höjer tröskeln och köper tid. Det verkliga skyddet är rättad kod, som på nivå <em>Impossible</em>. Försvar på djupet, igen.
+    </details>
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    Nordviks kundportal på webb01 har en inloggning över HTTP (scenariot) och står i DMZ:n med regel 6 i fw01 som släpper fram den till alla servrar (lektion 5). Vad händer om portalen har samma fel som DVWA? Vilka tre åtgärder ger mest skydd?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Med kommandoinjektion eller SQL-injektion har angriparen fotfäste i DMZ:n, och via regel 6 når den hela serverzonen, inklusive ERP och filservern. De tre viktigaste åtgärderna: (1) rätta och testa koden, eller kräv det av leverantören, (2) smal regel från DMZ till serverzonen (lektion 5), och (3) HTTPS och en WAF eller reverse proxy framför portalen, med loggning. Lägg till regelbundna uppdateringar (A06).
+    </details>
+  </div>
+  <!-- Grundregeln för all webbsäkerhet: FLAG{NEVER_TRUST_USER_INPUT} -->
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l09">
+    <label><input type="checkbox"> Jag kan förklara OWASP Top 10 och koppla minst fem punkter till kursens exempel</label>
+    <label><input type="checkbox"> Jag har gjort SQL-injektion, XSS och kommandoinjektion i DVWA</label>
+    <label><input type="checkbox"> Jag kan förklara parametriserade frågor och utdatakodning</label>
+    <label><input type="checkbox"> Jag har satt upp en WAF med CRS och sett den blockera, och ge falsklarm</label>
+    <label><input type="checkbox"> Jag kan förklara var en reverse proxy och en WAF placeras och vad de inte skyddar mot</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Den här sidans källkod har en flagga, nära slutet av labb 2.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>PORTSWIGGER WEB SECURITY ACADEMY</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li><a href="https://portswigger.net/web-security" target="_blank" rel="noopener">PortSwigger Web Security Academy</a> är helt gratis och har labbar för varje typ av sårbarhet. Börja med <em>SQL injection</em> och lösa de tre första labbarna.</li>
+      <li>Ställ DVWA på <strong>Medium</strong> och försök igen. Vad har ändrats i koden, och varför räcker det inte?</li>
+      <li>Kör Suricata med ET-reglerna (lektion 8) medan du angriper DVWA. Vad ser IDS:en jämfört med WAF:en?</li>
+      <li><strong>CSRF i DVWA</strong> (nivå Low): byt lösenord under <em>CSRF</em> och titta på adressfältet. Skapa sedan en egen sida på Kali, <code>elak.html</code>, med en bild vars adress är samma förfrågan men med ett lösenord du väljer. Öppna sidan i samma webbläsare medan du är inloggad i DVWA. Byttes lösenordet? Om inte: titta på cookiens <code>SameSite</code>-värde i webbläsarens utvecklarverktyg. Moderna webbläsare stoppar ofta just den här typen av förfrågan.</li>
+      <li><strong>SQL Injection (Blind)</strong> i DVWA: sidan säger bara "finns" eller "finns inte". Hur kan du ändå ta reda på något om databasen, en ja/nej-fråga i taget?</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/61/" target="_blank" rel="noopener">61 · Samy</a>: En XSS-mask sprider sig till en miljon användare på ett dygn.<br><em>Fundera:</em> Var det stored eller reflected XSS? Vilket skydd från lektionen hade stoppat spridningen?</li>
+      <li><a href="https://darknetdiaries.com/episode/52/" target="_blank" rel="noopener">52 · Magecart</a>: Skript som stjäl kortuppgifter direkt i webbsidan.<br><em>Fundera:</em> Skriptet kom ofta från en tredje part. Vad betyder det för grundregeln att aldrig lita på indata?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är en sårbar webbapplikation i DMZ:n en av de vanligaste vägarna in. För det blå laget gäller det att känna igen angreppen i WAF-, webbserver- och IDS-loggar, och att begränsa vad angriparen når när det väl har gått fel.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning09a.html">EGEN TRÄNING 9A → OWASP Top 10 på TryHackMe och risker med webbservern i uppgift B</a>
+
+  <footer>BAALSTORM LABS // OWASP · SQLi · XSS · WAF</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = { "d535c3664a81b317f31babdcf4ee4c6f2178617b8140c781fffd57013bdfc046": "Allt som kommer från användaren ska kontrolleras och kodas om." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

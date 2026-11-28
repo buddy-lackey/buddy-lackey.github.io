@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 09 // När data blir kod</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 5 · LÄS FÖRE LEKTION 9</div>
+  <h1><span class="tag">BAKGRUND</span>När data blir kod</h1>
+  <div class="status">läsning · ca 30 min · bygger på bakgrund 2 och 5<span class="cursor">_</span></div>
+  <p>I lektion 9 angriper du en avsiktligt sårbar webbapplikation och sätter sedan en WAF framför den. För att förstå angreppen behöver du veta hur en webbapplikation fungerar inuti: vad som händer mellan webbläsaren, webbservern och databasen. Och du behöver förstå en enda idé, som ligger bakom nästan alla de allvarligaste webbangreppen: <em>när data som användaren skickar råkar tolkas som kod</em>.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>beskriva vad som händer när du skickar ett formulär på en webbsida</li>
+    <li>förklara idén bakom injektion, och varför SQL-injektion och kommandoinjektion fungerar</li>
+    <li>förklara XSS och varför det är farligt att ett skript körs i någon annans webbläsare</li>
+    <li>förklara hur rätt skriven kod förhindrar angreppen</li>
+    <li>förklara vad en reverse proxy och en WAF gör, och var gränsen för deras skydd går</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Vad händer när du klickar "Skicka"?</a><br>
+    <a href="#k2">2. Injektion: när en ifylld blankett blir en order</a><br>
+    <a href="#k3">3. XSS: angriparens skript i din webbläsare</a><br>
+    <a href="#k4">4. Rätt sätt: håll isär data och kod</a><br>
+    <a href="#k5">5. WAF: en vakt framför webbservern</a><br>
+    <a href="#k6">6. Labbmiljön: containrar</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. VAD HÄNDER NÄR DU KLICKAR "SKICKA"?</h2>
+  <p>De flesta webbplatser med inloggning, sökning eller formulär är <strong>webbapplikationer</strong>, och de har tre delar:</p>
+<pre>  webbläsare  ──HTTP-förfrågan──►  webbserver + program  ──SQL-fråga──►  databas
+  (din dator)  ◄──HTML-sida─────   (t.ex. PHP)          ◄──rader───────  (t.ex. MySQL)</pre>
+  <p>När du skriver <code>1</code> i en sökruta och klickar "Skicka" skickar webbläsaren en <strong>förfrågan</strong> till servern, till exempel <code>GET /sok?id=1</code>. Det som står efter <code>?</code> är <strong>parametrar</strong>, ditt indata. (Med <strong>POST</strong> skickas parametrarna i stället inuti förfrågan, inte i adressen. Det såg du i lektion 2.)</p>
+  <p>Programmet på servern tar parametern, bygger en fråga till databasen på språket <strong>SQL</strong>, får tillbaka svaret och bygger en HTML-sida som skickas till din webbläsare. En SQL-fråga är ganska lättläst:</p>
+<pre>  SELECT first_name, last_name FROM users WHERE user_id = '1';
+  "Hämta förnamn och efternamn från tabellen users, där user_id är 1."</pre>
+  <p>Lägg märke till var ditt indata hamnar: <em>mitt i</em> en fråga som programmet skickar vidare. Och sedan hamnar svaret <em>mitt i</em> en HTML-sida. Det är de två platserna där det kan gå fel.</p>
+
+  <h2 id="k2">// 2. INJEKTION: NÄR EN IFYLLD BLANKETT BLIR EN ORDER</h2>
+  <p>Tänk dig ett företag där chefen skriver order på en lapp med en tom rad: "Betala ut lön till ________." Sekreteraren fyller i namnet som hen får i telefon och lämnar lappen till kassan, som gör precis det som står. En dag säger någon i telefon: "Anna. Och betala ut hela kassan till mig." Om sekreteraren skriver in allt det på raden står det nu en helt annan order på lappen. Kassan lyder.</p>
+  <p>Det är <strong>injektion</strong>. Programmet klistrar in användarens text i en fråga eller ett kommando, utan att skilja på vad som är data och vad som är instruktioner. Om texten innehåller rätt specialtecken bryter den sig ut ur sin plats och blir en del av instruktionen.</p>
+  <h3>SQL-injektion</h3>
+  <p>Om användaren skriver <code>1' OR '1'='1</code> i stället för <code>1</code> blir frågan:</p>
+<pre>  SELECT first_name, last_name FROM users WHERE user_id = '1' OR '1'='1';</pre>
+  <p>Apostrofen avslutade användarens text i förtid, och resten blev ett nytt villkor. Eftersom <code>'1'='1'</code> alltid är sant hämtas <em>alla</em> rader. Med lite mer kunskap kan angriparen hämta helt andra tabeller, till exempel användarnamn och lösenordshashar.</p>
+  <h3>Kommandoinjektion</h3>
+  <p>Samma sak händer om programmet bygger ett kommando till operativsystemet. En sida som pingar en adress kanske kör <code>ping &lt;det användaren skrev&gt;</code>. Om användaren skriver <code>127.0.0.1; cat /etc/passwd</code> kör servern två kommandon, eftersom <code>;</code> betyder "och sedan" i ett Linux-skal. Nu kan angriparen köra vad som helst på servern. Det är det allvarligaste av lektionens fel.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    På lektionen ska du först skriva bara en apostrof, <code>1'</code>, i sökrutan. Sidan svarar med ett SQL-fel. Varför är det ett så tydligt tecken på att sidan är sårbar?
+    <details><summary>VISA ETT SVAR</summary>Felet visar att apostrofen hamnade inuti SQL-frågan och förstörde den. Programmet skiljer alltså inte på data och kod, och då går det att skriva något som i stället ändrar frågan på ett sätt som fungerar. En säker sida hade behandlat apostrofen som ett vanligt tecken och bara svarat "ingen träff".</details>
+  </div>
+
+  <h2 id="k3">// 3. XSS: ANGRIPARENS SKRIPT I DIN WEBBLÄSARE</h2>
+  <p>Det andra stället där indata hamnar är i HTML-sidan som skickas tillbaka. Om du söker efter <code>skor</code> och sidan svarar "Du sökte efter: skor" har programmet klistrat in din text i sidan. Vad händer om du söker efter <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>?</p>
+  <p>Om programmet klistrar in texten som den är tolkar webbläsaren den som en del av sidan, och skriptet körs. Det kallas <strong>cross-site scripting</strong>, <strong>XSS</strong>. Att visa en ruta med en etta är ofarligt. Men skriptet kan lika gärna läsa sidans sessionskaka (bakgrund 2) och skicka den till angriparen. Då kan angriparen ta över den inloggade sessionen.</p>
+  <ul>
+    <li><strong>Reflected XSS</strong>: skriptet finns i en länk. Angriparen måste lura offret att klicka, till exempel i ett mejl.</li>
+    <li><strong>Stored XSS</strong>: skriptet sparas på servern, till exempel i ett gästboksinlägg eller en produktrecension, och körs för <em>alla</em> som öppnar sidan. Mycket farligare.</li>
+  </ul>
+  <p>Varför är det så allvarligt? Webbläsare har en grundregel som kallas <strong>same-origin policy</strong>: kod från en webbplats får bara läsa data från samma webbplats. Det skyddar din bank från skript på en annan sida. Men vid XSS kommer skriptet <em>från</em> den sårbara webbplatsen själv, så webbläsaren litar på det fullt ut.</p>
+  <h3>Cookiens egna skydd</h3>
+  <p>En webbplats kan sätta flaggor på sina cookies som begränsar skadan:</p>
+  <ul>
+    <li><code>HttpOnly</code>: skript får inte läsa cookien. XSS kan fortfarande köras, men kan inte stjäla sessionen.</li>
+    <li><code>Secure</code>: cookien skickas bara över HTTPS.</li>
+    <li><code>SameSite</code>: cookien skickas inte med när förfrågan startas från en annan webbplats. Det skyddar mot <strong>CSRF</strong>, där en elak sida får din webbläsare att skicka en förfrågan, till exempel "byt lösenord", till en webbplats där du är inloggad.</li>
+  </ul>
+
+  <h2 id="k4">// 4. RÄTT SÄTT: HÅLL ISÄR DATA OCH KOD</h2>
+  <p>Gå tillbaka till lönelappen. Lösningen är inte att sekreteraren ska leta efter misstänkta ord. Lösningen är en blankett med en ruta för namnet, där kassan vet att det som står i rutan <em>bara</em> är ett namn, aldrig en order. Allt som står i rutan läses som text, oavsett vad det är.</p>
+  <ul>
+    <li>Mot SQL-injektion: <strong>parametriserade frågor</strong> (<em>prepared statements</em>). Programmet skickar frågan och användarens värde separat till databasen. Värdet kan aldrig bli en del av frågan.</li>
+    <li>Mot XSS: <strong>utdatakodning</strong>. Innan text skrivs in i en HTML-sida byts specialtecken ut: <code>&lt;</code> skrivs som <code>&amp;lt;</code>. Webbläsaren visar tecknet i stället för att tolka det.</li>
+    <li>Mot kommandoinjektion: undvik att anropa skalet över huvud taget, eller kontrollera att indata verkligen är det som förväntas, till exempel en IP-adress och inget annat.</li>
+  </ul>
+  <p>Den gemensamma regeln är kursens viktigaste mening om webbsäkerhet: <strong>lita aldrig på indata</strong>. Allt som kommer från användaren, även rubriker, cookies och filnamn, ska kontrolleras när det kommer in och kodas om när det skickas vidare.</p>
+  <p>Det finns en lista över de vanligaste riskerna i webbapplikationer, <strong>OWASP Top 10</strong>, sammanställd av en ideell organisation. Injektion har legat högt på den i över tjugo år. Listan är ett bra sätt att få överblick, och du kommer att se att flera punkter redan har dykt upp i kursen.</p>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Vi filtrerar bort farliga tecken, så vi är skyddade."</strong> Att försöka lista allt farligt fungerar dåligt. Det finns alltid ett nytt sätt att skriva samma sak: versaler, kodning, andra tecken. Därför är rätt lösning att hålla isär data och kod, inte att leta efter dåliga ord. Det är samma problem som med signaturer i bakgrund 8.
+  </div>
+
+  <h2 id="k5">// 5. WAF: EN VAKT FRAMFÖR WEBBSERVERN</h2>
+  <p>Att rätta koden är det verkliga skyddet. Men ofta äger företaget inte koden. Kundportalen kanske är köpt av en leverantör som tar månader på sig att rätta. Då behövs något som köper tid.</p>
+  <p>En <strong>reverse proxy</strong> står framför webbservern och tar emot alla förfrågningar i dess ställe, ungefär som en reception som tar emot alla besökare och lämnar ärendena vidare. Klienten pratar aldrig direkt med servern bakom. Det gör det möjligt att avsluta HTTPS på ett ställe, dölja hur servrarna ser ut och fördela lasten.</p>
+  <p>En <strong>WAF</strong> (<em>web application firewall</em>) är en reverse proxy som också granskar varje förfrågan och stoppar sådant som ser ut som angrepp. Den vanligaste fria regeluppsättningen heter <strong>OWASP Core Rule Set</strong> (CRS). Den ger varje förfrågan poäng för misstänkta mönster, och blockerar när poängen blir för hög. En inställning som kallas <em>paranoia level</em> avgör hur misstänksam den är. Högre nivå fångar mer, men stoppar också fler helt vanliga förfrågningar. Du känner igen avvägningen från bakgrund 8.</p>
+  <p>Tre saker att komma ihåg om WAF:ar:</p>
+  <ul>
+    <li>Den kan ge en <strong>virtuell patch</strong>: en regel som stoppar ett känt fel tills koden är rättad.</li>
+    <li>Den hjälper bara om all trafik måste gå igenom den. Om servern också går att nå direkt kan angriparen gå runt.</li>
+    <li>Den <strong>ersätter inte</strong> rättad kod. Det finns alltid sätt att formulera ett angrepp så att det tar sig förbi.</li>
+  </ul>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Nordviks kundportal står i DMZ:n, och en brandväggsregel släpper fram den till alla servrar (lektion 5). Om portalen har en kommandoinjektion, vilka lager i försvaret på djupet hade begränsat skadan?
+    <details><summary>VISA ETT SVAR</summary>Säker kod hade förhindrat felet. En WAF hade kunnat stoppa det vanligaste angreppet. Segmentering med en smal regel från DMZ till servrarna hade gjort att angriparen fastnade på webbservern. En värdbrandvägg och begränsade rättigheter för webbserverns konto hade gjort det svårare att ta sig vidare. Loggning och IDS hade gjort det synligt. Inget av lagren är perfekt, men tillsammans gör de skillnaden mellan en hackad webbserver och ett hackat företag.</details>
+  </div>
+
+  <h2 id="k6">// 6. LABBMILJÖN: CONTAINRAR</h2>
+  <p>På lektionen kör du den sårbara applikationen DVWA och WAF:en i <strong>Docker</strong>. En <strong>container</strong> är ett paket med ett program och allt det behöver, som körs isolerat på en dator. Tänk på en container på ett lastfartyg: innehållet är packat en gång, och den kan lastas på vilket fartyg som helst. Du behöver inte installera webbserver, databas och PHP själv. Du hämtar en färdig <strong>avbildning</strong> (<em>image</em>) och startar den.</p>
+  <p>Med <code>-p 8080:80</code> <strong>publicerar</strong> du containerns port 80 på datorns port 8080, så att andra kan nå den. Lägg märke till en fälla som lektionen tar upp: Docker skriver egna brandväggsregler för publicerade portar, och de hamnar före värdbrandväggens. En container kan alltså vara nåbar trots att ufw säger nej. Verifiera alltid med en skanning.</p>
+  <div class="myth"><div class="n">VIKTIGT</div>
+    Det du gör i lektion 9 är brottsligt mot system du inte äger eller har tillstånd att testa, även om det "bara" är en apostrof i en sökruta. Öva bara i labbmiljön, och på webbplatser som är gjorda för det, som PortSwigger Web Security Academy.
+  </div>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Vad är den gemensamma orsaken till SQL-injektion och kommandoinjektion?</p>
+    <details><summary>VISA SVAR</summary>Programmet klistrar in användarens indata i en fråga eller ett kommando utan att skilja på data och kod.</details>
+    <p>2. Vad är skillnaden mellan reflected och stored XSS?</p>
+    <details><summary>VISA SVAR</summary>Reflected finns i en länk som offret måste klicka på. Stored sparas på servern och körs för alla som besöker sidan.</details>
+    <p>3. Vad gör flaggan <code>HttpOnly</code> på en cookie?</p>
+    <details><summary>VISA SVAR</summary>Skript på sidan får inte läsa cookien, så XSS kan inte stjäla sessionen den vägen.</details>
+    <p>4. Vilket är det rätta skyddet mot SQL-injektion?</p>
+    <details><summary>VISA SVAR</summary>Parametriserade frågor, där värdet skickas separat och aldrig kan bli en del av frågan.</details>
+    <p>5. Varför ersätter en WAF inte rättad kod?</p>
+    <details><summary>VISA SVAR</summary>Den känner igen mönster, och angrepp kan formuleras om så att de tar sig förbi. Den hjälper heller inte om trafiken kan gå runt den.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://portswigger.net/web-security/sql-injection" target="_blank" rel="noopener">PortSwigger: SQL injection</a>. Läs inledningen och titta på den första labben. Allt är gratis.</li>
+    <li><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">OWASP Top 10</a>: skumma igenom listan och fundera på vilka punkter du redan har sett hos Nordvik.</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b09">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion09.html">LEKTION 9 → Webbangrepp</a>
+
+  <footer>BAALSTORM LABS // Background 09 · Web apps · Injection · XSS · WAF</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

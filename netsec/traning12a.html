@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 12A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .q { margin:12px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · TORSDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>12A</h1>
+  <div class="status">facit → slutgranskning → inlämning · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Gå igenom provtentan med facit</td><td>1,5 h</td></tr>
+    <tr><td>2</td><td>Repetera det du inte kryssade i på lektion 12</td><td>1 h</td></tr>
+    <tr><td>3</td><td>Uppgift B: slutgranskning mot bedömningskriterierna</td><td>2 h</td></tr>
+    <tr><td>4</td><td>Lämna in uppgift B</td><td>se kurshemsidan</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>FACIT TILL PROVTENTAN · 1,5 H</h2>
+  <div class="warn">Rätta din egen provtenta. För varje fråga: vad hade du med, och vad saknades? Facit visar vad ett godkänt svar innehåller, och vad som gör det fördjupat.</div>
+
+  <h3>Del A</h3>
+  <div class="panel">
+    <div class="q">1. IDS och IPS
+      <details><summary>VISA FACIT</summary><strong>G:</strong> IDS övervakar en kopia av trafiken (SPAN/TAP) och larmar. IPS står inline och kan stoppa trafik. IDS placeras där man vill se trafik, till exempel bakom brandväggen eller vid servernätet. IPS placeras i flödet, till exempel i brandväggen.</details></div>
+    <div class="q">2. Signatur och anomali
+      <details><summary>VISA FACIT</summary><strong>G:</strong> Signatur: känner igen kända mönster. + Få falsklarm, tydligt vad som hittats. − Missar nya angrepp. Anomali: larmar på avvikelse från det normala. + Kan hitta okända angrepp. − Fler falsklarm, kräver en normalbild.</details></div>
+    <div class="q">3. Symmetrisk och asymmetrisk kryptering
+      <details><summary>VISA FACIT</summary><strong>G:</strong> Symmetrisk: samma nyckel krypterar och dekrypterar, snabb (AES, datan i TLS och VPN). Asymmetrisk: ett nyckelpar med publik och privat nyckel, långsam (RSA, ECC: certifikat, nyckelutbyte, SSH-nycklar, signaturer).</details></div>
+    <div class="q">4. Hashfunktioner
+      <details><summary>VISA FACIT</summary><strong>G:</strong> Ett fingeravtryck av data med fast längd, envägs. Exempel: kontrollera att en fil inte är ändrad (avtal A och B), söka efter kända filer (VirusTotal), lagra lösenord (med salt och en långsam funktion), digitala signaturer.</details></div>
+    <div class="q">5. Stateless och stateful
+      <details><summary>VISA FACIT</summary><strong>G:</strong> Stateless bedömer varje paket för sig efter adresser och portar. Stateful håller reda på anslutningar och släpper in svarstrafik på etablerade anslutningar.</details></div>
+    <div class="q">6. DMZ
+      <details><summary>VISA FACIT</summary><strong>G:</strong> En egen zon för system som ska nås från internet, skild från det interna nätet med brandväggsregler. Här står till exempel webbserver, e-postserver och reverse proxy. Om de tas över ska angriparen inte nå det interna nätet.</details></div>
+    <div class="q">7. ARP-spoofing
+      <details><summary>VISA FACIT</summary><strong>G:</strong> Angriparen skickar falska ARP-svar så att offret tror att gatewayens IP-adress har angriparens MAC-adress. Trafiken går via angriparen (MITM). Skydd: DHCP snooping med Dynamic ARP Inspection.</details></div>
+    <div class="q">8. Antivirus
+      <details><summary>VISA FACIT</summary><strong>G:</strong> Söker efter kända signaturer och misstänkta egenskaper i filer. Räcker inte eftersom ny eller ändrad kod och filfria angrepp inte känns igen. Komplement: EDR, allowlisting, patchning, segmentering.</details></div>
+    <div class="q">9. WAF
+      <details><summary>VISA FACIT</summary><strong>G:</strong> En brandvägg för webbtrafik som granskar HTTP-förfrågningar och blockerar typiska angrepp (SQLi, XSS). Skyddar inte mot fel i logiken (till exempel brister i behörighet), mot trafik som går förbi den, eller mot angrepp som inte liknar kända mönster. Ersätter inte rättad kod.</details></div>
+    <div class="q">10. 802.1X
+      <details><summary>VISA FACIT</summary><strong>G:</strong> En standard för att autentisera enheter innan de släpps in i nätet (NAC). Supplicant (datorn), authenticator (switch eller accesspunkt) och authentication server (RADIUS).</details></div>
+  </div>
+
+  <h3>Del B</h3>
+  <div class="panel">
+    <div class="q">11. Brandväggsreglerna
+      <details><summary>VISA FACIT</summary>
+        <ul>
+          <li><strong>Regel 3 är skuggad av regel 2.</strong> Kontoret når redan allt via regel 2, så nekandet till RDP på ERP-servern matchar aldrig. Konsekvens: varje kontorsdator, även en smittad, når RDP på ERP.</li>
+          <li><strong>Regel 2 är för bred:</strong> <code>any/any</code> från kontoret. Den bryter mot minsta möjliga behörighet och gör det lätt att sprida sig (10B).</li>
+          <li><strong>Regel 4 öppnar SSH mot webbservern från hela internet.</strong> Administration ska bara ske från ett administrationsnät eller via VPN.</li>
+          <li>Regel 1 och 5 är rimliga. Regel 5 bör logga.</li>
+        </ul>
+        Rättad: 1) any → 10.10.50.10:443 tillåt. 2) adminnät/VPN → 10.10.50.10:22 tillåt. 3) kontoret → ERP:8080 tillåt. 4) kontoret → internet 80/443 tillåt (via proxy eller filter). 5) kontoret → dc01 DNS, Kerberos, LDAP med flera enligt flödesmatrisen. 6) any → any neka, med loggning.<br>
+        <strong>För VG:</strong> analysen förklarar <em>varför</em> ordningen spelar roll (first match wins), visar konsekvenserna med ett realistiskt scenario och motiverar varje ny regel med ett faktiskt flöde.
+      </details></div>
+    <div class="q">12. VPN, WireGuard och ZTNA
+      <details><summary>VISA FACIT</summary>
+        <strong>G:</strong> Traditionellt VPN ger säljaren en tunnel in i nätet. IPsec använder IKE för nyckelutbyte och ESP med till exempel AES-GCM för datan. SSL-VPN använder TLS. WireGuard är ett modernt VPN med fasta, moderna algoritmer (Curve25519, ChaCha20-Poly1305) och liten kodbas. ZTNA ger åtkomst till en tjänst i taget efter kontroll av användare och enhet. En rekommendation med motivering, till exempel ZTNA eller VPN med MFA och begränsad åtkomst per tjänst.<br>
+        <strong>För VG:</strong> jämför systematiskt (säkerhet, vad en angripare med ett stulet konto når, drift, kostnad), förklarar hur nyckelutbytet ger perfect forward secrecy, tar med MFA och enhetens status, och kopplar till Nordviks fynd (konsulten via RDP, säljarnas VPN).
+      </details></div>
+    <div class="q">13. 400 larm per dag
+      <details><summary>VISA FACIT</summary>
+        <strong>G:</strong> Basfrekvensen: angrepp är sällsynta jämfört med ofarlig trafik, så även en liten andel fel ger många falsklarm. Konsekvens: larmtrötthet, och de två riktiga larmen drunknar. Förbättringar, minst tre: justera och stäng av regler som inte passar miljön (tuning), korrelera flera källor i en SIEM, lägg ut canaries som nästan aldrig ger falsklarm, använd NDR och Zeek för beteende över tid (beaconing), prioritera larm efter tillgångens värde.<br>
+        <strong>För VG:</strong> räknar på exemplet (2 av 400 = 0,5 % av larmen är riktiga), förklarar hur varje åtgärd påverkar falsklarm respektive missade angrepp, och diskuterar risken att tuning gör att riktiga angrepp missas.
+      </details></div>
+  </div>
+
+  <h3>Fler fördjupningsfrågor att träna på</h3>
+  <div class="panel">
+    <div class="q">A. En stateless brandvägg släpper bara in TCP-trafik till webbservern på port 80. Allt annat in till servern blockeras. Hur skulle en angripare ändå kunna nå SSH på port 22? Vad löser problemet?
+      <details><summary>VISA FACIT</summary>En stateless brandvägg vet inte vilka anslutningar som finns. Är regeln skriven på <em>källport</em> 80, till exempel för att släppa in svar från webbservrar, kan angriparen skicka från källport 80 till port 22. Paket med bara ACK-flaggan kan se ut som svar på en befintlig anslutning, och fragment kan dölja porten. Lösningen är en <strong>stateful</strong> brandvägg som bara släpper in svar på anslutningar som startats inifrån, sätter ihop fragment och har standardregeln <em>neka allt</em>.<br><strong>För VG:</strong> förklarar varför varje knep fungerar mot stateless men inte mot stateful filtrering.</details></div>
+    <div class="q">B. Nordviks kundportal blir oåtkomlig. Brandväggen visar tusentals halvöppna anslutningar från adresser över hela världen. Vad pågår, och vad kan Nordvik göra?
+      <details><summary>VISA FACIT</summary>En <strong>SYN flood</strong> (DDoS): varje SYN tar en plats i tillståndstabellen hos webbservern och den stateful brandväggen, tills riktiga användare inte får plats. Åtgärder: SYN cookies på servern, gränser för nya anslutningar per källa i brandväggen, och vid stora angrepp hjälp från internetleverantören eller en DDoS-tjänst, eftersom internetlinan blir full före brandväggen.<br><strong>För VG:</strong> förklarar varför falska avsändaradresser gör det svårt att blockera, och att stateful-funktionen som skyddar mot andra angrepp här själv blir målet.</details></div>
+    <div class="q">C. En brandvägg har standardregeln <em>tillåt allt</em> och en lista med förbud. En annan har <em>neka allt</em> och en lista med tillåtna flöden. Vilken är säkrast och varför? Vad är nackdelen?
+      <details><summary>VISA FACIT</summary><em>Neka allt</em>: det som ingen har tänkt på är stoppat. Med <em>tillåt allt</em> är allt som ingen har förbjudit öppet, även nya tjänster och angreppsvägar. Nackdelen är mer arbete: varje behov måste dokumenteras och öppnas, som med flödesmatrisen i lektion 4, och något kan sluta fungera tills regeln finns.</details></div>
+    <div class="q">D. Redogör för tre sätt som en angripare kan försöka ta sig förbi ett nätverks-IDS, och hur IDS:et kan försvara sig mot vart och ett.
+      <details><summary>VISA FACIT</summary>Dela upp angreppet i flera paket eller fragment (IDS:et sätter ihop strömmen), koda om innehållet med URL-kodning eller Base64 (IDS:et avkodar protokollet innan matchning), kryptera trafiken (metadata och NDR, eller TLS-inspektion). Även: låg hastighet för att inte trigga tröskelvärden (längre tidsfönster, korrelation i SIEM).<br><strong>För VG:</strong> diskuterar vad det kostar: ihopsättning och avkodning kräver mer prestanda, och TLS-inspektion väcker frågor om integritet.</details></div>
+  </div>
+
+  <h2><span class="tag">2</span>REPETERA · 1 H</h2>
+  <div class="step">
+    Gå tillbaka till listan <em>Hur säker är du?</em> på <a href="lektion12.html">lektion 12</a>. Repetera det du inte kryssade i med föreläsningarna (PDF på kurshemsidan) och KLAR FÖR IDAG-listorna på varje lektionssida. Försök sedan svara på provtentans del B igen, utan att titta på facit.
+  </div>
+
+  <h2><span class="tag">3</span>UPPGIFT B · SLUTGRANSKNING · 2 H</h2>
+  <div class="warn">Det är bedömningskriterierna på kurshemsidan som gäller. Listan här är ett stöd, kopplat till kursplanens mål.</div>
+  <table>
+    <tr><th>Mål i kursplanen</th><th>Det ska synas i rapporten</th><th>För VG</th></tr>
+    <tr><td>Analysera och utvärdera nätverk med avseende på säkerhet</td><td>Nuläge, fynd med belägg (pcap, loggar, konfiguration), risker</td><td><em>Fördjupat:</em> orsaker och samband mellan fynden, och hur allvarliga de är för just Nordviks verksamhet</td></tr>
+    <tr><td>Föreslå och vidta åtgärder</td><td>Åtgärd för varje fynd, och åtgärder som du har genomfört i labbmiljön</td><td><em>Utförligt och systematiskt:</em> prioriterat efter risk, med motivering, ordning och hur man kontrollerar att åtgärden fungerar</td></tr>
+    <tr><td>Utarbeta modifikationer av säkerhetsprotokoll</td><td>Protokollmodifikationen från 7A</td><td>–</td></tr>
+    <tr><td>Självständigt utvecklings- och utredningsarbete</td><td>Egna undersökningar, egna slutsatser, källor</td><td>–</td></tr>
+  </table>
+  <div class="panel check" data-check="t12a-b">
+    <label><input type="checkbox"> Mitt namn och min variantkod står på första sidan, och filen heter UppgiftB_Efternamn_Fornamn.pdf</label>
+    <label><input type="checkbox"> Minst fyra av de fem bristerna i mitt eget Nordvik-paket finns med, med belägg</label>
+    <label><input type="checkbox"> Skärmbilderna från labbmiljön visar fw-KOD och webb-KOD</label>
+    <label><input type="checkbox"> Diskussionen tar upp vad som gick fel i labbarna och hur jag löste det</label>
+    <label><input type="checkbox"> Sammanfattningen går att förstå för VD:n på en minut</label>
+    <label><input type="checkbox"> Varje fynd har ett belägg och en bedömning av risken</label>
+    <label><input type="checkbox"> Varje fynd har en åtgärd, och åtgärderna är prioriterade och motiverade</label>
+    <label><input type="checkbox"> Rapporten visar åtgärder jag har genomfört i labbmiljön, med resultat</label>
+    <label><input type="checkbox"> Protokollmodifikationen från 7A finns med</label>
+    <label><input type="checkbox"> Loggning, NAC och incidentplan från 11A finns med</label>
+    <label><input type="checkbox"> Källor är angivna, och texten är min egen</label>
+    <label><input type="checkbox"> Jag har läst igenom allt en sista gång</label>
+  </div>
+
+  <h2><span class="tag">4</span>LÄMNA IN</h2>
+  <div class="step">
+    Lämna in uppgift B enligt instruktionerna på kurshemsidan. Kontrollera att filen öppnas och att ditt namn står i den.
+  </div>
+
+  <h2>// VECKANS CHECKLISTA</h2>
+  <div class="panel check" data-check="v06">
+    <label><input type="checkbox"> Jag kan förklara insiderhot, canaries och hur man korrelerar loggar</label>
+    <label><input type="checkbox"> Jag kan förklara SIEM, NTP, NAC och 802.1X</label>
+    <label><input type="checkbox"> Jag kan driva en incident genom NIST:s faser, med tidslinje och ATT&amp;CK</label>
+    <label><input type="checkbox"> Jag har skrivit provtentan och rättat den</label>
+    <label><input type="checkbox"> Uppgift B är inlämnad</label>
+  </div>
+
+  <h2>// IMORGON: SALSTENTAMEN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Datum, tid, sal och tillåtna hjälpmedel står på kurshemsidan. Ta med legitimation.</p>
+    <ul>
+      <li>Läs hela tentan först. Börja med det du kan.</li>
+      <li>Svara på det som frågas. En fråga om <em>skillnaden</em> mellan två saker kräver båda.</li>
+      <li>Fördjupa där du kan: förklara varför, jämför, ge exempel och visa begränsningar.</li>
+      <li>Använd Nordvik och labbarna som exempel. Det visar att du kan använda kunskapen.</li>
+    </ul>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Efter tentan, inför Avancerad nätverkssäkerhet:</p>
+    <ul>
+      <li>Gör klart ATT&amp;CK-kartan från lektion 12.</li>
+      <li>Gör några gratis Sherlocks på Hack The Box. Det är samma arbetssätt som i en cyber range.</li>
+    </ul>
+  </div>
+
+  <div class="panel" style="margin-top:44px">
+    <strong>Tack för kursen.</strong> Du har gått från att läsa paket i Wireshark till att utreda ett intrång över flera loggkällor. Nästa kurs bygger vidare på just det.
+  </div>
+
+  <h2>// TILLBAKA</h2>
+  <a class="next" href="index.html">KURSÖVERSIKT →</a>
+
+  <footer>BAALSTORM LABS // Self-study 12A · Mock exam key · Final review</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 06 // Kryptering utan matematik</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · LÄS FÖRE LEKTION 6</div>
+  <h1><span class="tag">BAKGRUND</span>Kryptering utan matematik</h1>
+  <div class="status">läsning · ca 30 min · bygger på bakgrund 2 och 4<span class="cursor">_</span></div>
+  <p>Kryptering har rykte om sig att vara svårt, eftersom det bygger på avancerad matematik. Men för att <em>använda</em> kryptering rätt, och förstå när den inte hjälper, behöver du inte kunna matematiken. Du behöver förstå vad varje verktyg är till för. Den här texten förklarar det med vardagliga liknelser. I lektion 6 provar du allt i praktiken med OpenSSL.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>förklara vad kryptering, hashning och signaturer skyddar, med koppling till CIA</li>
+    <li>förklara skillnaden mellan symmetrisk och asymmetrisk kryptering, och varför man använder båda</li>
+    <li>förklara vad ett certifikat är och varför man litar på det</li>
+    <li>beskriva i stora drag vad som händer när en webbläsare öppnar en HTTPS-sida</li>
+    <li>förklara varför stark kryptering kan vara värdelös med ett svagt lösenord</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Vad vill vi skydda?</a><br>
+    <a href="#k2">2. Symmetrisk: en nyckel, ett problem</a><br>
+    <a href="#k3">3. Asymmetrisk: brevlådan med inkast</a><br>
+    <a href="#k4">4. Hash: fingeravtryck</a><br>
+    <a href="#k5">5. Certifikat: ett id-kort för servrar</a><br>
+    <a href="#k6">6. Allt tillsammans: HTTPS</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. VAD VILL VI SKYDDA?</h2>
+  <p>Kryptografi löser tre olika problem, och det är lätt att blanda ihop dem:</p>
+  <table>
+    <tr><th>Problem</th><th>Frågan</th><th>Verktyget</th><th>CIA</th></tr>
+    <tr><td>Någon kan läsa</td><td>Kan bara rätt person läsa det här?</td><td>Kryptering</td><td>Konfidentialitet</td></tr>
+    <tr><td>Någon kan ändra</td><td>Är det här exakt det som skickades?</td><td>Hash</td><td>Integritet</td></tr>
+    <tr><td>Någon kan låtsas</td><td>Kommer det här verkligen från den det påstår?</td><td>Signatur och certifikat</td><td>(äkthet)</td></tr>
+  </table>
+  <p>Kom också ihåg skillnaden mot <strong>kodning</strong> från bakgrund 4. Base64 och URL-kodning ser obegripliga ut, men de är bara ett annat sätt att skriva. Vem som helst kan vända tillbaka dem. De skyddar ingenting.</p>
+
+  <h2 id="k2">// 2. SYMMETRISK: EN NYCKEL, ETT PROBLEM</h2>
+  <p>Tänk dig en låda med ett hänglås. Du lägger ett brev i lådan, låser och skickar den. Mottagaren har en kopia av samma nyckel och låser upp. Det är <strong>symmetrisk kryptering</strong>: samma nyckel låser och låser upp.</p>
+  <p>Symmetrisk kryptering är mycket snabb och mycket säker. Algoritmen <strong>AES</strong> används för nästan all krypterad data i världen: webbtrafik, VPN, krypterade hårddiskar. Med en nyckel på 256 bitar är antalet möjliga nycklar ett tal med 78 siffror. Även om alla datorer i världen gissade tillsammans skulle universum ta slut långt innan de hittade rätt. Att gissa nyckeln är meningslöst.</p>
+  <p>Men det finns ett problem. Hur får mottagaren nyckeln? Om du skickar den i samma post kan den som snappar upp lådan också snappa upp nyckeln. Och om du ska prata säkert med tusen webbplatser behöver du tusen olika nycklar, som alla måste ha delats i förväg. Det kallas <strong>nyckeldistributionsproblemet</strong>, och det var olöst i tusentals år.</p>
+
+  <h3>När nyckeln är ett lösenord</h3>
+  <p>Ofta är nyckeln inte en slumpad siffra utan räknas fram ur ett lösenord. Då är det lösenordet, inte AES, som avgör säkerheten. En angripare gissar inte nyckeln. Hen gissar lösenordet, och vanliga lösenord gissas snabbt. I labbet dekrypterar du en fil som är krypterad med AES-256, en av världens starkaste algoritmer, med ett lösenord du redan har sett i kursen.</p>
+
+  <h2 id="k3">// 3. ASYMMETRISK: BREVLÅDAN MED INKAST</h2>
+  <p>Lösningen kom på 1970-talet. Tänk på en brevlåda med ett inkast. Vem som helst kan lägga ett brev i den, men bara den som har nyckeln kan öppna den och ta ut breven. Inkastet är offentligt, nyckeln är hemlig.</p>
+  <p>Det är <strong>asymmetrisk kryptering</strong>. Varje person har ett <strong>nyckelpar</strong>:</p>
+  <ul>
+    <li>en <strong>publik nyckel</strong>, inkastet, som får spridas till vem som helst</li>
+    <li>en <strong>privat nyckel</strong>, som aldrig lämnar ägaren</li>
+  </ul>
+  <p>Det som krypteras med den publika nyckeln kan bara låsas upp med den privata. Du kan alltså skicka något säkert till någon du aldrig har träffat, bara genom att använda hens publika nyckel. Inget hemligt behöver delas i förväg.</p>
+  <p>Nyckelparet kan också användas åt andra hållet, för att <strong>signera</strong>. Tänk på ett sigill i lack som bara du har. Du "stämplar" ett dokument med din privata nyckel, och vem som helst kan med din publika nyckel kontrollera att stämpeln är äkta och att dokumentet inte har ändrats efteråt. Så fungerar digitala signaturer.</p>
+  <p>Kända algoritmer är <strong>RSA</strong> och <strong>elliptiska kurvor</strong> (ECC). Asymmetrisk kryptering har en nackdel: den är mycket långsam. Därför används den nästan aldrig för själva datan.</p>
+
+  <h3>Bästa av två världar</h3>
+  <p>I praktiken kombinerar man. Asymmetrisk kryptografi används en gång, i början, för att två parter säkert ska komma överens om en gemensam symmetrisk nyckel. Sedan krypteras all data med den snabba symmetriska nyckeln. Det gör HTTPS, SSH och VPN. Metoden för att komma överens heter <strong>nyckelutbyte</strong>, och den vanligaste kallas <strong>ECDHE</strong>. Det fantastiska med den är att två parter kan skapa en gemensam hemlighet över en helt öppen förbindelse, utan att den som lyssnar kan räkna ut den.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Varför skulle det vara ett problem att använda <em>bara</em> symmetrisk kryptering på internet? Och varför inte <em>bara</em> asymmetrisk?
+    <details><summary>VISA ETT SVAR</summary>Bara symmetrisk: du skulle behöva ha delat en hemlig nyckel i förväg med varje webbplats du någonsin besöker, och det finns inget säkert sätt att göra det över nätet. Bara asymmetrisk: det skulle fungera, men vara så långsamt att webben skulle bli oanvändbar. Kombinationen ger det säkra nyckelutbytet från asymmetrisk och farten från symmetrisk.</details>
+  </div>
+
+  <div class="myth"><div class="n">VARFÖR MAN PRATAR OM KVANTDATORER</div>
+    En tillräckligt stor kvantdator skulle kunna knäcka RSA och elliptiska kurvor, men inte AES. Ingen sådan dator finns idag, men en angripare kan spara krypterad trafik nu och dekryptera den om tio år. Därför har nya, så kallade <strong>postkvantalgoritmer</strong> standardiserats (till exempel ML-KEM), och moderna webbläsare använder dem redan. Det är ett bra exempel på att säkerhet handlar om framtiden också.
+  </div>
+
+  <h2 id="k4">// 4. HASH: FINGERAVTRYCK</h2>
+  <p>En <strong>hashfunktion</strong> tar vilken data som helst, ett ord eller en hel film, och räknar fram ett kort "fingeravtryck" med fast längd. Den vanligaste idag, <strong>SHA-256</strong>, ger alltid 64 tecken. Tre egenskaper gör den användbar:</p>
+  <ul>
+    <li>Samma indata ger alltid samma hash.</li>
+    <li>Minsta ändring, en enda bokstav, ger en helt annan hash. Det kallas <strong>lavineffekten</strong>.</li>
+    <li>Det går inte att räkna baklänges från hashen till indata.</li>
+  </ul>
+  <p>Det gör hashar perfekta för att upptäcka ändringar. Om en leverantör publicerar hashen för ett avtal kan du räkna fram hashen på ditt exemplar. Stämmer den inte har någon ändrat något, även om det bara är två siffror i ett bankgironummer. Det är precis vad du undersöker i labbet.</p>
+  <p>Äldre hashfunktioner som <strong>MD5</strong> och <strong>SHA-1</strong> är knäckta: forskare kan skapa två olika filer med samma hash. De ska inte användas för säkerhet längre, men du kommer att se dem i gamla system (och i lektion 9).</p>
+  <p>För lösenord används hashar på ett speciellt sätt. Ett slumpat tillägg, ett <strong>salt</strong>, läggs till varje lösenord innan det hashas. Då får två personer med samma lösenord olika hashar, och angriparen kan inte använda färdiga tabeller. Hashfunktionen görs också avsiktligt långsam (bcrypt, Argon2). Kom ihåg resonemanget från bakgrund 4.</p>
+
+  <h2 id="k5">// 5. CERTIFIKAT: ETT ID-KORT FÖR SERVRAR</h2>
+  <p>Asymmetrisk kryptering har en svag punkt. När din webbläsare får en publik nyckel från <code>nordvik.se</code>, hur vet den att nyckeln verkligen tillhör Nordvik, och inte en angripare som står i mitten (bakgrund 3)?</p>
+  <p>Svaret är samma som i verkliga livet: ett id-kort utfärdat av någon som båda litar på. Ett <strong>certifikat</strong> är en publik nyckel plus ett namn, signerat av en <strong>certifikatutfärdare</strong>, en <strong>CA</strong>. CA:n har kontrollerat att den som ansökte verkligen äger namnet, ungefär som Polisen kontrollerar din identitet innan du får ett pass.</p>
+  <p>Viktiga fält i ett certifikat:</p>
+  <ul>
+    <li><strong>Subject / SAN</strong>: vilket namn certifikatet gäller. Webbläsaren jämför med adressen du skrev.</li>
+    <li><strong>Issuer</strong>: vilken CA som har signerat.</li>
+    <li><strong>Giltighetstid</strong>: från och till vilket datum.</li>
+  </ul>
+  <p>Varför litar din dator på CA:n? Det finns en lista med betrodda CA:er inbyggd i operativsystemet och webbläsaren, ett <strong>förtroendelager</strong>. CA:erna signerar sällan certifikat direkt med sin viktigaste nyckel. Den förvaras inlåst, offline. I stället finns en kedja: roten signerar en mellan-CA, som signerar serverns certifikat. Webbläsaren följer kedjan uppåt tills den hittar en rot den litar på. Det kallas <strong>PKI</strong>, <em>public key infrastructure</em>.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    En angripare gör man-in-the-middle mot en HTTPS-anslutning och visar upp ett eget certifikat för <code>nordvik.se</code>. Vad händer i webbläsaren, och varför?
+    <details><summary>VISA ETT SVAR</summary>Webbläsaren visar en varning. Angriparen kan skapa ett certifikat med rätt namn, men kan inte få det signerat av en CA som webbläsaren litar på. Varningen <em>är</em> skyddet. Den som klickar sig förbi den har själv slagit av skyddet. Därför är det viktigt att lära användare att aldrig göra det på en riktig webbplats.</details>
+  </div>
+
+  <h2 id="k6">// 6. ALLT TILLSAMMANS: HTTPS</h2>
+  <p>Nu kan du förstå vad som händer på en bråkdel av en sekund när du öppnar en HTTPS-sida. Protokollet heter <strong>TLS</strong>, och den nyaste versionen är 1.3:</p>
+  <ol>
+    <li><strong>Hej.</strong> Webbläsaren säger vilka algoritmer den kan, vilken webbplats den vill nå (SNI, bakgrund 2) och skickar sin halva av nyckelutbytet.</li>
+    <li><strong>Hej tillbaka.</strong> Servern väljer algoritm och skickar sin halva. Nu har båda räknat fram samma symmetriska nyckel, utan att den har skickats.</li>
+    <li><strong>Visa leg.</strong> Servern skickar sitt certifikat, nu krypterat, och bevisar med en signatur att den har den privata nyckeln. Webbläsaren kontrollerar namnet, giltighetstiden och kedjan upp till en betrodd rot.</li>
+    <li><strong>Prata.</strong> All data krypteras med den gemensamma nyckeln (AES eller ChaCha20).</li>
+  </ol>
+  <p>En smart detalj: nyckeln från steg 2 skapas på nytt för varje anslutning och kastas efteråt. Även om någon stjäl serverns privata nyckel om ett år kan de inte dekryptera trafik som spelades in idag. Det kallas <strong>forward secrecy</strong>.</p>
+  <p>Och kom ihåg från bakgrund 2 vad som fortfarande syns: IP-adresser, servernamnet och DNS-uppslaget. Det finns krypterad DNS (<strong>DoH</strong> och <strong>DoT</strong>) som döljer uppslaget för den som lyssnar på vägen. För ett företag har det en baksida: om datorerna själva skickar sina DNS-uppslag krypterat till en extern tjänst ser företagets egen DNS-logg ingenting.</p>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Hänglåset i adressfältet betyder att sidan är säker."</strong> Det betyder att förbindelsen är krypterad och att certifikatet gäller för namnet i adressfältet. Det säger ingenting om vem som driver sidan. En bedragare kan få ett giltigt certifikat för <code>nordvik-faktura.se</code> på några minuter. Hänglåset skyddar mot avlyssning, inte mot lurendrejeri.
+  </div>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Vilket verktyg används för att upptäcka att en fil har ändrats?</p>
+    <details><summary>VISA SVAR</summary>En hash, till exempel SHA-256.</details>
+    <p>2. Med vilken nyckel krypterar du något som bara Anna ska kunna läsa?</p>
+    <details><summary>VISA SVAR</summary>Med Annas publika nyckel. Bara hennes privata nyckel kan låsa upp det.</details>
+    <p>3. Med vilken nyckel signerar du ett dokument?</p>
+    <details><summary>VISA SVAR</summary>Med din egen privata nyckel. Andra kontrollerar med din publika.</details>
+    <p>4. Vad gör en CA?</p>
+    <details><summary>VISA SVAR</summary>Kontrollerar att den som ansöker äger ett namn, och signerar ett certifikat som knyter namnet till en publik nyckel.</details>
+    <p>5. En fil är krypterad med AES-256 och lösenordet <code>Nordvik123</code>. Är den säker?</p>
+    <details><summary>VISA SVAR</summary>Nej. Algoritmen är stark, men lösenordet är svagt och gissas snabbt.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li>Klicka på hänglåset i webbläsaren på en webbplats du ofta besöker och öppna certifikatet. Hitta Subject, Issuer, giltighetstid och kedjan upp till roten.</li>
+    <li><a href="https://badssl.com/" target="_blank" rel="noopener">badssl.com</a> har sidor med avsiktligt felaktiga certifikat. Prova några och se vilka varningar webbläsaren ger.</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b06">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion06.html">LEKTION 6 → Kryptering</a>
+
+  <footer>BAALSTORM LABS // Background 06 · Symmetric · Asymmetric · Hash · PKI · TLS</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

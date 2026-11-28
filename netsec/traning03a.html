@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 3A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · TISDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>3A</h1>
+  <div class="status">repetition → bygg labbnätet → ARP-spoofing → uppgift B · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Repetition av lektion 3</td><td>30 min</td></tr>
+    <tr><td>2</td><td>Bygg labbnätet i VirtualBox: pfSense, Kali och Ubuntu</td><td>ca 2 h</td></tr>
+    <tr><td>3</td><td>ARP-spoofing i ditt eget labbnät</td><td>ca 1 h</td></tr>
+    <tr><td>4</td><td>Uppgift B: risker i lager 2</td><td>ca 1 h</td></tr>
+  </table>
+  <p style="font-size:.85rem;color:var(--muted)">Labbnätet du bygger idag används resten av kursen: brandväggsregler i vecka 3 och VPN och IDS i vecka 4. Det är värt att göra ordentligt.</p>
+
+  <h2><span class="tag">1</span>REPETITION · 30 MIN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Svara först själv. Kontrollera sedan.</p>
+    <div class="q">1. Varför kan en angripare lura en dator med ARP?
+      <details><summary>VISA SVAR</summary>ARP har ingen autentisering. Datorn tar emot svar även om den inte har frågat, och skriver över sin ARP-cache med det senaste svaret.</details></div>
+    <div class="q">2. Vilka två varningstecken på ARP-spoofing såg du i pcap-filen?
+      <details><summary>VISA SVAR</summary>Samma IP-adress fick plötsligt en ny MAC-adress (Wiresharks varning <em>Duplicate IP address configured</em>), och samma IP-paket syntes två gånger med olika MAC-adresser och TTL 64 respektive 63. Ett tredje tecken är att en och samma MAC-adress svarar för flera IP-adresser.</details></div>
+    <div class="q">3. Vad gör DHCP snooping, och vilken port ska vara <code>trust</code>?
+      <details><summary>VISA SVAR</summary>Switchen kastar DHCP-svar som kommer in på otillförlitliga portar. Bara porten mot den riktiga DHCP-servern, eller uplinken mot den, ska vara <code>trust</code>.</details></div>
+    <div class="q">4. Vad händer när en port med <code>port-security maximum 1</code> och <code>violation shutdown</code> ser en andra MAC-adress?
+      <details><summary>VISA SVAR</summary>Porten går till <em>err-disabled</em> och stängs. En administratör måste öppna den igen.</details></div>
+    <div class="q">5. Vilka två skydd stoppar VLAN hopping?
+      <details><summary>VISA SVAR</summary><code>switchport mode access</code> med <code>switchport nonegotiate</code> mot switch spoofing, och ett oanvänt native VLAN på trunkar mot double tagging.</details></div>
+  </div>
+
+  <h2><span class="tag">2</span>BYGG LABBNÄTET · CA 2 H</h2>
+  <div class="warn">
+    <strong>Du behöver:</strong> <a href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener">VirtualBox</a> (gratis), minst 8 GB RAM i datorn och ungefär 40 GB ledigt diskutrymme.<br>
+    <strong>Mac med Apple-processor (M1–M4)?</strong> VirtualBox kan inte köra pfSense där. Säg till läraren, så får du köra i skolans labbmiljö eller tillsammans med någon.
+  </div>
+  <pre>                 Internet
+                    │  (VirtualBox NAT)
+              ┌─────┴─────┐
+              │  pfSense  │  WAN: adapter 1, NAT
+              └─────┬─────┘  LAN: adapter 2, 192.168.1.1
+                    │  internt nät "labbnat"
+          ┌─────────┴─────────┐
+       [ Kali ]           [ Ubuntu ]
+      angripare             offer</pre>
+
+  <div class="step"><div class="n">STEG 1 · 40 MIN · PFSENSE</div>
+    <ol>
+      <li>Ladda ner pfSense CE från <a href="https://www.pfsense.org/download/" target="_blank" rel="noopener">pfsense.org/download</a>. Det kräver ett gratiskonto hos Netgate. Om nedladdningen krånglar finns en ISO på kurshemsidan.</li>
+      <li>Skapa en ny VM: typ <em>BSD</em>, version <em>FreeBSD (64-bit)</em>, 1 GB RAM, 8 GB disk.</li>
+      <li>Under <em>Nätverk</em>: <strong>Adapter 1</strong> = NAT. <strong>Adapter 2</strong> = Internt nätverk med namnet <code>labbnat</code>.</li>
+      <li>Starta och installera med standardval. Ta bort ISO:n och starta om.</li>
+      <li>Konsolen visar nu <code>WAN</code> (en 10.0.2.x-adress) och <code>LAN</code> (<code>192.168.1.1</code>). Om WAN och LAN är förväxlade: välj alternativ <em>1) Assign Interfaces</em> och byt.</li>
+    </ol>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 30 MIN · KALI</div>
+    <ol>
+      <li>Ladda ner den färdiga <em>VirtualBox</em>-avbildningen från <a href="https://www.kali.org/get-kali/#kali-virtual-machines" target="_blank" rel="noopener">kali.org</a>, packa upp den och öppna <code>.vbox</code>-filen i VirtualBox.</li>
+      <li>Ändra <strong>Adapter 1</strong> till Internt nätverk <code>labbnat</code>.</li>
+      <li>Starta och logga in. Standardinloggningen står på kali.org. Byt lösenord med <code>passwd</code>.</li>
+      <li>Kontrollera: <code>ip a</code> ska visa en adress i <code>192.168.1.0/24</code>, och <code>ping -c 3 kali.org</code> ska få svar.</li>
+    </ol>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 40 MIN · UBUNTU SERVER</div>
+    <ol>
+      <li>Ladda ner <a href="https://ubuntu.com/download/server" target="_blank" rel="noopener">Ubuntu Server</a> (LTS). Skapa en VM med 1 GB RAM och 10 GB disk.</li>
+      <li><strong>Adapter 1</strong> = Internt nätverk <code>labbnat</code>.</li>
+      <li>Installera med standardval. Bocka i <em>Install OpenSSH server</em>. Kalla maskinen <code>webb-KOD</code>, där KOD är variantkoden från ditt Nordvik-paket (till exempel <code>webb-K7Q2M</code>). Det är din webb01 resten av kursen, och namnet ska synas i skärmbilderna i uppgift B.</li>
+      <li>Kontrollera: <code>ip a</code> och <code>ping -c 3 ubuntu.com</code>.</li>
+    </ol>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 10 MIN · ÖGONBLICKSBILD</div>
+    Stäng av alla tre maskinerna och ta en ögonblicksbild (snapshot) av var och en med namnet <code>grund</code>. Om något går sönder senare kan du gå tillbaka hit.
+  </div>
+
+  <h2><span class="tag">3</span>ARP-SPOOFING I DITT LABBNÄT · CA 1 H</h2>
+  <div class="warn">⚠ Gör detta <strong>bara</strong> i det interna nätet <code>labbnat</code>. ARP-spoofing på skolans nät, ditt hemnät eller någon annans nät kan vara brottsligt och kan slå ut nätet för andra. Kontrollera att Kalis adapter är <em>Internt nätverk</em> innan du börjar.</div>
+
+  <div class="step"><div class="n">STEG 1 · FÖRE ANGREPPET</div>
+    På <strong>Ubuntu</strong>: kör <code>ip neigh</code> och skriv ner MAC-adressen för <code>192.168.1.1</code>.<br>
+    På <strong>Kali</strong>: kör <code>ip a</code> och skriv ner Kalis IP- och MAC-adress. Ta reda på Ubuntus IP-adress (den syns i Ubuntu med <code>ip a</code>).
+  </div>
+  <div class="step"><div class="n">STEG 2 · FÖRBERED KALI</div>
+<pre>sudo apt update && sudo apt install -y dsniff     # innehåller arpspoof
+sudo sysctl -w net.ipv4.ip_forward=1              # skicka trafiken vidare, annars tappar offret nätet</pre>
+  </div>
+  <div class="step"><div class="n">STEG 3 · ANGRIP</div>
+    Starta Wireshark på Kali (gränssnitt <code>eth0</code>). Kör sedan i en terminal, med Ubuntus adress:
+<pre>sudo arpspoof -i eth0 -t &lt;ubuntu-ip&gt; -r 192.168.1.1</pre>
+    På <strong>Ubuntu</strong>: kör <code>ip neigh</code> igen. Vilken MAC-adress har <code>192.168.1.1</code> nu?
+    <details><summary>VISA SVAR</summary>Kalis MAC-adress. Ubuntu skickar nu all trafik till internet via Kali.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · SE TRAFIKEN</div>
+    På <strong>Ubuntu</strong>:
+<pre>curl http://neverssl.com
+curl -s https://www.wikipedia.org -o /dev/null</pre>
+    I Wireshark på Kali: filtrera på <code>http</code> och sedan på <code>tls.handshake.type == 1</code>. Vad kan du läsa i respektive fall?
+    <details><summary>VISA SVAR</summary>HTTP-sidan syns i sin helhet. För wikipedia ser du bara SNI och krypterad data. Samma slutsats som i lektion 2, men nu har du själv placerat dig i mitten.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · AVSLUTA OCH UPPTÄCK</div>
+    Stoppa <code>arpspoof</code> med <kbd>Ctrl</kbd>+<kbd>C</kbd>. Vad skriver verktyget? Kör <code>ip neigh</code> på Ubuntu igen.<br>
+    Har pfSense märkt något? Logga in på konsolen, välj <em>8) Shell</em> och kör <code>grep "moved from" /var/log/system.log</code>.
+    <details><summary>VISA SVAR</summary><code>arpspoof</code> skickar några korrekta ARP-svar för att återställa cachen innan det avslutas. pfSense (FreeBSD) loggar <em>arp: 192.168.1.x moved from … to …</em> när en IP-adress byter MAC-adress. Det är exakt den sortens loggrad som ett larm kan bygga på, om någon tittar.</details>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Vad händer med Ubuntus internetanslutning om du kör <code>arpspoof</code> men har glömt <code>ip_forward=1</code>? Prova och förklara.
+    <details><summary>REVEAL DISCUSSION</summary>Ubuntu tappar kontakten med internet. Trafiken skickas till Kali, men Kali skickar den inte vidare. Det blir en DoS i stället för MITM, och det märks direkt. Därför slår en riktig angripare alltid på vidarebefordran.</details>
+  </div>
+
+  <h2><span class="tag">4</span>UPPGIFT B · CA 1 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Lägg till ett avsnitt om <strong>risker i lager 2</strong> i ditt dokument. Använd dina fynd från lektion 3 och scenariosidan.
+<pre>| Risk                        | Var hos Nordvik         | Konsekvens            | Föreslagen åtgärd   |
+|-----------------------------|-------------------------|-----------------------|---------------------|
+| ARP-spoofing från gästnätet | Gäst-Wi-Fi → VLAN 10    | Stulna inloggningar   | Eget gäst-VLAN, DAI |</pre>
+    Hitta minst fyra risker till.
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Lägg in de nya riskerna i din riskmatris från lektion 1 med sannolikhet och konsekvens. Ändrar det vilka risker som är högst?
+  </div>
+
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="t03a">
+    <label><input type="checkbox"> Jag kan svara på repetitionsfrågorna</label>
+    <label><input type="checkbox"> Mitt labbnät fungerar: pfSense, Kali och Ubuntu når internet via pfSense</label>
+    <label><input type="checkbox"> Jag har tagit ögonblicksbilder som heter "grund"</label>
+    <label><input type="checkbox"> Jag har gjort ARP-spoofing och sett trafiken i Wireshark</label>
+    <label><input type="checkbox"> Uppgift B: jag har minst fem risker i lager 2 i riskmatrisen</label>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li><a href="https://academy.hackthebox.com/course/preview/intermediate-network-traffic-analysis" target="_blank" rel="noopener">HTB Academy: Intermediate Network Traffic Analysis</a>. Modulen tar upp ARP-anomalier, deautentisering i Wi-Fi och falska accesspunkter.</li>
+      <li>Gör samma angrepp med <code>bettercap</code> i stället för <code>arpspoof</code>. Prova modulerna <code>net.probe</code>, <code>arp.spoof</code> och <code>net.sniff</code>. Vad visar bettercap som arpspoof inte gör?</li>
+    </ul>
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="lektion04.html">LEKTION 4 (onsdag) → Härdning &amp; segmentering</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund04.html">Bakgrund 4: Härdning och zoner</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 3A · Lab network</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

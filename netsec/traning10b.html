@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 10B // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .ticket { border:1px solid var(--border); border-left:3px solid var(--soft); background:var(--panel); padding:12px 18px; font-size:.9rem; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  .hash { word-break:break-all; }
+  ol, ul { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 5 · FREDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>10B</h1>
+  <div class="status">utredning → uppgift B → veckoavslut · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Utred en falsk faktura: från klick till exfiltrering</td><td>ca 2,5 h</td></tr>
+    <tr><td>2</td><td>Uppgift B: komplettera åtgärdsdelen</td><td>2 h</td></tr>
+    <tr><td>3</td><td>Veckans checklista</td><td>20 min</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>UTREDNING · CA 2,5 H</h2>
+  <div class="ticket">
+    <strong>Ärende #1187 · från: Ola, lagerkontoret · prio: hög</strong><br>
+    "Jag fick en faktura från FraktPartner i morse, klickade på länken och öppnade filen, men inget hände. Nu säger EDR-testet som IT installerade i förra veckan att något är fel på min dator."<br><br>
+    IT-teknikern hade redan en fångst igång på SPAN-porten. Olas dator har adressen <code>10.10.10.31</code>.
+  </div>
+  <a class="dl" href="filer/traning10b-faktura.pcap" download>↓ traning10b-faktura.pcap</a>
+  <span style="font-size:.8rem;color:var(--muted)">Syntetisk trafik. Filerna i fångsten är ofarliga, men behandla dem som om de vore farliga: öppna dem bara på Kali.</span>
+
+  <div class="step"><div class="n">FRÅGA 1 · ÖVERSIKT</div>
+    Filtrera på <code>http.request || tls.handshake.type == 1</code>. Lista de domäner som <code>10.10.10.31</code> pratar med. Vilka känner du igen, och vilka är nya?
+    <details><summary>VISA SVAR</summary>Bekanta: Outlook, Teams, leverantören. Nya: <code>fraktpartner-faktura.example</code>, <code>cdn-static-files.example</code> och <code>api.telemetry-sync.example</code>. Den första liknar den riktiga partnerns namn, <code>fraktpartner.example</code>.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 2 · FÖRSTA STEGET</div>
+    Vad laddade Ola ner först, när och varifrån? Titta på rubriken <code>Referer</code>. Vad säger den om hur Ola fick länken?
+    <details><summary>VISA SVAR</summary><code>/f/Faktura_4471.zip</code> från <code>fraktpartner-faktura.example</code> kl. 08:00:09. <code>Referer: https://outlook.office365.com/</code> visar att länken klickades i webbmejlen. Nätfiske med länk, ATT&amp;CK <code>T1566.002</code>.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 3 · PLOCKA UT FILERNA</div>
+    <em>File → Export Objects → HTTP</em>. Spara alla filer i en egen mapp på Kali. Räkna fram SHA-256 för zip-filen och <code>stage2.bin</code>, packa upp zip-filen och läs innehållet med <code>cat</code>. Kör inte något.
+<pre>sha256sum Faktura_4471.zip stage2.bin
+unzip Faktura_4471.zip && cat Faktura_4471.js
+xxd stage2.bin | head -2</pre>
+    <details><summary>VISA SVAR</summary>
+      Zip-filen innehåller <code>Faktura_4471.js</code>, ett JavaScript. I verkligheten hade det startat nedladdningen av nästa steg. Här är det en kommentar med en flagga. <code>stage2.bin</code> börjar med <code>4d 5a</code> = <code>MZ</code>, som är början på alla körbara Windows-filer. Filändelsen <code>.bin</code> ljuger, men de första byten (<em>magic bytes</em>) avslöjar vad filen är.<br>
+      SHA-256:<br>
+      <span class="hash"><code>e3873038875700aae26f9dcf409267e9442cf639683befe6e2aaedceccf07ec7</code> Faktura_4471.zip</span><br>
+      <span class="hash"><code>015921728b751592f18b54bab9353d3fd9fc465c360fe078cc06a5ea03a8e251</code> stage2.bin</span>
+    </details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 4 · ANDRA STEGET</div>
+    Titta på <code>User-Agent</code> i förfrågan efter <code>stage2.bin</code>. Vilket program hämtade filen? Varför väljer angripare det?
+    <details><summary>VISA SVAR</summary><code>Microsoft BITS/7.8</code>. BITS är Windows inbyggda tjänst för bakgrundsnedladdningar, som används av Windows Update. Trafiken ser legitim ut och programmet finns redan på datorn. ATT&amp;CK <code>T1197</code> (BITS Jobs) och <code>T1105</code> (Ingress Tool Transfer).</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 5 · C2</div>
+    Filtrera på <code>tls.handshake.extensions_server_name contains "telemetry"</code>. Hur många anslutningar, hur ofta? Använd gärna <em>Statistics → I/O Graphs</em>.
+    <details><summary>VISA SVAR</summary>14 anslutningar till <code>192.0.2.80</code> ungefär var 45:e sekund från 08:01:08 och framåt. Beaconing över HTTPS, ATT&amp;CK <code>T1071.001</code>. Innehållet syns inte, men mönstret gör det, precis som i lektion 8.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 6 · AVSÖKNING</div>
+    Filtrera på <code>tcp.flags.syn == 1 &amp;&amp; ip.dst == 10.10.20.0/24</code>. Vad gör Olas dator i servernätet? Vilka portar svarar?
+    <details><summary>VISA SVAR</summary>Kl. 08:04:06 provar den port 445 (SMB) och 3389 (RDP) på fyra servrar. Tre svarar med SYN-ACK: dc01 och fil01 på 445, och erp01 på 3389. Angriparen letar efter nästa mål. ATT&amp;CK <code>T1046</code> (Network Service Discovery). Det hade inte gått om Kontor bara fick nå de tjänster som flödesmatrisen tillåter.</details>
+  </div>
+  <div class="step"><div class="n">FRÅGA 7 · EXFILTRERING</div>
+    Filtrera på <code>http.request.method == "POST"</code>. Vad skickas, vart och hur mycket?
+    <details><summary>VISA SVAR</summary>Kl. 08:07:50 skickas 28 000 byte till <code>api.telemetry-sync.example:8080</code> med rubriken <code>X-File: lonelista_2027.xlsx</code>, alltså en lönelista. Den går via samma server som C2, men över okrypterad HTTP på port 8080. ATT&amp;CK <code>T1041</code>.</details>
+  </div>
+
+  <div class="challenge"><div class="n">TIDSLINJE · IOC · RAPPORT</div>
+    <ol>
+      <li><strong>Tidslinje:</strong> gör en tabell med tid, händelse, belägg (filter eller paket) och ATT&amp;CK-teknik för hela förloppet.</li>
+      <li><strong>IOC-lista:</strong> alla domäner, IP-adresser och hashar som andra kan söka efter i sina loggar.</li>
+      <li><strong>Rapport:</strong> 8–10 meningar till Nordviks VD, ordnade efter incidenthanteringens faser: vad har hänt, vad gör vi nu (begränsa), vad gör vi sedan (ta bort, återställa), och vad lär vi oss?</li>
+    </ol>
+    <details><summary>VISA EN MÖJLIG TIDSLINJE</summary>
+      <table>
+        <tr><th>Tid</th><th>Händelse</th><th>ATT&amp;CK</th></tr>
+        <tr><td>08:00:09</td><td>Ola klickar på länk i webbmejl, laddar ner Faktura_4471.zip</td><td>T1566.002</td></tr>
+        <tr><td>(ca 08:00:40)</td><td>Ola öppnar .js-filen (syns inte i nätet, men i EDR)</td><td>T1204.002</td></tr>
+        <tr><td>08:00:47</td><td>BITS hämtar stage2.bin (Windows-program)</td><td>T1197, T1105</td></tr>
+        <tr><td>08:01:08</td><td>Första C2-kontakten, sedan var 45:e sekund</td><td>T1071.001</td></tr>
+        <tr><td>08:04:06</td><td>Avsökning av servernätet: SMB och RDP</td><td>T1046</td></tr>
+        <tr><td>08:07:50</td><td>Lönelistan skickas ut</td><td>T1041</td></tr>
+      </table>
+      <p>Från klick till dataförlust: <strong>under åtta minuter</strong>. Begränsa: isolera Olas dator (men stäng inte av den), blockera de tre domänerna och IP-adresserna i fw01, sök efter samma IOC:er i hela nätet. Lönelistan innehåller personuppgifter, så en incidentanmälan till IMY kan bli aktuell (GDPR, inom 72 timmar).</p>
+    </details>
+  </div>
+
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Det finns en flagga i en av de exporterade filerna.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag">2</span>UPPGIFT B · 2 H</h2>
+  <div class="step"><div class="n">STEG 1 · KOPPLA IHOP</div>
+    Gå igenom dagens tidslinje. Vilka av de åtgärder du redan har föreslagit hade stoppat angreppet, och i vilket steg? Markera dem i åtgärdstabellen från 8B.<br>
+    Har ditt eget Nordvik-paket beaconing i <code>kontoret.pcap</code>? Jämför med dagens förlopp: vilket steg i kedjan är det, och vad har troligen redan hänt innan?
+  </div>
+  <div class="step"><div class="n">STEG 2 · KOMPLETTERA</div>
+    Lägg till det som saknas: skydd av klienter och servrar (10A), DNS-övervakning (lektion 10), och en enkel <strong>plan för incidenthantering</strong>: vem gör vad när något händer, och vem ska kontaktas?
+  </div>
+
+  <h2><span class="tag">3</span>VECKANS CHECKLISTA · 20 MIN</h2>
+  <div class="panel check" data-check="v05">
+    <label><input type="checkbox"> Jag kan förklara OWASP Top 10, SQL-injektion, XSS och kommandoinjektion</label>
+    <label><input type="checkbox"> Jag kan förklara vad en WAF och en reverse proxy gör, och vad de inte skyddar mot</label>
+    <label><input type="checkbox"> Jag kan förklara typer av skadlig kod och skillnaden mellan antivirus och EDR</label>
+    <label><input type="checkbox"> Jag kan hitta DNS-tunnling och exportera filer ur en trafikfångst</label>
+    <label><input type="checkbox"> Jag kan göra en tidslinje och en IOC-lista och koppla händelser till ATT&amp;CK</label>
+    <label><input type="checkbox"> Uppgift B: åtgärdsdelen är nästan klar, inklusive klientskydd och incidentplan</label>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">Nästa vecka är sista veckan, med tenta på fredag. Det som saknas nu behöver bli klart under helgen eller på måndag.</p>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>Skriv tre Suricata-regler (lektion 8) som hade larmat på olika steg i dagens förlopp. Testa dem mot pcap-filen.</li>
+      <li><a href="https://www.malware-traffic-analysis.net/training-exercises.html" target="_blank" rel="noopener">Malware-Traffic-Analysis.net – training exercises</a>: gör samma typ av utredning med riktig skadlig trafik.
+        <div class="warn" style="margin-top:6px">⚠ Filerna där innehåller <strong>riktig</strong> skadlig kod. Öppna dem bara i Wireshark på Kali, och exportera aldrig filer till din egen dator.</div></li>
+    </ul>
+  </div>
+
+  <h2>// NÄSTA VECKA</h2>
+  <a class="next" href="lektion11.html">LEKTION 11 (måndag) → Interna hot, loggning &amp; incidenter</a>
+  <p style="font-size:.88rem;margin-top:8px"><strong>Läs före lektionen:</strong> <a href="bakgrund11.html">Bakgrund 11: Loggar som vittnen</a>, ca 25–30 min.</p>
+
+  <footer>BAALSTORM LABS // Self-study 10B · Incident timeline</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = { "6836006442bb21cd384ddc166cb22c066e885ed902b2568a633f3cf83346bbef": "Export Objects plockar ut filerna som skickades över HTTP." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

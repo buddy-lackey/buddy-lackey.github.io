@@ -1,0 +1,15 @@
+# nordvik.rules - Suricata-regler for kursen Natverkssakerhet, lektion 8
+# Kor mot kursens pcap-filer:
+#   suricata -r <fil.pcap> -S nordvik.rules -l <utmapp> -k none
+# Regel-ID 9000001-9000099 ar reserverade for kursens egna regler.
+
+# Klartextprotokoll (lektion 2)
+alert tcp $HOME_NET any -> $HOME_NET 23 (msg:"NORDVIK Telnet-session i klartext"; flow:to_server,established; threshold:type limit, track by_src, count 1, seconds 600; classtype:policy-violation; sid:9000001; rev:1;)
+alert tcp $HOME_NET any -> any 21 (msg:"NORDVIK FTP-losenord i klartext"; flow:to_server,established; content:"PASS "; depth:5; classtype:policy-violation; sid:9000002; rev:1;)
+alert http $HOME_NET any -> any any (msg:"NORDVIK Inloggning mot ERP over HTTP"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/login"; classtype:policy-violation; sid:9000007; rev:1;)
+
+# Incidenten i traning 2B
+alert http any any -> any any (msg:"NORDVIK HTTP Basic Auth i klartext"; flow:to_server,established; http.header; content:"Authorization|3a 20|Basic "; nocase; classtype:policy-violation; sid:9000003; rev:1;)
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"NORDVIK Mojlig beacon: POST /api/ping"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/api/ping"; classtype:trojan-activity; sid:9000004; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"NORDVIK Uppslag av lookalike-doman (cdn-nordvik)"; dns.query; content:"cdn-nordvik"; nocase; classtype:bad-unknown; sid:9000005; rev:1;)
+alert http $HOME_NET any -> any any (msg:"NORDVIK Foraldrad User-Agent (MSIE 6.0)"; flow:to_server,established; http.user_agent; content:"MSIE 6.0"; classtype:bad-unknown; sid:9000006; rev:1;)

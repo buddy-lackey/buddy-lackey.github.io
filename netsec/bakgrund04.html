@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 04 // Härdning och zoner</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · LÄS FÖRE LEKTION 4</div>
+  <h1><span class="tag">BAKGRUND</span>Härdning och zoner</h1>
+  <div class="status">läsning · ca 25 min · bygger på bakgrund 3<span class="cursor">_</span></div>
+  <p>Lektion 4 har två halvor. På förmiddagen härdar du Nordviks kärnswitch, alltså gör den svårare att ta över. På eftermiddagen delar du upp nätet i zoner, så att en angripare som tagit sig in inte når allt. Båda bygger på samma tanke: <em>ta bort det som inte behövs, och skydda det som måste finnas</em>. Den här texten förklarar idéerna bakom kommandona.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>förklara vad härdning är och varför fabriksinställningar sällan är säkra</li>
+    <li>skilja på kodning, hashning och kryptering av lösenord</li>
+    <li>förklara de tre A:na i AAA och varför central inloggning är bättre</li>
+    <li>förklara vad en zon, en DMZ och en flödesmatris är</li>
+    <li>förklara vad lateral movement är och hur segmentering begränsar det</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Härdning: att flytta in i ett nytt hus</a><br>
+    <a href="#k2">2. Tre plan i en nätverksenhet</a><br>
+    <a href="#k3">3. Lösenord: kodat, hashat eller krypterat?</a><br>
+    <a href="#k4">4. AAA: vem, vad och vad gjorde du?</a><br>
+    <a href="#k5">5. Zoner: när angriparen redan är inne</a><br>
+    <a href="#k6">6. DMZ och flödesmatris</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. HÄRDNING: ATT FLYTTA IN I ETT NYTT HUS</h2>
+  <p>När du flyttar in i ett nytt hus byter du lås, eftersom du inte vet hur många nycklar till de gamla som finns i omlopp. Du stänger källarfönstret som ingen använder. Du kanske sätter upp en kamera vid entrén. Huset fungerade innan också, men det var byggt för att vara lätt att använda, inte för att hålla obehöriga ute.</p>
+  <p>Nätverksutrustning levereras på samma sätt. Fabriksinställningarna är gjorda för att allt ska fungera direkt: alla tjänster påslagna, enkla standardlösenord, inloggning från var som helst. <strong>Härdning</strong> betyder att gå igenom en enhet och göra den säker för just sin uppgift:</p>
+  <ul>
+    <li><strong>Byt lås</strong>: nya, starka lösenord och personliga konton.</li>
+    <li><strong>Stäng fönster</strong>: stäng av tjänster och portar som inte används.</li>
+    <li><strong>Bevaka entrén</strong>: bara administratören får logga in, och bara från ett visst ställe.</li>
+    <li><strong>Sätt upp kamera</strong>: skicka loggar till en central server och se till att klockan går rätt.</li>
+    <li><strong>Underhåll</strong>: uppdatera programvaran när fel hittas, och spara en kopia av inställningarna utanför enheten.</li>
+  </ul>
+  <p>Ingenting av det här är svårt i sig. Det svåra är att göra det på varje enhet och att fortsätta göra det. Därför använder man checklistor, och det är en sådan du bygger på lektionen.</p>
+
+  <div class="nordvik"><div class="n">HOS NORDVIK</div>
+    core-sw01 administreras med Telnet, alltså i klartext (det såg du i lektion 2), med ett delat konto <code>admin</code> och lösenordet <code>Nordvik123</code>. Inloggningen tar aldrig slut av sig själv, och bannern berättar vem man ska ringa. Det är en nästan perfekt motsats till en härdad switch.
+  </div>
+
+  <h2 id="k2">// 2. TRE PLAN I EN NÄTVERKSENHET</h2>
+  <p>En switch eller router gör tre olika sorters saker, och de skyddas på olika sätt. Tänk på en flygplats:</p>
+  <table>
+    <tr><th>Plan</th><th>På flygplatsen</th><th>I switchen</th><th>Skydd</th></tr>
+    <tr><td><strong>Management plane</strong></td><td>Kontoret där personalen ställer in allt</td><td>Hur administratören loggar in och ändrar inställningar</td><td>SSH, ACL, AAA, SNMPv3</td></tr>
+    <tr><td><strong>Control plane</strong></td><td>Flygledningen som bestämmer vägar</td><td>Enhetens egna protokoll: vägval, STP, ARP</td><td>BPDU Guard, ARP-inspektion</td></tr>
+    <tr><td><strong>Data plane</strong></td><td>Passagerarna som passerar</td><td>Trafiken som går igenom</td><td>ACL, port security, DHCP snooping</td></tr>
+  </table>
+  <p>Lektion 3 handlade mest om data- och control plane. Lektion 4 börjar med management plane. Det är där en angripare som lyckas tar över hela enheten och därmed allt som går genom den. Därför är den viktigaste regeln att administration bara ska kunna ske krypterat, med personliga konton och från en särskild plats.</p>
+  <p>Den platsen styrs med en <strong>ACL</strong> (<em>access control list</em>): en lista med regler om vilka adresser som får ansluta. Listan läses uppifrån och ned, och den första regel som passar avgör. Den principen, <em>first match wins</em>, kommer tillbaka i brandväggarna i lektion 5.</p>
+
+  <h2 id="k3">// 3. LÖSENORD: KODAT, HASHAT ELLER KRYPTERAT?</h2>
+  <p>En enhet måste spara lösenord för att kunna kontrollera dem. Det finns tre sätt att göra det, och de är inte lika säkra. Orden blandas ofta ihop, så det är värt att lära sig skillnaden nu. Den kommer tillbaka i lektion 6.</p>
+  <table>
+    <tr><th>Metod</th><th>Hur det fungerar</th><th>Liknelse</th><th>Går att vända?</th></tr>
+    <tr><td><strong>Kodning</strong></td><td>Tecknen byts ut enligt en känd regel. Ingen nyckel behövs.</td><td>Att skriva baklänges</td><td>Ja, av alla som känner regeln</td></tr>
+    <tr><td><strong>Kryptering</strong></td><td>Texten låses med en hemlig nyckel.</td><td>Ett kassaskåp</td><td>Ja, av den som har nyckeln</td></tr>
+    <tr><td><strong>Hashning</strong></td><td>Lösenordet blir ett fingeravtryck av fast längd. När du loggar in hashas det du skriver och jämförs med det sparade avtrycket.</td><td>Ett fingeravtryck: avslöjar inte hur personen ser ut</td><td>Nej. Man kan bara gissa och jämföra.</td></tr>
+  </table>
+  <p>I Ciscos utrustning syns det som en siffra framför lösenordet. <strong>Typ 7</strong> ser krypterad ut, men är bara en enkel kodning. Det finns webbsidor som avkodar den på en sekund. Den skyddar mot någon som tittar över axeln, inget mer. <strong>Typ 5, 8 och 9</strong> är hashar (<code>secret</code>), och 8 och 9 är de bästa eftersom de är avsiktligt långsamma att räkna fram. Det gör gissning dyrare.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Varför är det en fördel att en hashfunktion för lösenord är <em>långsam</em>? Det låter som en nackdel.
+    <details><summary>VISA ETT SVAR</summary>Den som ska logga in räknar en hash en gång, och märker inte om det tar en tiondels sekund. En angripare som har stulit hashen måste gissa miljarder lösenord och räkna en hash för varje. Om varje beräkning är tusen gånger långsammare tar gissningen tusen gånger längre tid. Långsamheten drabbar alltså nästan bara angriparen.</details>
+  </div>
+
+  <h2 id="k4">// 4. AAA: VEM, VAD OCH VAD GJORDE DU?</h2>
+  <p>Tänk på ett hotell. I receptionen visar du legitimation (vem är du?). Du får ett nyckelkort som öppnar ditt rum och gymmet, men inte personalutrymmena (vad får du göra?). Och låssystemet loggar varje gång kortet används (vad gjorde du?). Det är <strong>AAA</strong>:</p>
+  <ul>
+    <li><strong>Authentication</strong>: vem är du? Lösenord, nyckel eller certifikat.</li>
+    <li><strong>Authorization</strong>: vad får du göra? Läsa, ändra, allt?</li>
+    <li><strong>Accounting</strong>: vad gjorde du? Loggning, så att det går att följa upp.</li>
+  </ul>
+  <p>Med <strong>lokala konton</strong> finns användarna sparade på varje enhet för sig. Det fungerar med en switch, men inte med femtio. När en tekniker slutar måste kontot tas bort överallt, och det glöms. Med <strong>central AAA</strong> frågar enheten en server varje gång någon loggar in. Servern pratar ofta <strong>RADIUS</strong> eller <strong>TACACS+</strong> och är kopplad till företagets vanliga användarkatalog, Active Directory. Ett konto som stängs där är stängt överallt.</p>
+  <p>Ett lokalt nödkonto behövs ändå, ifall servern inte svarar. Dess lösenord förvaras säkert och används nästan aldrig.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    På Nordvik delar alla som administrerar switchen på kontot <code>admin</code>. Vilket av de tre A:na blir omöjligt?
+    <details><summary>VISA ETT SVAR</summary>Accounting. Loggen säger bara att <code>admin</code> ändrade något, inte vem det var. Delade konton gör också autentiseringen svag, eftersom lösenordet sprids till fler och sällan byts.</details>
+  </div>
+
+  <h2 id="k5">// 5. ZONER: NÄR ANGRIPAREN REDAN ÄR INNE</h2>
+  <p>Ett av de viktigaste tankeskiftena i modern säkerhet är att utgå från att någon förr eller senare <em>kommer</em> in: via ett mejl, ett stulet lösenord eller en gäst på nätet. Frågan blir då: hur långt kommer de?</p>
+  <p>En angripare som tagit sig in på en dator försöker nästan alltid ta sig vidare till fler datorer och till servrarna. Det kallas <strong>lateral movement</strong>, att röra sig i sidled. Om allt i nätet når allt finns inget som stoppar det.</p>
+  <p>Fartyg byggs med vattentäta skott. Om skrovet får ett hål fylls bara en sektion med vatten, och fartyget flyter ändå. <strong>Segmentering</strong> är samma idé för nätverk. Nätet delas in i <strong>zoner</strong> efter hur mycket man litar på enheterna och hur värdefulla de är, till exempel kontor, servrar, lager, gäster och administration. All trafik mellan zonerna måste passera en kontrollpunkt, oftast brandväggen, och där bestäms vad som får passera.</p>
+  <p>Grundregeln är <strong>neka som standard</strong>: allt som inte uttryckligen är tillåtet stoppas. Varje zon får bara nå det den behöver för sitt arbete, inget mer. Det kallas <strong>minsta möjliga behörighet</strong> (<em>least privilege</em>), och du kommer att höra uttrycket många gånger.</p>
+  <p>En detalj som förenklar: moderna brandväggar är <strong>stateful</strong>, de kommer ihåg vilka samtal som har startats. Om kontoret får starta en anslutning till ERP-servern släpps svaret tillbaka automatiskt. Man behöver bara skriva regler för vem som får <em>börja</em> prata med vem.</p>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Segmentering är för stora företag."</strong> Ett litet företag med en IT-tekniker har ännu mindre chans att upptäcka ett intrång i tid. Just därför behöver det hinder som fungerar av sig själva. Nordviks fw01 kan redan segmentera. Det enda som saknas är reglerna.
+  </div>
+
+  <h2 id="k6">// 6. DMZ OCH FLÖDESMATRIS</h2>
+  <p>Vissa servrar måste kunna nås från internet, till exempel Nordviks kundportal och e-postserver. De är de mest utsatta systemen i hela företaget. Om de står i samma zon som allt annat, och blir hackade, står angriparen mitt i huset.</p>
+  <p>Lösningen är en <strong>DMZ</strong> (namnet kommer från militärens <em>demilitariserad zon</em>). Tänk på ett hotell igen: lobbyn är öppen för alla, men från lobbyn kommer man inte in i personalutrymmena utan att passera en låst dörr. Internet får nå DMZ:n på bestämda portar, men DMZ:n får inte nå det interna nätet fritt. Om webbservern tas över är angriparen fast i lobbyn.</p>
+<pre>  internet ──► [ fw01 ] ──► DMZ: webb01, mail01        (lobbyn)
+                  │
+                  └──► Kontor · Server · Lager · Mgmt   (personalutrymmen)</pre>
+  <p>Hur vet man vilka regler som behövs? Man ritar en <strong>flödesmatris</strong>: en tabell med zonerna både som rader och kolumner, där varje ruta säger vilken trafik som får gå från raden till kolumnen.</p>
+  <table>
+    <tr><th>Från ↓ / Till →</th><th>Server</th><th>DMZ</th><th>Internet</th></tr>
+    <tr><td>Kontor</td><td>ERP 8080, fil 445, DNS 53</td><td>HTTPS 443</td><td>webb 80/443</td></tr>
+    <tr><td>DMZ</td><td>webb01 → erp01 på en port</td><td>–</td><td>uppdateringar</td></tr>
+    <tr><td>Lager</td><td>ERP 8080</td><td>–</td><td>–</td></tr>
+  </table>
+  <p>Allt som inte står i matrisen stoppas. Matrisen är alltså både en ritning och en dokumentation. Den visar varför varje regel finns, och den gör det lätt att se när någon vill öppna något nytt. På lektionen gör du en sådan för Nordvik, och i lektion 5 blir den till brandväggsregler.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Kamerorna på Nordviks lager har standardlösenord. Vad skulle du skriva i flödesmatrisen för kamerornas zon, och varför?
+    <details><summary>VISA ETT SVAR</summary>Så lite som möjligt. Kamerorna behöver bara nås av den eller de datorer som visar och spelar in bilderna. De ska inte själva kunna starta anslutningar till kontoret, servrarna eller internet. Då gör ett knäckt kameralösenord liten skada, eftersom angriparen fastnar i kamerazonen. Det är försvar på djupet: lösenordet bör bytas, men om det inte görs finns ett lager till.</details>
+  </div>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Ge tre exempel på härdning av en switch.</p>
+    <details><summary>VISA SVAR</summary>Till exempel SSH i stället för Telnet, personliga konton med hashade lösenord, ACL som begränsar varifrån man får logga in, stänga oanvända portar, central loggning med NTP, uppdaterad firmware.</details>
+    <p>2. Vad är skillnaden mellan kodning och hashning?</p>
+    <details><summary>VISA SVAR</summary>Kodning kan vändas tillbaka av alla som känner regeln. Hashning kan inte vändas, bara gissas.</details>
+    <p>3. Vad står de tre A:na för?</p>
+    <details><summary>VISA SVAR</summary>Authentication, authorization, accounting: vem är du, vad får du göra, vad gjorde du.</details>
+    <p>4. Varför ska en webbserver stå i en DMZ?</p>
+    <details><summary>VISA SVAR</summary>Den nås från internet och är därför lättast att angripa. I en DMZ når en angripare som tagit över den inte det interna nätet fritt.</details>
+    <p>5. Vad betyder "neka som standard"?</p>
+    <details><summary>VISA SVAR</summary>Allt som inte uttryckligen är tillåtet stoppas. Man öppnar bara det som behövs.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://www.cisecurity.org/cis-benchmarks" target="_blank" rel="noopener">CIS Benchmarks</a>: fria checklistor för härdning av nästan alla system och enheter. Bläddra i listan och se hur många det finns.</li>
+    <li>Titta på <a href="foretaget.html">Nordviks nätverk</a> och försök rita en egen flödesmatris före lektionen.</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b04">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion04.html">LEKTION 4 → Härdning & segmentering</a>
+
+  <footer>BAALSTORM LABS // Background 04 · Hardening · AAA · Zones · DMZ</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

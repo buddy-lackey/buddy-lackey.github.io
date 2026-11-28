@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 04 // Härdning och segmentering</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --amber:#e8b04b; --red:#e5484d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+  /* flödesmatris */
+  .mx-wrap { overflow-x:auto; }
+  .mx { font-size:.78rem; }
+  .mx th, .mx td { padding:4px 5px; text-align:center; }
+  .mx th.src { text-align:left; white-space:nowrap; }
+  .mx td.self { background:var(--panel2); color:var(--muted); }
+  .mx select { background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; font-size:.78rem; padding:2px; }
+  .mx select.v-JA { border-color:var(--accent); color:var(--accent); }
+  .mx select.v-BEGR { border-color:var(--amber); color:var(--amber); }
+  .mx select.v-NEJ { border-color:var(--red); color:var(--red); }
+  .fx td.JA { color:var(--accent); } .fx td.BEGR { color:var(--amber); } .fx td.NEJ { color:var(--red); }
+  textarea { width:100%; min-height:110px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; font-size:.85rem; padding:8px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · ONSDAG</div>
+  <h1>LEKTION 04 — HÄRDNING &amp; SEGMENTERING</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund04.html">Bakgrund: Härdning och zoner</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från egen träning 3A. Fungerade ARP-spoofingen?</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>Härdning och AAA (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Härda core-sw01 i Packet Tracer</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad var svårast?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>VLAN, DMZ och segmentering (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Segmentera Nordviks nät med en flödesmatris</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Jämför matriser i grupp</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara vad härdning är och ge exempel för nätverksutrustning</li>
+      <li>förklara AAA och skillnaden mellan lokal och central autentisering</li>
+      <li>härda åtkomsten till en switch: SSH, starka lösenord, tidsgränser och ACL</li>
+      <li>förklara varför VLAN inte räcker och hur zoner, DMZ och filtrering hänger ihop</li>
+      <li>ta fram en flödesmatris som underlag för brandväggsregler</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: HÄRDNING OCH AAA</h2>
+  <div class="theory">
+    <p><strong>Härdning</strong> betyder att minska angreppsytan på ett system: stäng av det som inte behövs, skydda det som måste finnas, och se till att det som händer loggas. Fabriksinställningar är gjorda för att saker ska fungera direkt, inte för att vara säkra.</p>
+    <h3>Tre plan i en nätverksenhet</h3>
+    <table>
+      <tr><th>Plan</th><th>Vad det är</th><th>Exempel på skydd</th></tr>
+      <tr><td>Management plane</td><td>Hur enheten administreras</td><td>SSH i stället för Telnet, ACL på vty-linjer, AAA, SNMPv3</td></tr>
+      <tr><td>Control plane</td><td>Enhetens egna protokoll: STP, routing, ARP</td><td>BPDU Guard, autentisering i routingprotokoll, DAI</td></tr>
+      <tr><td>Data plane</td><td>Trafiken som passerar</td><td>ACL, port security, DHCP snooping</td></tr>
+    </table>
+    <h3>Checklista för härdning</h3>
+    <ul>
+      <li><strong>Åtkomst:</strong> bara SSH, bara från administratörsnätet, tidsgräns för inaktiva sessioner, spärr efter misslyckade inloggningar</li>
+      <li><strong>Lösenord:</strong> <code>enable secret</code> (hash), aldrig <code>enable password</code>. Personliga konton i stället för ett delat <code>admin</code>.</li>
+      <li><strong>Minimera:</strong> stäng oanvända portar och tjänster (t.ex. HTTP-servern)</li>
+      <li><strong>Logga och tid:</strong> skicka loggar till en central server och synka klockan med NTP, annars går loggarna inte att lita på</li>
+      <li><strong>Uppdatera:</strong> ny firmware åtgärdar kända sårbarheter (Nordviks fw01 kör gammal firmware)</li>
+      <li><strong>Säkerhetskopiera</strong> konfigurationen och spara den utanför enheten</li>
+    </ul>
+    <h3>Lösenordstyper i Cisco IOS</h3>
+    <table>
+      <tr><th>Typ</th><th>Vad det är</th><th>Säkert?</th></tr>
+      <tr><td>0</td><td>Klartext</td><td>Nej</td></tr>
+      <tr><td>7</td><td><code>service password-encryption</code>: enkel kodning som kan vändas tillbaka</td><td>Nej, skyddar bara mot den som tittar över axeln</td></tr>
+      <tr><td>5</td><td>MD5-hash (<code>secret</code>)</td><td>Föråldrad</td></tr>
+      <tr><td>8 / 9</td><td>PBKDF2 / scrypt</td><td>Ja, använd dessa där de finns</td></tr>
+    </table>
+    <h3>AAA</h3>
+    <ul>
+      <li><strong>Authentication</strong>: vem är du?</li>
+      <li><strong>Authorization</strong>: vad får du göra?</li>
+      <li><strong>Accounting</strong>: vad gjorde du? (loggning)</li>
+    </ul>
+    <p>Med <strong>lokala konton</strong> finns användarna på varje enhet för sig. Med <strong>central AAA</strong> frågar enheten en server, oftast <strong>RADIUS</strong> (t.ex. Windows NPS kopplat till AD) eller <strong>TACACS+</strong> (kan logga varje kommando). Fördelen är att en person som slutar bara behöver tas bort på ett ställe. Ett lokalt nödkonto behövs ändå om servern inte svarar.</p>
+    <p>Samma RADIUS-server kan också avgöra vilka <em>datorer</em> som får ansluta till nätet över huvud taget. Det heter 802.1X och kommer i lektion 11.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>HÄRDA CORE-SW01 I PACKET TRACER</h2>
+  <div class="step"><div class="n">STEG 1 · 15 MIN · BYGG OCH LADDA STARTKONFIGURATIONEN</div>
+    Lägg ut en 2960-switch och två PC i Packet Tracer:
+<pre>[ admin-pc 10.10.99.10 ]──Fa0/1──[ core-sw01 ]──Fa0/2──[ annan-pc 10.10.99.20 ]</pre>
+    Ge datorerna IP-adresserna ovan med mask <code>255.255.255.0</code>. Klistra sedan in Nordviks nuvarande konfiguration i switchens CLI, i läget <code>configure terminal</code>:
+<pre>hostname core-sw01
+enable password Nordvik123
+username admin privilege 15 password Nordvik123
+vlan 99
+ name MGMT
+interface Vlan99
+ ip address 10.10.99.2 255.255.255.0
+ no shutdown
+interface range Fa0/1 - 2
+ switchport mode access
+ switchport access vlan 99
+line vty 0 15
+ login local
+ transport input telnet
+ exec-timeout 0 0
+banner motd # core-sw01 Nordvik Logistik - fragor till Lasse ankn 214 #
+end</pre>
+    Testa från <code>admin-pc</code>: <em>Desktop → Command Prompt</em>, <code>telnet 10.10.99.2</code>. Det fungerar. Kör <code>show running-config</code> på switchen. Hur många problem ser du?
+  </div>
+
+  <div class="step"><div class="n">STEG 2 · 15 MIN · LÖSENORD</div>
+<pre>core-sw01(config)# no enable password
+core-sw01(config)# enable secret Ny-L4ng-Fras!2027
+core-sw01(config)# username admin privilege 15 secret Ny-L4ng-Fras!2027
+core-sw01(config)# service password-encryption
+core-sw01(config)# security passwords min-length 10
+core-sw01(config)# login block-for 120 attempts 3 within 60</pre>
+    Titta i <code>show running-config</code>. Hur ser lösenorden ut nu? Vilken typ har de?
+    <details><summary>VISA SVAR</summary><code>enable secret 5 ...</code> och <code>username admin ... secret 5 ...</code> är MD5-hashar. Lösenord som fortfarande står som <code>password</code> visas som typ 7 efter <code>service password-encryption</code>, och typ 7 kan avkodas på sekunder. På riktig utrustning med nyare IOS använder man <code>algorithm-type scrypt</code> (typ 9).</details>
+  </div>
+
+  <div class="step"><div class="n">STEG 3 · 20 MIN · SSH I STÄLLET FÖR TELNET</div>
+<pre>core-sw01(config)# ip domain-name nordvik.local
+core-sw01(config)# crypto key generate rsa
+   (svara 2048 på frågan om storlek)
+core-sw01(config)# ip ssh version 2
+core-sw01(config)# line vty 0 15
+core-sw01(config-line)# transport input ssh
+core-sw01(config-line)# exec-timeout 5 0</pre>
+    Testa från <code>admin-pc</code>: <code>telnet 10.10.99.2</code> ska misslyckas och <code>ssh -l admin 10.10.99.2</code> ska fungera.
+    <details><summary>VARFÖR BEHÖVS DOMÄNNAMN?</summary>RSA-nyckeln får sitt namn från <code>hostname</code> och <code>ip domain-name</code>. Utan domännamn vägrar switchen skapa nyckeln, och utan nyckel finns ingen SSH.</details>
+  </div>
+
+  <div class="step"><div class="n">STEG 4 · 15 MIN · BARA FRÅN ADMINISTRATÖRENS DATOR</div>
+<pre>core-sw01(config)# ip access-list standard MGMT-ACCESS
+core-sw01(config-std-nacl)# permit host 10.10.99.10
+core-sw01(config-std-nacl)# deny any log
+core-sw01(config)# line vty 0 15
+core-sw01(config-line)# access-class MGMT-ACCESS in</pre>
+    Testa SSH från både <code>admin-pc</code> och <code>annan-pc</code>. Vad händer?
+    <details><summary>VISA SVAR</summary>Bara <code>admin-pc</code> kommer in. Från <code>annan-pc</code> nekas anslutningen innan någon inloggning visas. I en riktig miljö pekar ACL:en på administratörernas nät eller en så kallad <em>jump host</em>.</details>
+  </div>
+
+  <div class="step"><div class="n">STEG 5 · 15 MIN · MINIMERA, LOGGA OCH VARNA</div>
+<pre>core-sw01(config)# interface range Fa0/3 - 24 , Gi0/1 - 2
+core-sw01(config-if-range)# shutdown
+core-sw01(config)# no cdp run
+core-sw01(config)# service timestamps log datetime msec
+core-sw01(config)# logging host 10.10.99.50
+core-sw01(config)# ntp server 10.10.99.1
+core-sw01(config)# banner motd # Endast behorig atkomst. All aktivitet loggas. #
+core-sw01(config)# end
+core-sw01# copy running-config startup-config</pre>
+    Varför byter vi bannern? Vad var fel med den gamla?
+    <details><summary>VISA SVAR</summary>Den gamla bannern berättade vilket företag och vilken enhet det är och gav ett namn och ett telefonnummer, vilket är perfekt för den som vill ringa och utge sig för att vara någon annan. En banner ska varna, inte informera. En tydlig varning gör det också lättare att visa att intrånget var obehörigt.</details>
+  </div>
+
+  <div class="step"><div class="n">DOKUMENTERA · 10 MIN</div>
+    Bocka av det du har gjort och verifierat. Listan är underlag till uppgift B, där du ska beskriva åtgärder du har genomfört.
+    <div class="check" data-check="l04-hard" style="margin-top:6px">
+      <label><input type="checkbox"> <code>enable secret</code> och användare med <code>secret</code></label>
+      <label><input type="checkbox"> Spärr efter misslyckade inloggningar</label>
+      <label><input type="checkbox"> SSH version 2, Telnet avstängt (testat)</label>
+      <label><input type="checkbox"> Tidsgräns på vty-linjerna</label>
+      <label><input type="checkbox"> ACL: bara administratörens dator når switchen (testat)</label>
+      <label><input type="checkbox"> Oanvända portar avstängda</label>
+      <label><input type="checkbox"> Loggning, tidsstämplar och NTP</label>
+      <label><input type="checkbox"> Banner utan information om företaget</label>
+      <label><input type="checkbox"> Konfigurationen sparad</label>
+    </div>
+  </div>
+
+  <div class="challenge"><div class="n">CHALLENGE</div>
+    Allt ovan gjordes med ett enda konto, <code>admin</code>. Varför är det ett problem, även när lösenordet är starkt?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Ett delat konto gör det omöjligt att se <strong>vem</strong> som gjorde vad, alltså att det inte finns någon spårbarhet (accounting). När någon slutar måste lösenordet bytas överallt. Lösningen är personliga konton, helst via central AAA mot AD, plus ett lokalt nödkonto vars lösenord förvaras säkert.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: VLAN, DMZ OCH SEGMENTERING</h2>
+  <div class="theory">
+    <h3>Varför segmentera?</h3>
+    <p>Förra veckan tog sig angriparen från receptionsdatorn till kamerorna i lagret. I måndags kom en gäst åt ekonomiavdelningens trafik. I båda fallen fanns <strong>inget hinder</strong> mellan delarna av nätet. Segmentering begränsar hur långt en angripare kan röra sig efter att ha kommit in, det som kallas <em>lateral movement</em>.</p>
+    <h3>VLAN räcker inte</h3>
+    <p>Ett VLAN delar upp nätet i separata broadcastdomäner. Men om switchen eller brandväggen <strong>routar</strong> mellan VLAN:en utan filter kan alla ändå nå alla. Hos Nordvik är regeln <code>Kontor → Server: any/any</code>. Det är uppdelning utan skydd.</p>
+    <h3>Zoner och förtroende</h3>
+    <ul>
+      <li>Dela in nätet i <strong>zoner</strong> efter hur mycket man litar på enheterna och hur skyddsvärda de är.</li>
+      <li>All trafik mellan zoner passerar en <strong>kontrollpunkt</strong>: brandväggen eller en ACL på L3-switchen.</li>
+      <li><strong>Neka som standard</strong> och tillåt bara de flöden som behövs (minsta möjliga behörighet).</li>
+      <li>Tänk på att en <strong>stateful</strong> brandvägg släpper igenom svaren automatiskt. Man skriver regler för vem som får <em>starta</em> en anslutning.</li>
+    </ul>
+    <h3>DMZ</h3>
+    <p>En DMZ är en zon för servrar som ska nås från internet, som Nordviks webb01 och mail01. Internet får nå DMZ:n på bestämda portar, men DMZ:n får inte nå det interna nätet fritt. Om webbservern blir hackad står angriparen i DMZ:n och inte mitt i kontoret.</p>
+<pre>Internet ──► [ fw01 ] ──► DMZ (webb01, mail01)
+                │
+                └──► interna zoner: Kontor · Server · Lager · Mgmt</pre>
+    <h3>Flödesmatris</h3>
+    <p>En flödesmatris visar vilken zon som får starta anslutningar till vilken annan zon, och på vilka portar. Den är underlaget för brandväggsregler, som vi bygger i lektion 5.</p>
+  </div>
+
+  <h2><span class="tag">LABB 2</span>SEGMENTERA NORDVIKS NÄT</h2>
+  <div class="step"><div class="n">STEG 1 · 15 MIN · ZONERNA</div>
+    Matrisen nedan har åtta zoner. Två av dem finns inte idag hos Nordvik:
+    <ul>
+      <li><strong>Kameror</strong>: kamerorna flyttas från VLAN 30 till ett eget VLAN.</li>
+      <li><strong>Gäst</strong>: gäst-Wi-Fi:t får ett eget VLAN i stället för att bryggas till VLAN 10.</li>
+    </ul>
+    Läs <a href="foretaget.html" target="_blank">scenariosidan</a> igen. Vilka system finns i varje zon, och vem behöver nå dem?
+  </div>
+  <div class="step"><div class="n">STEG 2 · 45 MIN · FYLL I MATRISEN</div>
+    Raden är <strong>källan</strong> (vem startar anslutningen) och kolumnen är <strong>målet</strong>. Välj <span style="color:var(--accent)">JA</span> (allt tillåtet), <span style="color:var(--amber)">BEGR</span> (bara vissa portar eller servrar) eller <span style="color:var(--red)">NEJ</span>. Matrisen sparas i din webbläsare.
+    <div class="mx-wrap"><table class="mx" id="mx"></table></div>
+    <p style="font-size:.85rem;margin-bottom:4px">För varje <span style="color:var(--amber)">BEGR</span>: skriv källa → mål, port och varför. Ett exempel finns redan.</p>
+    <textarea id="mxNotes" placeholder="Kontor → Server: 443 till erp01 (ERP efter byte till HTTPS), 445 till fil01, AD-portar till dc01"></textarea>
+    <p><button id="mxCopy">Kopiera som text</button> <button id="mxReset">Töm matrisen</button> <span id="mxMsg" style="font-size:.8rem;color:var(--muted)"></span></p>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · TRE SVÅRA FALL</div>
+    <ol>
+      <li>Leverantören når erp01 med RDP via en portöppning från internet. Vad gör du med det flödet?</li>
+      <li>Hur ska IT-teknikern administrera switchar och brandvägg när Mgmt-zonen är stängd för alla andra?</li>
+      <li>Backup-servern backup01 står i samma rum som servrarna och nås från hela serverzonen. Är det ett segmenteringsproblem?</li>
+    </ol>
+    <details><summary>REVEAL DISCUSSION</summary>
+      1. Stäng portöppningen. Leverantören ansluter via <strong>VPN med MFA</strong> (lektion 7) och får bara nå erp01, bara under avtalad tid. RDP direkt mot internet är en av de vanligaste vägarna in för ransomware.<br>
+      2. Från en <strong>administratörsdator eller jump host</strong> i Mgmt-zonen, alternativt via VPN direkt in i Mgmt. Hans vanliga dator i Kontor ska inte kunna nå switcharna, för den läser han e-post på.<br>
+      3. Ja, delvis. Om en angripare tar över en server kan den också radera backuperna. Backupen bör ligga i en egen zon som bara backupservern själv kan starta anslutningar från, och en kopia bör finnas offline eller på en annan plats. Det fysiska rummet är en annan fråga, men också en risk.
+    </details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 15 MIN · JÄMFÖR</div>
+    Jämför med ett förslag nedan. Det finns flera rimliga svar. Det viktiga är att du kan motivera dina val.
+    <details><summary>VISA ETT FÖRSLAG</summary>
+      <div class="mx-wrap"><table class="mx fx" id="fx" data-note="Uppdelning utan filter är inget skydd: FLAG{VLANS_ARE_NOT_WALLS}"></table></div>
+      <ul style="font-size:.85rem">
+        <li><strong>Internet → DMZ:</strong> 443 till webb01, 25 till mail01.</li>
+        <li><strong>DMZ → Server:</strong> bara det portalen behöver, t.ex. webb01 → erp01 på en API-port. Inget annat.</li>
+        <li><strong>Kontor → Server:</strong> ERP (443 efter bytet), filer (445) till fil01, AD-tjänster till dc01.</li>
+        <li><strong>Lager → Server:</strong> handdatorerna behöver bara ERP.</li>
+        <li><strong>Server → Internet:</strong> uppdateringar och SFTP till fraktpartnern.</li>
+        <li><strong>Kameror:</strong> får inte starta något. De nås bara från Mgmt.</li>
+        <li><strong>Gäst:</strong> bara internet.</li>
+        <li><strong>Mgmt:</strong> SSH och HTTPS till nätverksutrustning, RDP till servrar. Ingen annan zon når Mgmt.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="step"><div class="n">RESONERA</div>
+    Om Nordvik bara får göra <strong>en</strong> förändring av segmenteringen den här månaden, vilken ska det vara? Motivera med riskmatrisen från lektion 1. Spara svaret till uppgift B.
+    <details><summary>REVEAL DISCUSSION</summary>
+      Flera svar går att försvara. Starka kandidater är att stänga RDP-portöppningen (hög sannolikhet och hög konsekvens, det vanligaste sättet för ransomware att komma in) och att flytta gäst-Wi-Fi:t till ett eget VLAN (enkelt, billigt och stänger vägen från parkeringen). Det viktiga är att koppla valet till risk och inte bara till vad som är tekniskt intressant.
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l04">
+    <label><input type="checkbox"> Jag kan förklara härdning och de tre planen i en nätverksenhet</label>
+    <label><input type="checkbox"> Jag kan förklara AAA, RADIUS och TACACS+</label>
+    <label><input type="checkbox"> Jag har härdat core-sw01 och testat SSH och ACL</label>
+    <label><input type="checkbox"> Jag kan förklara varför VLAN utan filtrering inte skyddar</label>
+    <label><input type="checkbox"> Jag har fyllt i flödesmatrisen och kopierat den till mitt dokument för uppgift B</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Den här sidan har en flagga. Den ligger nära förslaget.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>GRANSKA MOT CIS BENCHMARK</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li><a href="https://www.cisecurity.org/cis-benchmarks" target="_blank" rel="noopener">CIS Benchmarks</a> är fria checklistor för härdning (kräver registrering). Ladda ner benchmarken för Cisco IOS och jämför med din konfiguration. Vilka av de första 20 kontrollerna klarar din switch?</li>
+      <li>Lägg till en L3-switch eller router i Packet Tracer med VLAN 10 och VLAN 20. Skriv en utökad ACL som bara släpper Kontor → Server på port 443 och 445.</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/13-fran-komplext-till-lattforstaeligt-zero-trust-med-simon-b" target="_blank" rel="noopener">13 · Zero Trust med Simon Binder</a><br><em>Fundera:</em> Hur skiljer sig zero trust från att bara dela in nätet i zoner, som i dagens flödesmatris?</li>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/31-julkalender-2024-vad-ar-brute-force" target="_blank" rel="noopener">31 · Vad är brute force? (6 min)</a><br><em>Fundera:</em> Vilka av dagens kommandon på core-sw01 gör en brute force-attack svårare?</li>
+    </ul>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är nätet redan uppdelat i zoner, och en del av jobbet är att ta reda på vilka flöden som faktiskt är öppna jämfört med vad dokumentationen säger. Flödesmatrisen är ett bra verktyg för det. Begreppet <em>zero trust</em> tar segmenteringen ett steg längre: ingen enhet är betrodd bara för att den står i rätt zon.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning04a.html">EGEN TRÄNING 4A → granska Nordviks riktiga switchkonfiguration</a>
+
+  <footer>BAALSTORM LABS // Hardening · AAA · Segmentation</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+
+// ---- flödesmatris
+const ZONES = ["Internet", "DMZ", "Kontor", "Server", "Lager", "Kameror", "Gäst", "Mgmt"];
+const VALS = ["", "JA", "BEGR", "NEJ"];
+const KEY = "netsec-l04-flows";
+const NKEY = "netsec-l04-flows-notes";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+function build() {
+  const t = document.getElementById("mx");
+  let h = "<tr><th>från ↓ / till →</th>" + ZONES.map(z => `<th>${z}</th>`).join("") + "</tr>";
+  ZONES.forEach((a, i) => {
+    h += `<tr><th class="src">${a}</th>`;
+    ZONES.forEach((b, j) => {
+      if (i === j) { h += `<td class="self">·</td>`; return; }
+      const v = state[i + "-" + j] || "";
+      h += `<td><select data-k="${i}-${j}" class="v-${v}">` + VALS.map(o => `<option${o === v ? " selected" : ""} value="${o}">${o || "–"}</option>`).join("") + "</select></td>";
+    });
+    h += "</tr>";
+  });
+  t.innerHTML = h;
+  t.querySelectorAll("select").forEach(s => s.addEventListener("change", () => {
+    state[s.dataset.k] = s.value; s.className = "v-" + s.value;
+    localStorage.setItem(KEY, JSON.stringify(state));
+  }));
+}
+build();
+const notes = document.getElementById("mxNotes");
+notes.value = localStorage.getItem(NKEY) || "";
+notes.addEventListener("input", () => localStorage.setItem(NKEY, notes.value));
+document.getElementById("mxCopy").onclick = async () => {
+  const pad = (s, n) => (s + " ".repeat(n)).slice(0, n);
+  let txt = pad("från \\ till", 10) + ZONES.map(z => pad(z, 9)).join("") + "\n";
+  ZONES.forEach((a, i) => {
+    txt += pad(a, 10) + ZONES.map((b, j) => pad(i === j ? "·" : (state[i + "-" + j] || "–"), 9)).join("") + "\n";
+  });
+  txt += "\nBEGR-flöden:\n" + notes.value;
+  const msg = document.getElementById("mxMsg");
+  try { await navigator.clipboard.writeText(txt); msg.textContent = "Kopierat."; }
+  catch { msg.textContent = "Kunde inte kopiera automatiskt. Markera texten i rutan i stället."; notes.value = txt; }
+};
+document.getElementById("mxReset").onclick = () => {
+  if (!confirm("Töm hela matrisen?")) return;
+  state = {}; localStorage.removeItem(KEY); build();
+};
+
+// ---- förslag (facit)
+const FX = [
+  //        Int     DMZ     Kont   Serv    Lager  Kam    Gäst   Mgmt
+  /*Int*/  ["",     "BEGR", "NEJ", "NEJ",  "NEJ", "NEJ", "NEJ", "NEJ"],
+  /*DMZ*/  ["BEGR", "",     "NEJ", "BEGR", "NEJ", "NEJ", "NEJ", "NEJ"],
+  /*Kont*/ ["JA",   "BEGR", "",    "BEGR", "NEJ", "NEJ", "NEJ", "NEJ"],
+  /*Serv*/ ["BEGR", "NEJ",  "NEJ", "",     "NEJ", "NEJ", "NEJ", "NEJ"],
+  /*Lag*/  ["BEGR", "NEJ",  "NEJ", "BEGR", "",    "NEJ", "NEJ", "NEJ"],
+  /*Kam*/  ["NEJ",  "NEJ",  "NEJ", "NEJ",  "NEJ", "",    "NEJ", "NEJ"],
+  /*Gäst*/ ["JA",   "NEJ",  "NEJ", "NEJ",  "NEJ", "NEJ", "",    "NEJ"],
+  /*Mgmt*/ ["BEGR", "BEGR", "BEGR","BEGR", "BEGR","BEGR","NEJ", ""]
+];
+(function () {
+  let h = "<tr><th>från ↓ / till →</th>" + ZONES.map(z => `<th>${z}</th>`).join("") + "</tr>";
+  FX.forEach((row, i) => {
+    h += `<tr><th class="src">${ZONES[i]}</th>` + row.map((v, j) => i === j ? `<td class="self">·</td>` : `<td class="${v}">${v}</td>`).join("") + "</tr>";
+  });
+  document.getElementById("fx").innerHTML = h;
+})();
+
+const FLAGS = { "941759e80ae7944ffa3c5b9ac48d7eb5fd36f04cb82bf64f83e7e3a775d45867": "VLAN delar upp nätet, men det är filtreringen mellan dem som skyddar." };
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

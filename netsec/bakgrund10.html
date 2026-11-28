@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 10 // Skadlig kod: vad den gör och hur den syns</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 5 · LÄS FÖRE LEKTION 10</div>
+  <h1><span class="tag">BAKGRUND</span>Skadlig kod: vad den gör och hur den syns</h1>
+  <div class="status">läsning · ca 30 min · bygger på bakgrund 1, 6 och 8<span class="cursor">_</span></div>
+  <p>Lektion 10 handlar om skadlig kod: vad den är, hur ett angrepp går till från första klick till krypterade servrar, och vilka skydd som stoppar vad. På eftermiddagen hittar du skadlig kod som smugglar ut data i DNS-uppslag. Den här texten ger dig en karta över området, så att lektionen kan handla om att använda den.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>förklara de vanligaste typerna av skadlig kod efter hur de sprids och vad de gör</li>
+    <li>beskriva en typisk angreppskedja och var den kan brytas</li>
+    <li>förklara varför en hash bara hittar det kända, och vad "okänd" betyder</li>
+    <li>skilja på antivirus, EDR, sandlåda och allowlisting</li>
+    <li>förklara hur data kan smugglas ut via DNS, och hur man skyddar sig mot ransomware</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Två frågor om varje skadlig kod</a><br>
+    <a href="#k2">2. Angreppskedjan</a><br>
+    <a href="#k3">3. Utan klick: minnesfel</a><br>
+    <a href="#k4">4. Fingeravtryck och beteende</a><br>
+    <a href="#k5">5. Data i telefonkatalogen: DNS-tunnling</a><br>
+    <a href="#k6">6. Ransomware och backup</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. TVÅ FRÅGOR OM VARJE SKADLIG KOD</h2>
+  <p>Namnen på skadlig kod (virus, mask, trojan, ransomware …) blir lättare att hålla isär om du ställer två frågor: <em>hur tar den sig in och sprids?</em> och <em>vad gör den när den är där?</em></p>
+  <table>
+    <tr><th>Hur sprids den?</th><th>Liknelse</th></tr>
+    <tr><td><strong>Virus</strong>: fäster sig i andra filer och följer med när de körs</td><td>En fripassagerare</td></tr>
+    <tr><td><strong>Mask</strong>: sprider sig själv över nätet, utan att någon klickar</td><td>En smitta som går från person till person</td></tr>
+    <tr><td><strong>Trojan</strong>: ser ut som något nyttigt, en faktura eller en uppdatering, och körs av användaren</td><td>Trähästen i Troja</td></tr>
+  </table>
+  <table>
+    <tr><th>Vad gör den?</th><th>Exempel</th></tr>
+    <tr><td><strong>Loader / dropper</strong>: första steget, hämtar det egentliga programmet</td><td>Ett litet skript från ett mejl</td></tr>
+    <tr><td><strong>RAT / bakdörr</strong>: fjärrstyrning via en C2-server (bakgrund 5)</td><td>Beaconingen i 2B och lektion 8</td></tr>
+    <tr><td><strong>Infostealer</strong>: stjäl lösenord, sessionskakor och filer</td><td>Sparade lösenord i webbläsaren</td></tr>
+    <tr><td><strong>Ransomware</strong>: krypterar filer och kräver lösen</td><td>WannaCry, labb 1</td></tr>
+    <tr><td><strong>Rootkit</strong>: gömmer sig själv djupt i systemet</td><td>–</td></tr>
+  </table>
+  <p>En viktig grupp är <strong>filfri skadlig kod</strong>. I stället för att lägga egna program på disken använder den verktyg som redan finns i Windows, som PowerShell eller BITS. Det kallas <em>living off the land</em>, som en inbrottstjuv som inte tar med egna verktyg utan använder husägarens stege och skruvmejsel. Det lämnar få spår, och verktygen ser legitima ut.</p>
+
+  <h2 id="k2">// 2. ANGREPPSKEDJAN</h2>
+  <p>Ett riktigt angrepp är sällan ett enda program. Det är en kedja av steg, och varje steg är en ny chans för försvararen. Du såg en natt hos Nordvik i bakgrund 1. Här är samma tanke, med de tekniska stegen:</p>
+<pre>  nätfiskemejl → användaren öppnar en fil → loader hämtar mer → kontakt med C2
+     → avsökning av nätet → spridning till servrar → datastöld → ransomware</pre>
+  <p>Försvararens poäng är att <strong>angriparen måste lyckas med varje steg, men försvararen räcker att bryta ett</strong>. Ett e-postfilter stoppar steg ett. Ett blockerat skript stoppar steg två. En brandvägg som inte släpper ut okänd trafik stoppar C2-kontakten. Segmentering stoppar spridningen. Backup gör ransomwaren till ett avbrott i stället för en katastrof.</p>
+  <p>På fredag (10B) följer du en sådan kedja i en trafikfångst, minut för minut. Från klick till stulen lönelista tar det under åtta minuter.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Vilket steg i kedjan tror du är lättast för en försvarare att upptäcka i nätverkstrafik, och vilket är svårast?
+    <details><summary>VISA ETT SVAR</summary>Lättare: kontakten med C2 (regelbunden trafik till samma okända mål), avsökningen (många anslutningsförsök i servernätet) och stora uppladdningar. Svårare: att användaren öppnar filen, för det händer på datorn och syns inte i nätet alls. Det är därför man behöver skydd både i nätet och på datorerna.</details>
+  </div>
+
+  <h2 id="k3">// 3. UTAN KLICK: MINNESFEL</h2>
+  <p>Maskar som WannaCry behöver ingen användare som klickar. De utnyttjar ett fel i en nätverkstjänst, till exempel fildelning (SMB). Ett vanligt sådant fel kallas <strong>buffertöverskridning</strong> (<em>buffer overflow</em>).</p>
+  <p>Tänk dig en bokhylla med åtta fack för ett namn, och direkt efter facken en lapp där det står vart programmet ska gå härnäst. Om programmet inte kontrollerar hur långt namnet är, och någon skickar trehundra tecken, rinner texten över facken och skriver över lappen. En skicklig angripare skriver en ny adress på lappen, och programmet går dit och kör angriparens kod.</p>
+  <p>Operativsystemen har skydd som gör det svårare: <strong>ASLR</strong> slumpar var saker ligger i minnet så att angriparen inte vet vilken adress hen ska skriva, <strong>NX/DEP</strong> förbjuder att data körs som kod, och en <strong>stackkanarie</strong> är ett slumpat värde framför lappen som avslöjar om något har skrivits över. Skydden höjer ribban, men det enda som verkligen tar bort felet är att <strong>patcha</strong>. Och att inte exponera tjänster som SMB mot internet.</p>
+
+  <h2 id="k4">// 4. FINGERAVTRYCK OCH BETEENDE</h2>
+  <p>Hur hittar man skadlig kod på en dator? Det finns två grundidéer, och de liknar kontrollen på en flygplats.</p>
+  <h3>Fingeravtryck: listan över efterlysta</h3>
+  <p>Varje fil har en hash (bakgrund 6). Säkerhetsföretag delar hashar för kända skadliga filer. Sådana spår kallas <strong>IOC</strong> (<em>indicators of compromise</em>). Ett klassiskt <strong>antivirusprogram</strong> jämför filer mot en lista med sådana fingeravtryck och mönster, som en passkontroll med en lista över efterlysta.</p>
+  <p>Svagheten är densamma som för signaturer i bakgrund 8. Ändra en enda byte i filen och den får en helt ny hash. Många skadliga program gör det automatiskt för varje offer. Därför betyder "inga träffar" i en tjänst som <strong>VirusTotal</strong> bara att ingen har sett filen förut. <strong>Okänd betyder inte ofarlig.</strong></p>
+  <div class="myth"><div class="n">VIKTIGT</div>
+    Ladda aldrig upp en fil från en arbetsplats till VirusTotal eller liknande tjänster. Uppladdade filer delas med säkerhetsföretag och kan laddas ner av andra, och en vanlig arbetsfil kan innehålla känsliga uppgifter. Sök på <em>hashen</em> i stället.
+  </div>
+  <h3>Beteende: den uppmärksamma vakten</h3>
+  <p>En erfaren säkerhetskontrollant tittar inte bara på listan. Hen lägger märke till den som beter sig konstigt. En <strong>EDR</strong> (<em>endpoint detection and response</em>) gör samma sak på en dator: den spelar in vad som händer, vilka program som startar vilka, vilka filer som skrivs och vilka anslutningar som görs, och larmar på misstänkta kedjor. Till exempel:</p>
+<pre>  outlook.exe → wscript.exe Faktura_4471.js → bitsadmin.exe (hämtar en fil från internet)</pre>
+  <p>Varje fil kan vara okänd, men ett skript från ett mejl som startar en nedladdning är misstänkt oavsett vad filerna heter. En EDR kan också isolera datorn från nätet med ett klick. Svagheten: någon måste läsa larmen.</p>
+  <h3>Två till</h3>
+  <ul>
+    <li><strong>Sandlåda</strong>: kör en misstänkt fil i en isolerad miljö och se vad den gör. Skadlig kod kan dock känna igen sandlådan och ligga still.</li>
+    <li><strong>Allowlisting</strong>: bara godkända program får köras alls. Det vänder på frågan från "är det här farligt?" till "är det här godkänt?". Mycket effektivt, men kräver arbete att underhålla.</li>
+  </ul>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    En angripare använder bara PowerShell, som finns på alla Windows-datorer. Vilket av de fyra skydden har störst chans att upptäcka det?
+    <details><summary>VISA ETT SVAR</summary>EDR, eftersom PowerShell i sig är legitimt och har en känd hash. Det misstänkta är <em>vad</em> PowerShell gör och vem som startade det. Allowlisting kan också hjälpa om man begränsar vilka användare som får köra PowerShell. Ett antivirus som bara jämför filer ser ingenting.</details>
+  </div>
+
+  <h2 id="k5">// 5. DATA I TELEFONKATALOGEN: DNS-TUNNLING</h2>
+  <p>Anta att Nordvik har gjort som lektion 5 föreslog: klienterna får bara slå upp namn via företagets egen DNS-server, och allt annat stoppas i brandväggen. Kan skadlig kod ändå få ut data?</p>
+  <p>Ja. Tänk dig att du får ringa nummerupplysningen men inget annat. Du kan ändå skicka ett meddelande till någon utanför: fråga efter påhittade namn, där själva namnen är meddelandet. "Finns det någon som heter <em>hemligt-del-ett</em> på Exempelgatan?" Nummerupplysningen frågar vidare till den som ansvarar för Exempelgatan, och om det är angriparen läser hen meddelandet. Svaret kan i sin tur innehålla instruktioner tillbaka.</p>
+  <p>Det är <strong>DNS-tunnling</strong>. Den skadliga koden delar upp en fil i små bitar, skriver dem som långa obegripliga namn och slår upp dem som underdomäner till en domän som angriparen äger:</p>
+<pre>  4e6f726476696b20…6b756e64.000.t.exfil-cdn.example
+  2c4b6172696e20…4c756e64.001.t.exfil-cdn.example</pre>
+  <p>Texten är skriven med <strong>hexadecimala</strong> tecken, 0–9 och a–f, ett vanligt sätt att skriva godtyckliga data som text. Svaren tillbaka skickas ofta i DNS-posten <strong>TXT</strong>, som får innehålla fri text, kodad med <strong>Base64</strong>. Kom ihåg från bakgrund 4 och 6: kodning är inte kryptering. Den som hittar trafiken kan avkoda den.</p>
+  <p>Det är ett bra exempel på varför det inte räcker att <em>styra</em> trafiken. Den interna DNS-servern gör precis sitt jobb och frågar vidare. Det som hjälper är att <strong>övervaka</strong>: väldigt långa namn, många TXT-uppslag, slumpmässiga tecken och nya domäner är tydliga tecken.</p>
+
+  <h2 id="k6">// 6. RANSOMWARE OCH BACKUP</h2>
+  <p>Ransomware är det hot som oftast får små och medelstora företag att stå still. Skyddet följer kedjan i kapitel 2: patcha det som står mot internet, kräv MFA, ge inte vanliga användare administratörsrättigheter, och segmentera så att en smittad dator inte når alla servrar.</p>
+  <p>Men det sista skyddet, det som avgör om företaget överlever, är <strong>backup</strong>. Och backup måste klara att angriparen försöker förstöra den. Moderna ransomware-grupper letar upp backupen och krypterar eller raderar den <em>först</em>. Tumregeln heter <strong>3-2-1</strong>:</p>
+  <ul>
+    <li><strong>3</strong> kopior av viktig data</li>
+    <li>på <strong>2</strong> olika sorters media</li>
+    <li>varav <strong>1</strong> utanför huset, helst <em>offline</em> eller oföränderlig, så att den inte går att nå från nätet</li>
+  </ul>
+  <p>Och en backup som aldrig har återställts är bara en förhoppning. Testa att läsa tillbaka den.</p>
+
+  <div class="nordvik"><div class="n">HOS NORDVIK</div>
+    Backup-NAS:en står i samma serverrum som servrarna och kan nås från hela serverzonen. En angripare som tar sig in på erp01 kan alltså nå backupen också. Dessutom saknar erp01 antivirus, "eftersom det gjorde systemet segt".
+  </div>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Vad är skillnaden mellan en mask och en trojan?</p>
+    <details><summary>VISA SVAR</summary>En mask sprider sig själv över nätet. En trojan ser nyttig ut och körs av användaren.</details>
+    <p>2. Varför betyder "0 träffar" i VirusTotal inte att filen är ofarlig?</p>
+    <details><summary>VISA SVAR</summary>Det betyder bara att ingen har sett filen förut. Ny eller ändrad skadlig kod får en okänd hash.</details>
+    <p>3. Vad kan en EDR upptäcka som ett antivirus missar?</p>
+    <details><summary>VISA SVAR</summary>Misstänkt beteende, även när alla filer är okända eller legitima, till exempel ett skript från ett mejl som startar en nedladdning.</details>
+    <p>4. Hur kan data lämna ett nät via DNS?</p>
+    <details><summary>VISA SVAR</summary>Den kodas i långa underdomäner till en domän som angriparen äger. Den interna DNS-servern frågar vidare, och angriparens namnserver läser datan.</details>
+    <p>5. Vad betyder 3-2-1?</p>
+    <details><summary>VISA SVAR</summary>Tre kopior, på två sorters media, varav en utanför huset och helst offline.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://attack.mitre.org/techniques/T1071/004/" target="_blank" rel="noopener">ATT&amp;CK T1071.004 DNS</a>: hur angripare använder DNS som kommandokanal, med verkliga exempel.</li>
+    <li>Fundera på din egen backup. Hur många av dina viktiga filer finns i tre kopior, och är någon av dem offline?</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b10">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion10.html">LEKTION 10 → Skadlig programvara & antivirus</a>
+
+  <footer>BAALSTORM LABS // Background 10 · Malware · Attack chain · AV · EDR · DNS tunneling</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

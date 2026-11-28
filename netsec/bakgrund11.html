@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 11 // Loggar som vittnen</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · LÄS FÖRE LEKTION 11</div>
+  <h1><span class="tag">BAKGRUND</span>Loggar som vittnen</h1>
+  <div class="status">läsning · ca 30 min · bygger på bakgrund 4, 8 och 10<span class="cursor">_</span></div>
+  <p>Lektion 11 är kursens mest utredande dag. Du får loggar från tre dagar hos Nordvik och ska ta reda på vad en anställd har gjort, och sedan hur en angripare tog sig in en natt. Ingen enskild logg ger svaret. Det är först när du lägger ihop dem som bilden blir tydlig. Den här texten förklarar hur loggar fungerar som bevis, hur man tänker när man korrelerar dem, och hur ett företag ska agera när något har hänt.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>förklara tre sorters insiderhot och varför de är svåra att upptäcka</li>
+    <li>läsa en loggrad och förstå vad de vanligaste fälten och händelse-ID:na betyder</li>
+    <li>förklara varför tid, tidszoner och NTP är avgörande i en utredning</li>
+    <li>förklara vad korrelation, SIEM och canaries är</li>
+    <li>förklara 802.1X och incidenthanteringens faser</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. När hotet redan har nyckel</a><br>
+    <a href="#k2">2. En loggrad är ett vittnesmål</a><br>
+    <a href="#k3">3. Klockan: det tysta problemet</a><br>
+    <a href="#k4">4. Korrelation, SIEM och snubbeltrådar</a><br>
+    <a href="#k5">5. Vem får komma in i nätet?</a><br>
+    <a href="#k6">6. När det har hänt: incidenthantering</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. NÄR HOTET REDAN HAR NYCKEL</h2>
+  <p>Nästan allt i kursen hittills har handlat om att hålla obehöriga ute. Men vad händer när den som gör skada redan har behörighet? Det kallas <strong>insiderhot</strong>, och det finns tre sorter:</p>
+  <ul>
+    <li><strong>Illvillig</strong>: en anställd som medvetet tar med sig data eller saboterar, till exempel inför ett byte till en konkurrent.</li>
+    <li><strong>Oaktsam</strong>: en anställd som inte menar något illa men gör något riskabelt, som att lägga lösenord i en delad mapp. Det är den vanligaste sorten.</li>
+    <li><strong>Komprometterad</strong>: ett riktigt konto som en angripare har tagit över. I loggarna ser angriparen ut som en anställd.</li>
+  </ul>
+  <p>Insiderhot är svåra av en enkel anledning: brandväggar, behörigheter och signaturer gör precis det de ska. Trafiken är tillåten. Det som avslöjar något är när beteendet <strong>avviker från det normala</strong>: fel tid, fel mängd, fel plats, fel data. En säljare som läser säljavtal på dagtid är normal. Samma säljare som läser 250 filer i ekonomimappen klockan elva på kvällen, hemifrån, är det inte.</p>
+  <p>Men kom ihåg basfrekvensen från bakgrund 8. De flesta som loggar in sent har goda skäl. En enda avvikelse är sällan ett bevis. Det är när <em>flera</em> pekar åt samma håll som det blir intressant.</p>
+  <div class="myth"><div class="n">ETIK</div>
+    Loggar om anställda är personuppgifter. I verkligheten utreds en anställd bara enligt företagets policy och tillsammans med HR och ledning, och man tittar på det som behövs för frågan, inte på allt. En utredare som snokar har själv gjort fel.
+  </div>
+
+  <h2 id="k2">// 2. EN LOGGRAD ÄR ETT VITTNESMÅL</h2>
+  <p>Tänk på varje logg som ett vittne. Brandväggen såg vem som skickade trafik vart. Filservern såg vem som öppnade vilka filer. Domänkontrollanten såg vem som loggade in. Inget vittne såg allt, och vart och ett beskriver händelsen från sin plats.</p>
+  <p>En loggrad svarar nästan alltid på samma frågor: <strong>när</strong>, <strong>vem</strong>, <strong>varifrån</strong>, <strong>vad</strong> och <strong>med vilket resultat</strong>. Så här kan en rad från brandväggen se ut (förkortad):</p>
+<pre>  date=2027-03-09 time=23:34:12 srcip=10.212.134.201 dstip=… hostname="filedrop-share.example" sentbyte=147000000
+  "Klockan 23:34 skickade adressen 10.212.134.201 147 MB till en fildelningstjänst."</pre>
+  <p>Windows loggar händelser med nummer, <strong>händelse-ID</strong>. Några få räcker långt:</p>
+  <table>
+    <tr><th>ID</th><th>Betyder</th></tr>
+    <tr><td>4624</td><td>Lyckad inloggning</td></tr>
+    <tr><td>4625</td><td>Misslyckad inloggning</td></tr>
+    <tr><td>4688</td><td>Ett program startades (med kommandorad, om det är påslaget)</td></tr>
+    <tr><td>5145</td><td>Någon öppnade en fil i en delad mapp</td></tr>
+  </table>
+  <p>En sak att vara uppmärksam på: en adress är inte en person. I loggarna ovan är <code>10.212.134.201</code> en VPN-tunnel, och samma tunneladress kan delas ut till olika personer vid olika tider. Du måste alltid matcha både adress <em>och</em> tid mot VPN-loggen för att veta vem det var.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Varför är händelse 4688 med kommandorad så värdefull för en utredare? Och varför tror du att den är avstängd som standard?
+    <details><summary>VISA ETT SVAR</summary>Den visar exakt vad angriparen körde, till exempel vilka filer som packades och vart de skickades, ibland även lösenord som skrevs på kommandoraden. Den är avstängd som standard för att den skapar mycket loggdata, och för att kommandorader ibland innehåller känsliga uppgifter. Det är ett typiskt exempel på något som måste beslutas <em>före</em> en incident. I efterhand går det inte att slå på.</details>
+  </div>
+
+  <h2 id="k3">// 3. KLOCKAN: DET TYSTA PROBLEMET</h2>
+  <p>Om tre vittnen till en olycka har klockor som går olika, blir det svårt att lägga ihop deras berättelser. Kom bilen före eller efter att ljuset slog om? Samma sak gäller loggar. Om en server går sex minuter efter ser det ut som att saker hände i fel ordning.</p>
+  <p>Därför ska alla enheter synka sin klocka mot samma källa med <strong>NTP</strong> (<em>network time protocol</em>). Det är en av de enklaste och mest underskattade säkerhetsåtgärderna som finns. Utan den blir varje utredning ett pussel med bitar från olika tider.</p>
+  <p>Den andra fällan är <strong>tidszoner</strong>. Många system, till exempel molntjänster, loggar i <strong>UTC</strong>, världens gemensamma tid. Svensk tid är UTC+1 på vintern och UTC+2 på sommaren. Ett larm som säger 01:14 UTC i mars betyder alltså 02:14 i Sverige. Skriv alltid ut vilken tidszon en tidslinje gäller, och räkna om allt till samma innan du jämför.</p>
+
+  <h2 id="k4">// 4. KORRELATION, SIEM OCH SNUBBELTRÅDAR</h2>
+  <p>Att lägga ihop händelser från flera källor till en sammanhängande bild kallas <strong>korrelation</strong>. Det är det en detektiv gör med vittnesmål: var för sig säger de lite, tillsammans pekar de ut någon.</p>
+  <p>Att göra det för hand, som du gör på lektionen, fungerar för tre dagars loggar. Ett företag behöver göra det hela tiden. Systemet som gör det heter <strong>SIEM</strong> (<em>security information and event management</em>). Det samlar in loggar från alla källor, gör om dem till samma format, kör korrelationsregler och larmar. En korrelationsregel kan till exempel vara: "Larma om samma användare loggar in sent, läser fler än hundra filer utanför sin avdelning <em>och</em> skickar mycket data ut, inom samma timme." Ingen av händelserna larmar ensam. Tillsammans gör de det.</p>
+  <p>Kom ihåg vad som krävs för att en SIEM ska fungera: rätt loggar, rätt tid (NTP), lagring så länge att intrång som upptäcks sent kan utredas, och framför allt <strong>någon som läser larmen</strong>.</p>
+
+  <h3>Snubbeltrådar: canaries</h3>
+  <p>Det finns ett elegant sätt att slippa basfrekvensproblemet. Lägg ut något som <em>ingen</em> har anledning att röra, och larma när någon gör det. En sådan snubbeltråd kallas <strong>canary</strong> eller <strong>honeytoken</strong>, efter gruvarbetarnas kanariefåglar som varnade för gas. Det kan vara ett dokument som heter <code>Lonelista_2027_FINAL.docx</code> i en mapp som alla kan läsa, ett AD-konto som aldrig används, eller falska inloggningsuppgifter i en gammal konfigurationsfil.</p>
+  <p>Eftersom ingen behörig har skäl att röra den är nästan varje larm värt att undersöka. En canary säger att något har hänt, men inte vem. Det svaret får du i loggarna.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    En canary larmar klockan två på natten. Larmet hamnar i IT-avdelningens gemensamma inkorg. Vad är problemet, och vad borde ha bestämts i förväg?
+    <details><summary>VISA ETT SVAR</summary>Ingen läser inkorgen förrän på morgonen. Larmet fungerade, men ingen agerade. Det borde ha bestämts vem som får larmet, hur (telefon, inte bara mejl), och vad den personen ska göra. Det är precis vad första fasen i kapitel 6, förberedelse, handlar om.</details>
+  </div>
+
+  <h2 id="k5">// 5. VEM FÅR KOMMA IN I NÄTET?</h2>
+  <p>Hos Nordvik hamnar den som kopplar in en dator i ett nätverksuttag, eller den som har Wi-Fi-nyckeln från lappen i fikarummet, direkt i nätet. Ingen frågar vem det är. <strong>NAC</strong> (<em>network access control</em>) ändrar på det.</p>
+  <p>Tänk dig en fest med vakt i dörren. Gästen visar legitimation, vakten ringer värden och frågar om personen står på listan, och först när värden säger ja öppnas dörren, kanske bara till ett visst rum. Standarden för det heter <strong>802.1X</strong>, och rollerna heter så här:</p>
+<pre>  datorn (supplicant)  ──►  switchen eller Wi-Fi (authenticator)  ──►  server (authentication server)
+     "Här är mitt leg."        "Vänta, jag kollar."                     "Ja, släpp in i VLAN 10."</pre>
+  <p>Servern pratar oftast <strong>RADIUS</strong> och är kopplad till företagets användarkatalog, precis som i AAA i bakgrund 4. Porten öppnas först när servern säger ja. Starkast är om datorn bevisar sin identitet med ett <strong>certifikat</strong> (EAP-TLS). I Wi-Fi heter samma sak <strong>WPA2/WPA3-Enterprise</strong>, och den ersätter den delade nyckeln på lappen med personliga inloggningar.</p>
+  <p>Skrivare, kameror och handskannrar klarar ofta inte 802.1X. De släpps in på sin MAC-adress, <strong>MAB</strong>. Det är svagt, eftersom en MAC-adress kan förfalskas (bakgrund 3), så sådana enheter läggs i ett eget, begränsat VLAN.</p>
+
+  <h2 id="k6">// 6. NÄR DET HAR HÄNT: INCIDENTHANTERING</h2>
+  <p>En räddningstjänst börjar inte planera när det brinner. Den har övat, vet vem som gör vad och har utrustningen klar. När larmet går följer den en känd ordning. <strong>Incidenthantering</strong> är samma sak för IT, och den vanligaste modellen kommer från amerikanska NIST:</p>
+  <table>
+    <tr><th>Fas</th><th>Räddningstjänsten</th><th>IT</th></tr>
+    <tr><td>1. Förberedelse</td><td>Övning, utrustning, larmkedja</td><td>Plan, roller, kontaktlista, loggning, övningar</td></tr>
+    <tr><td>2. Upptäckt och analys</td><td>Larmet går. Vad brinner, och hur mycket?</td><td>Larm, bedömning, omfattning, tidslinje</td></tr>
+    <tr><td>3. Begränsning, utrotning, återställning</td><td>Hindra spridning, släck, sanera</td><td>Isolera, stäng vägen in, ta bort angriparen, återställ</td></tr>
+    <tr><td>4. Efterarbete</td><td>Vad lärde vi oss?</td><td>Orsak, åtgärder, ägare, uppdaterad plan</td></tr>
+  </table>
+  <p>Några regler som skiljer en bra incidenthantering från en dålig:</p>
+  <ul>
+    <li><strong>Säkra bevis innan du städar.</strong> Datorns minne och vissa loggar försvinner om den startas om. Isolera hellre än att stänga av.</li>
+    <li><strong>Begränsa med verksamheten i tankarna.</strong> En server som lagret behöver kan kanske inte stängas av. Då får man begränsa vad den når i stället.</li>
+    <li><strong>Rapportera i tid.</strong> En personuppgiftsincident ska anmälas till <strong>IMY</strong> inom 72 timmar från att man fick kännedom om den (GDPR). Verksamheter som omfattas av NIS2 (i Sverige cybersäkerhetslagen) har ännu kortare tid för en första varning.</li>
+  </ul>
+  <p>På lektionen ser du en typisk väg in: <strong>lösenordssprejning</strong>. I stället för att gissa tusen lösenord mot ett konto, vilket får kontot att spärras, gissar angriparen ett eller två vanliga lösenord mot väldigt många konton. Inget konto når gränsen för spärr, men bland hundra konton är det ofta någon som har <code>Vinter2027!</code>. I loggarna syns det som många olika konton som misslyckas, ett försök var, från samma källa.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Varför kallas förberedelsefasen ofta den viktigaste, fast inget har hänt än?
+    <details><summary>VISA ETT SVAR</summary>För att allt i de andra faserna beror på den. Utan loggning finns inget att analysera. Utan NTP går tidslinjen inte att lita på. Utan en kontaktlista vet ingen vem som ska ringas klockan två på natten. Utan en plan fattas viktiga beslut i panik. Det mesta som går fel i en incident gick egentligen fel långt innan.</details>
+  </div>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Ge ett exempel på en oaktsam insider.</p>
+    <details><summary>VISA SVAR</summary>Till exempel en IT-tekniker som lägger en fil med lösenord i en mapp som alla kan läsa.</details>
+    <p>2. Vad betyder händelse 4625 i Windows?</p>
+    <details><summary>VISA SVAR</summary>En misslyckad inloggning.</details>
+    <p>3. Ett larm säger 01:14 UTC den 10 mars. Vad är klockan i Sverige?</p>
+    <details><summary>VISA SVAR</summary>02:14, eftersom Sverige har vintertid (UTC+1) i början av mars.</details>
+    <p>4. Varför ger en canary nästan aldrig falsklarm?</p>
+    <details><summary>VISA SVAR</summary>Ingen behörig har anledning att röra den, så nästan varje träff är misstänkt.</details>
+    <p>5. Vilka är incidenthanteringens fyra faser?</p>
+    <details><summary>VISA SVAR</summary>Förberedelse; upptäckt och analys; begränsning, utrotning och återställning; efterarbete.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://canarytokens.org/" target="_blank" rel="noopener">canarytokens.org</a>: titta på vilka sorters canaries som finns. Du skapar egna på lektionen.</li>
+    <li><a href="https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/personuppgiftsincidenter/" target="_blank" rel="noopener">IMY om personuppgiftsincidenter</a>: vad som räknas som en incident och när den ska anmälas.</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b11">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion11.html">LEKTION 11 → Interna hot, loggning & incidenter</a>
+
+  <footer>BAALSTORM LABS // Background 11 · Insiders · Logs · Correlation · NAC · Incident response</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

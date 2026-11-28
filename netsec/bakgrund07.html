@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 07 // Säkra protokoll, tunnlar och tillit</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag, .next, footer { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; margin:12px 0; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:24px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 4 · LÄS FÖRE LEKTION 7</div>
+  <h1><span class="tag">BAKGRUND</span>Säkra protokoll, tunnlar och tillit</h1>
+  <div class="status">läsning · ca 25 min · bygger på bakgrund 2 och 6<span class="cursor">_</span></div>
+  <p>I lektion 2 såg du lösenord flyga förbi i klartext, och i lektion 6 lärde du dig verktygen som kan stoppa det. Lektion 7 sätter ihop dem: hur ett säkert protokoll är byggt, hur man byter ut ett osäkert, och hur en VPN-tunnel fungerar. Den här texten ger dig tankeramarna, särskilt en fråga som lektionen återkommer till: <em>vem litar vi på, och varför?</em></p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>förklara de tre problem som ett säkert protokoll måste lösa</li>
+    <li>förklara hur SSH vet att det pratar med rätt server, och varför nyckelinloggning är bättre än lösenord</li>
+    <li>förklara varför vanlig DNS är sårbar och vad DNSSEC och krypterad DNS löser</li>
+    <li>beskriva hur man byter ut ett protokoll på ett kontrollerat sätt</li>
+    <li>förklara vad en VPN skyddar, vad den inte skyddar, och tanken bakom zero trust</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Tre problem, tre lösningar</a><br>
+    <a href="#k2">2. SSH: att känna igen ett ansikte</a><br>
+    <a href="#k3">3. DNS: en telefonkatalog utan stämplar</a><br>
+    <a href="#k4">4. Att byta protokoll utan att något går sönder</a><br>
+    <a href="#k5">5. VPN: en pansarbil på allmän väg</a><br>
+    <a href="#k6">6. Zero trust: passerkort vid varje dörr</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <h2 id="k1">// 1. TRE PROBLEM, TRE LÖSNINGAR</h2>
+  <p>Varför är Telnet osäkert och SSH säkert? Det är inte för att SSH är "krypterat" och klart. Ett säkert protokoll måste lösa tre olika problem, och det räcker inte att lösa ett av dem:</p>
+  <table>
+    <tr><th>Problem</th><th>Vad kan hända?</th><th>Lösning</th></tr>
+    <tr><td>Avlyssning</td><td>Någon läser lösenordet</td><td>Kryptering av all data</td></tr>
+    <tr><td>Fel motpart</td><td>Du pratar med en angripare som låtsas vara servern (man-in-the-middle, bakgrund 3)</td><td>Servern bevisar vem den är, med certifikat eller värdnyckel</td></tr>
+    <tr><td>Ändrad data</td><td>Någon ändrar ett kommando på vägen</td><td>Integritetskontroll av varje paket</td></tr>
+  </table>
+  <p>Det andra problemet glöms ofta. Kryptering utan att kontrollera motparten är som att viska en hemlighet i örat på en främling: ingen annan hör, men du vet inte vem du berättade det för.</p>
+  <p>Samma tre lösningar finns i många protokoll med "S" i namnet: HTTP<strong>S</strong>, LDAP<strong>S</strong>, IMAP<strong>S</strong>, <strong>S</strong>FTP. De flesta använder TLS, precis det du lärde dig i bakgrund 6. Ibland heter det <strong>STARTTLS</strong>: anslutningen börjar i klartext och "uppgraderas" till TLS. Det fungerar, men om en angripare kan ta bort uppgraderingen fortsätter allt i klartext. Därför bör klienten kräva TLS, inte bara erbjuda det.</p>
+
+  <h2 id="k2">// 2. SSH: ATT KÄNNA IGEN ETT ANSIKTE</h2>
+  <p>SSH använder inga certifikat från en CA. I stället har varje server ett eget nyckelpar, en <strong>värdnyckel</strong>. Första gången du ansluter visar klienten serverns fingeravtryck och frågar om du litar på det. Säger du ja sparas det i filen <code>~/.ssh/known_hosts</code>.</p>
+  <p>Det fungerar som att träffa någon för första gången. Du kan inte veta säkert att det är rätt person, men nästa gång känner du igen ansiktet. Om ansiktet plötsligt är ett annat, om värdnyckeln har ändrats, varnar SSH stort och tydligt. Det kan betyda att servern har installerats om, men det kan också vara en angripare i mitten. Principen kallas <em>trust on first use</em>.</p>
+
+  <h3>Nyckel i stället för lösenord</h3>
+  <p>Även användaren kan logga in med ett nyckelpar i stället för ett lösenord. Den publika nyckeln läggs på servern, och den privata stannar på din dator. Vid inloggning ber servern klienten bevisa att den har den privata nyckeln, genom att signera något (bakgrund 6). Den privata nyckeln skickas aldrig.</p>
+  <p>Det ger två stora vinster. Det finns inget lösenord att avlyssna, och det finns inget lösenord att gissa. När lösenordsinloggning stängs av blir alla de miljontals automatiska gissningsförsök som träffar varje SSH-server på internet helt verkningslösa. Det enda som behövs är att den privata nyckeln skyddas, gärna med en lösenfras.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    På lektionen ska du stänga av lösenordsinloggning på webb01. Sidan säger att du ska ha en SSH-session öppen medan du testar. Varför?
+    <details><summary>VISA ETT SVAR</summary>Om något är fel, till exempel att nyckeln inte fungerar, och du redan har stängt av lösenorden, kommer du inte in igen. En öppen session påverkas inte av ändringen, så du kan rätta felet. Det är en enkel form av återställningsplan, och du kommer att se samma tanke i kapitel 4.</details>
+  </div>
+
+  <p>SNMP, som du såg i lektion 2, har fått samma behandling. <strong>SNMPv3</strong> har riktiga användare i stället för community-strängar och tre säkerhetsnivåer. Bara den högsta, <code>authPriv</code>, ger både autentisering och kryptering.</p>
+
+  <h2 id="k3">// 3. DNS: EN TELEFONKATALOG UTAN STÄMPLAR</h2>
+  <p>DNS är internets telefonkatalog (bakgrund 2), och den har ingen av de tre lösningarna: ingen kryptering, ingen kontroll av vem som svarar och ingen integritetskontroll. Det fungerar mest för att det är svårt att svara snabbare än den riktiga servern.</p>
+  <p>En företags DNS-server, en <strong>resolver</strong>, frågar vidare ute på internet och sparar svaren en stund i sin <strong>cache</strong>, så att den slipper fråga igen. En angripare som lyckas lura resolvern att spara ett falskt svar, till exempel en falsk adress för banken, påverkar alla som frågar efter banken i timmar. Det kallas <strong>cacheförgiftning</strong>. Det är som att någon smyger in en falsk rad i växelns nummerlista: alla som ringer kopplas fel, och ingen märker något.</p>
+  <p>Det finns två olika lagningar, och de löser olika saker:</p>
+  <ul>
+    <li><strong>DNSSEC</strong> signerar svaren. Resolvern kan kontrollera att svaret kommer från den som äger domänen och inte har ändrats. Det är som att varje rad i katalogen har en stämpel. Det stoppar förfalskning men inte avlyssning.</li>
+    <li><strong>DoT och DoH</strong> (DNS över TLS eller HTTPS) krypterar uppslaget mellan din dator och resolvern. Det stoppar avlyssning på vägen, men inte att resolvern själv blir lurad.</li>
+  </ul>
+  <p>DNSSEC är ett bra exempel på det som uppgift B kallar en <em>modifiering av ett säkerhetsprotokoll</em>: samma gamla protokoll, men med signaturer tillagda.</p>
+
+  <h2 id="k4">// 4. ATT BYTA PROTOKOLL UTAN ATT NÅGOT GÅR SÖNDER</h2>
+  <p>Att veta att FTP ska bytas mot SFTP är den lätta delen. Det svåra är att göra det i ett företag där transportpartnern skickar filer varje natt, och där ingen vet exakt vilka system som använder FTP. Om bytet görs slarvigt står lagret still på måndag.</p>
+  <p>Därför följer man en fast arbetsgång, ungefär som en kirurg som går igenom en checklista före operationen:</p>
+<pre>  1. IDENTIFIERA   Vad används, var och av vem? Ta fram belägg: trafik, konfiguration.
+  2. ERSÄTT        Inför det nya vid sidan av det gamla. Stäng inte av något än.
+  3. VERIFIERA     Bevisa att det nya fungerar, och sedan att det gamla verkligen är borta.
+  4. DOKUMENTERA   Vad gjordes, varför, hur det testades, vad som kan gå fel och hur man backar.</pre>
+  <p>Två saker gör skillnaden mellan amatör och yrkesperson här. Den ena är <strong>återställningsplanen</strong>: innan du ändrar något vet du exakt hur du ångrar det. Den andra är <strong>verifieringen</strong>: "jag har stängt av Telnet" är ett påstående. En skanning som visar att port 23 inte svarar är ett belägg. Uppgift B kräver belägg.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Nordvik skickar orderfiler till transportpartnern via FTP. Vilka personer och system berörs om Nordvik byter till SFTP, och vad behöver göras innan det gamla stängs?
+    <details><summary>VISA ETT SVAR</summary>Partnern måste ändra sitt system och få nya inloggningsuppgifter eller nycklar. Nordviks egen export från ERP måste skrivas om. Brandväggsreglerna måste ändras. Innan FTP stängs behöver man köra båda parallellt, verifiera att filerna faktiskt går via SFTP (till exempel i loggen) och komma överens om ett datum. Det tekniska är enkelt. Samordningen är det svåra.</details>
+  </div>
+
+  <h2 id="k5">// 5. VPN: EN PANSARBIL PÅ ALLMÄN VÄG</h2>
+  <p>Ibland behöver trafik gå mellan två platser över internet: en säljare hemma och kontoret, eller två kontor. En <strong>VPN</strong> (<em>virtual private network</em>) är en krypterad tunnel genom internet. Tänk dig en pansarbil som kör på allmän väg: alla ser bilen, men ingen ser vad som finns i den.</p>
+  <ul>
+    <li><strong>Site-to-site</strong>: två brandväggar kopplas ihop, och två kontor blir som ett nät.</li>
+    <li><strong>Fjärråtkomst</strong>: en person kopplar upp sig mot företagets nät, till exempel en säljare eller en leverantör.</li>
+  </ul>
+  <p>Tre vanliga protokoll: <strong>IPsec</strong> är standarden mellan brandväggar, kraftfull men krånglig. <strong>WireGuard</strong> är nytt och litet, med fasta moderna algoritmer. <strong>OpenVPN och SSL-VPN</strong> bygger på TLS och fungerar nästan överallt. På lektionen bygger du en WireGuard-tunnel.</p>
+  <p>Två saker är viktiga att förstå om vad tunneln <em>inte</em> gör:</p>
+  <ul>
+    <li><strong>Den skyddar vägen, inte ändpunkterna.</strong> Pansarbilen skyddar lasten under transporten. Den som tar emot lasten på andra sidan ser den som den är. Okrypterad trafik in i tunneln kommer ut okrypterad på andra sidan.</li>
+    <li><strong>Den bestämmer inte vart man får åka.</strong> Den som är inne i tunneln är på företagets nät och når allt som nätet släpper fram, inte bara det hen behöver.</li>
+  </ul>
+  <p>Det finns också två sätt att dra tunneln. Med <strong>full tunnel</strong> går all trafik från datorn genom företaget. Med <strong>split tunnel</strong> går bara jobbtrafiken genom tunneln och resten direkt ut på internet. Split sparar bandbredd, men datorn är då samtidigt på internet utan företagets skydd och på företagets nät.</p>
+  <p>VPN-servern står mot internet och är ett av de mest angripna systemen som finns. Därför ska den alltid ha <strong>MFA</strong> (<em>multifaktorautentisering</em>): förutom lösenordet krävs något mer, till exempel en kod i mobilen. Ett stulet lösenord räcker då inte.</p>
+
+  <h2 id="k6">// 6. ZERO TRUST: PASSERKORT VID VARJE DÖRR</h2>
+  <p>Den traditionella modellen för nätverkssäkerhet liknar en borg: en tjock mur (brandväggen), en port (VPN:en), och innanför litar alla på alla. Problemet visar sig varje gång någon kommer innanför muren, via ett nätfiskemejl eller ett stulet VPN-lösenord. Då finns inga fler hinder.</p>
+  <p><strong>Zero trust</strong> är en annan tanke. Tänk dig ett modernt kontorshus där du inte bara visar passerkort i entrén, utan vid varje dörr. Kortet öppnar bara de rum du behöver, och systemet kontrollerar varje gång att kortet fortfarande är giltigt. Grundidéerna är tre:</p>
+  <ul>
+    <li><strong>Verifiera varje gång</strong>: vem är du, har du MFA, och är din dator uppdaterad och hel? Inte bara: kommer du från rätt nät?</li>
+    <li><strong>Minsta möjliga behörighet</strong>: tillgång till en applikation, inte till ett nät.</li>
+    <li><strong>Utgå från intrång</strong>: lita inte på trafik bara för att den kommer inifrån.</li>
+  </ul>
+  <p>Tekniken som ger åtkomst per applikation i stället för per nät kallas <strong>ZTNA</strong> (<em>zero trust network access</em>). Om en ZTNA-inloggning stjäls når angriparen ett system, inte allt. I verkligheten använder de flesta företag fortfarande VPN, och kommer att göra det länge. Då gäller det att använda den så likt zero trust som möjligt: MFA, smala brandväggsregler för vad VPN-användare når, och loggning.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Nordviks ERP-konsult loggar in med RDP direkt från internet. Föreslå en lösning med VPN, och en med zero trust-tänkande. Vad är skillnaden för vad konsulten, eller en angripare med konsultens lösenord, kan nå?
+    <details><summary>VISA ETT SVAR</summary>VPN: konsulten kopplar upp med VPN och MFA, och RDP stängs mot internet. Utan extra regler når konsulten då allt som VPN-nätet når. Med en smal regel når hen bara erp01 på RDP. Zero trust eller ZTNA: konsulten får åtkomst till precis ERP-applikationen, efter kontroll av identitet, MFA och dator, och bara under avtalade tider. En angripare med lösenordet stoppas av MFA, och om hen ändå kommer in når hen en applikation i stället för ett nät.</details>
+  </div>
+
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <div class="panel">
+    <p>1. Vilka tre problem måste ett säkert protokoll lösa?</p>
+    <details><summary>VISA SVAR</summary>Avlyssning, fel motpart och ändrad data.</details>
+    <p>2. Vad betyder det om SSH varnar för att värdnyckeln har ändrats?</p>
+    <details><summary>VISA SVAR</summary>Antingen har servern installerats om, eller så står någon i mitten. Ta reda på vilket innan du fortsätter.</details>
+    <p>3. Vad är skillnaden mellan DNSSEC och DoH?</p>
+    <details><summary>VISA SVAR</summary>DNSSEC signerar svaren så att de inte kan förfalskas. DoH krypterar uppslaget så att det inte kan avlyssnas.</details>
+    <p>4. Vilka är de fyra stegen i ett protokollbyte?</p>
+    <details><summary>VISA SVAR</summary>Identifiera, ersätt, verifiera, dokumentera.</details>
+    <p>5. Vad är den största svagheten med en vanlig VPN, sett från zero trust?</p>
+    <details><summary>VISA SVAR</summary>Den ger åtkomst till ett helt nät. Den som är inne, med rätt eller orätt, når allt som nätet släpper fram.</details>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://www.wireguard.com/" target="_blank" rel="noopener">wireguard.com</a>: läs avsnittet <em>Conceptual Overview</em> före lektionen. Det förklarar idén med nyckelpar per enhet.</li>
+    <li>Titta i din egen <code>~/.ssh/known_hosts</code> på Kali eller Linux. Hur många servrar känner din dator igen?</li>
+  </ul>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b07">
+    <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <a class="next" href="lektion07.html">LEKTION 7 → VPN & säkra protokoll</a>
+
+  <footer>BAALSTORM LABS // Background 07 · SSH · DNSSEC · VPN · Zero trust</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

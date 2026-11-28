@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lektion 08 // IDS, IPS och NDR</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--accent); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--accent); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  h3 { color:var(--text); font-size:.95rem; margin:22px 0 6px; font-weight:normal; letter-spacing:.05em; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .theory { background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--soft); padding:14px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .challenge { border:1px solid var(--accent); padding:12px 18px; margin:14px 0; background:var(--panel); }
+  .challenge .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  details[open] summary { margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  td.time { white-space:nowrap; color:var(--muted); }
+  tr.lab td:nth-child(2) { color:var(--accent); }
+  pre, code { font-family:inherit; }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  code { color:var(--soft); }
+  ul, ol { padding-left:22px; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .flagbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .flagbox input { flex:1; min-width:220px; background:var(--panel2); border:1px solid var(--border); color:var(--text); font-family:inherit; padding:6px 10px; }
+  button { background:transparent; border:1px solid var(--accent); color:var(--accent); font-family:inherit; padding:6px 14px; cursor:pointer; }
+  .flagres { font-size:.85rem; margin-top:6px; min-height:1.4em; }
+  .dl { display:inline-block; margin:6px 6px 6px 0; padding:8px 14px; border:1px solid var(--accent); }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 4 · ONSDAG</div>
+  <h1>LEKTION 08 — IDS, IPS &amp; NDR</h1>
+  <div class="status">teori 1 → labb 1 → teori 2 → labb 2<span class="cursor">_</span></div>
+  <p style="font-size:.88rem;border-left:3px solid var(--soft);padding:6px 12px;background:var(--panel2)"><strong>Läs före:</strong> <a href="bakgrund08.html">Bakgrund: Att upptäcka det som redan har kommit in</a> (ca 25–30 min) förklarar begreppen som lektionen bygger på.</p>
+
+  <div class="warn"><strong>Förberedelse:</strong> Båda labbarna görs på Kali. Kör gärna <code>sudo apt update && sudo apt install -y suricata jq</code> kvällen innan, så att det inte tar lektionstid.</div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>Tid</th><th>Block</th><th>Vad du gör</th></tr>
+    <tr><td class="time">09:00–09:10</td><td>Start</td><td>Frågor från träning 7A</td></tr>
+    <tr><td class="time">09:10–09:55</td><td>Teori 1</td><td>IDS, IPS och NDR (föreläsning, del 1)</td></tr>
+    <tr class="lab"><td class="time">10:10–11:45</td><td>Labb 1</td><td>Suricata mot kursens pcap-filer: läs och tolka larm</td></tr>
+    <tr><td class="time">11:45–12:00</td><td>Avstämning</td><td>Vad såg Suricata inte?</td></tr>
+    <tr><td class="time">13:00–13:45</td><td>Teori 2</td><td>Signatur, anomali, Zeek och falsklarm (föreläsning, del 2)</td></tr>
+    <tr class="lab"><td class="time">13:45–15:30</td><td>Labb 2</td><td>Jaga i en dags Zeek-loggar från Nordvik</td></tr>
+    <tr><td class="time">15:30–16:00</td><td>Avslut</td><td>Hur många larm klarar 1,5 personer?</td></tr>
+  </table>
+
+  <h2>// EFTER IDAG KAN DU</h2>
+  <div class="panel">
+    <ul>
+      <li>förklara skillnaden mellan IDS och IPS, NIDS och HIDS, och vad NDR tillför</li>
+      <li>köra Suricata mot en trafikfångst och tolka larmen i <code>fast.log</code> och <code>eve.json</code></li>
+      <li>läsa och skriva en enkel Suricata-regel</li>
+      <li>förklara hur angripare försöker ta sig förbi ett IDS, och hur IDS:et försvarar sig</li>
+      <li>förklara signaturbaserad och anomalibaserad detektion, och varför falsklarm är det stora problemet</li>
+      <li>jaga i Zeek-loggar utifrån en hypotes och hitta en angripare med bara metadata</li>
+    </ul>
+  </div>
+
+  <!-- ================= DEL 1 ================= -->
+  <h2>// DEL 1 — TEORI: IDS, IPS OCH NDR</h2>
+  <div class="theory">
+    <h3>IDS och IPS</h3>
+    <table>
+      <tr><th></th><th>IDS</th><th>IPS</th></tr>
+      <tr><td>Placering</td><td>Vid sidan av: får en kopia av trafiken (SPAN-port eller TAP)</td><td>I trafikflödet (inline)</td></tr>
+      <tr><td>Gör</td><td>Larmar</td><td>Larmar <strong>och</strong> stoppar</td></tr>
+      <tr><td>Risk</td><td>Någon måste läsa larmen</td><td>Ett falsklarm stoppar riktig trafik. Om IPS:en går sönder: släpps allt igenom (fail-open) eller stoppas allt (fail-closed)?</td></tr>
+    </table>
+    <p><strong>NIDS</strong> tittar på nätverkstrafik (Suricata, Snort). <strong>HIDS</strong> tittar på en dator: loggar, filer och processer (Wazuh, Windows Defender). Nordviks FortiGate har en inbyggd IPS, men licensen har gått ut.</p>
+    <h3>Var ska sensorn sitta?</h3>
+    <ul>
+      <li><strong>In och ut</strong> ur nätet: bakom brandväggen. Ser angrepp utifrån och C2-trafik ut.</li>
+      <li><strong>Inom nätet</strong>: SPAN-port på kärnswitchen. Ser <em>lateral movement</em>, som receptionsdatorn mot kamerorna i 2B. Den trafiken passerar aldrig brandväggen.</li>
+      <li><strong>DMZ</strong>: servrarna som internet når.</li>
+    </ul>
+    <h3>Vad kan ett IDS vid sidan av göra?</h3>
+    <p>Ett IDS som får en kopia av trafiken kan inte kasta paket. Det kan larma, be brandväggen blockera en adress, eller skicka <strong>förfalskade TCP RST</strong> till båda parter så att anslutningen bryts. Det sista är precis så Kinas nationella filter har fungerat: det är i grunden ett enormt IDS som ser ett förbjudet ord i en HTTP-förfrågan och bryter anslutningen med RST-paket. Men när RST-paketet kommer kan de första paketen redan ha nått fram. Bara en IPS i flödet hinner stoppa dem.</p>
+    <h3>Att ta sig förbi ett IDS</h3>
+<pre>paket 1:  SELECT * FROM users WHERE nam
+paket 2:  e='' O
+paket 3:  R '1'='1'          ← inget enskilt paket matchar signaturen "OR '1'='1'"</pre>
+    <ul>
+      <li><strong>Dela upp</strong> angreppet i flera paket eller IP-fragment, eller skicka dem i fel ordning. Ett IDS som tittar på ett paket i taget missar mönstret. Därför sätter Suricata ihop hela TCP-strömmen (<em>stream reassembly</em>) och fragmenten innan reglerna körs.</li>
+      <li><strong>Koda om</strong> innehållet, till exempel URL-kodning eller Base64. Därför avkodar Suricata HTTP innan den matchar <code>http.uri</code>.</li>
+      <li><strong>Kryptera</strong>. Mot TLS hjälper varken ihopsättning eller avkodning. Då återstår metadata (NDR, nedan) eller TLS-inspektion (lektion 5).</li>
+    </ul>
+    <h3>Från IDS till NDR</h3>
+    <p>Nästan all trafik är krypterad idag. En IDS som letar efter mönster i innehållet ser allt mindre. <strong>NDR</strong> (Network Detection and Response) bygger på samma idé men lägger tyngden på <strong>metadata</strong>: vem pratar med vem, när, hur ofta och hur mycket. Det syns även när innehållet är krypterat.</p>
+    <table>
+      <tr><th>Källa</th><th>Vad den ger</th></tr>
+      <tr><td>Full paketfångst (pcap)</td><td>Allt, men tar enorma mängder lagring</td></tr>
+      <tr><td>Flöden (NetFlow/IPFIX)</td><td>Vem, vart, när och hur mycket. Lätt och skalbart.</td></tr>
+      <tr><td><strong>Zeek</strong>-loggar</td><td>Strukturerade loggar per protokoll: <code>conn</code>, <code>dns</code>, <code>http</code>, <code>ssl</code> …</td></tr>
+      <tr><td>Fingeravtryck (JA3/JA4)</td><td>Hur klienten ser ut i Client Hello (lektion 6)</td></tr>
+      <tr><td>DNS-loggar</td><td>Vilka domäner som slås upp. En guldgruva för detektion.</td></tr>
+    </table>
+    <p>NDR kopplas ofta ihop med automatiska åtgärder, till exempel att brandväggen blockerar en adress eller att en dator isoleras.</p>
+  </div>
+
+  <h2><span class="tag">LABB 1</span>SURICATA MOT KURSENS PCAP-FILER</h2>
+  <div class="step"><div class="n">STEG 1 · 15 MIN · FÖRBERED</div>
+<pre>sudo apt update && sudo apt install -y suricata jq
+mkdir ~/ids && cd ~/ids
+wget https://baalstorm.se/netsec/filer/nordvik.rules
+wget https://baalstorm.se/netsec/filer/lektion02-kontoret.pcap
+wget https://baalstorm.se/netsec/filer/traning02b-incident.pcap
+wget https://baalstorm.se/netsec/filer/lektion03-arp.pcap</pre>
+    <a class="dl" href="filer/nordvik.rules" download>↓ nordvik.rules</a>
+  </div>
+  <div class="step"><div class="n">STEG 2 · 15 MIN · LÄS EN REGEL</div>
+    Öppna <code>nordvik.rules</code>. Regeln för beaconingen ser ut så här:
+<pre>alert http $HOME_NET any -&gt; $EXTERNAL_NET any (msg:"NORDVIK Mojlig beacon: POST /api/ping";
+  flow:to_server,established; http.method; content:"POST"; http.uri; content:"/api/ping";
+  classtype:trojan-activity; sid:9000004; rev:1;)</pre>
+    <table>
+      <tr><th>Del</th><th>Betyder</th></tr>
+      <tr><td><code>alert http</code></td><td>Åtgärd och protokoll. Suricata förstår HTTP och kan matcha på enskilda fält.</td></tr>
+      <tr><td><code>$HOME_NET any -&gt; $EXTERNAL_NET any</code></td><td>Från det egna nätet till internet, alla portar</td></tr>
+      <tr><td><code>http.method; content:"POST"</code></td><td>Metoden ska vara POST</td></tr>
+      <tr><td><code>http.uri; content:"/api/ping"</code></td><td>Sökvägen ska innehålla <code>/api/ping</code></td></tr>
+      <tr><td><code>sid</code>, <code>rev</code></td><td>Regelns unika nummer och version</td></tr>
+    </table>
+  </div>
+  <div class="step"><div class="n">STEG 3 · 20 MIN · INCIDENTEN I 2B</div>
+<pre>mkdir ut-2b
+sudo suricata -r traning02b-incident.pcap -S nordvik.rules -l ut-2b -k none
+cat ut-2b/fast.log
+grep -o 'NORDVIK[^[]*' ut-2b/fast.log | sort | uniq -c</pre>
+    <p style="font-size:.85rem;margin:4px 0">Suricata behöver <code>sudo</code> för att läsa sin konfiguration i <code>/etc/suricata</code>.</p>
+    Vilka regler larmar, och hur många gånger? Stämmer det med det du hittade för hand i 2B?
+    <details><summary>VISA SVAR</summary>Basic Auth-regeln larmar när kameran anropas, DNS-regeln vid uppslaget av lookalike-domänen, beacon-regeln en gång per POST och MSIE 6.0-regeln för varje förfrågan från den skadliga koden. Det är samma fynd som i 2B, men nu hittade maskinen dem på en sekund. Regeln skrevs dock <em>efter</em> att du visste vad du letade efter. Det är signaturbaserad detektions stora begränsning.</details>
+  </div>
+  <div class="step"><div class="n">STEG 4 · 15 MIN · EVE.JSON</div>
+    <code>eve.json</code> innehåller samma larm plus mycket mer: flöden, DNS, HTTP och TLS.
+<pre>jq -r 'select(.event_type=="alert") | [.timestamp, .src_ip, .dest_ip, .alert.signature] | @tsv' ut-2b/eve.json
+jq -r '.event_type' ut-2b/eve.json | sort | uniq -c
+jq -r 'select(.event_type=="tls") | .tls.sni' ut-2b/eve.json | sort | uniq -c</pre>
+    Vilka typer av händelser finns förutom <code>alert</code>? Varför är de användbara även när inget larm har gått?
+    <details><summary>VISA SVAR</summary>Bland annat <code>flow</code>, <code>dns</code>, <code>http</code>, <code>tls</code> och <code>fileinfo</code>. De är en logg över allt som hänt, inte bara det som en regel reagerade på. När du får veta något nytt i morgon kan du gå tillbaka och söka i dem. Det är samma idé som Zeek, som du använder i labb 2.</details>
+  </div>
+  <div class="step"><div class="n">STEG 5 · 15 MIN · DE ANDRA FILERNA</div>
+    Kör samma sak mot <code>lektion02-kontoret.pcap</code> och <code>lektion03-arp.pcap</code> (egna utmappar). Vad larmar? Varför larmar inget om ARP-spoofingen i lektion 3?
+    <details><summary>VISA SVAR</summary>I lektion 2-filen larmar Telnet, FTP-lösenordet och ERP-inloggningen över HTTP. I lektion 3-filen larmar bara ERP-inloggningen. Suricata analyserar IP-trafik, inte ARP, så ARP-spoofing syns inte för den alls. Varje verktyg har döda vinklar. ARP-spoofing upptäcks bättre i switchen (DAI) eller med <code>arpwatch</code>. Det är försvar på djupet igen.</details>
+  </div>
+  <div class="step"><div class="n">STEG 6 · 15 MIN · RIKTIGA REGLER</div>
+    Ladda ner den fria regeluppsättningen <em>Emerging Threats Open</em> och kör den mot 2B-filen:
+<pre>sudo suricata-update
+mkdir ut-et
+sudo suricata -r traning02b-incident.pcap -S /var/lib/suricata/rules/suricata.rules -l ut-et -k none
+grep "rules successfully loaded" ut-et/suricata.log
+jq -r 'select(.event_type=="alert") | .alert.signature' ut-et/eve.json | sort | uniq -c | sort -rn</pre>
+    Hur många regler laddades? Vilka larm fick du? Vilka är användbara och vilka är brus?
+    <details><summary>VISA SVAR</summary>
+      När sidan skrevs laddades över <strong>53 000</strong> regler, och de gav ett enda larm: <em>ET INFO Outgoing Basic Auth Base64 HTTP Password detected unencrypted</em>, alltså kamerainloggningen. Ditt resultat kan skilja sig lite, eftersom regelverket uppdateras hela tiden.<br>
+      Beaconingen, lookalike-domänen och den gamla User-Agenten gav inget larm alls. ET vet ingenting om Nordvik: inte vilka domäner som är falska, inte vad som är normalt i nätet. Fyra egna regler som bygger på kunskap om miljön hittade mer än 53 000 generella. Bra detektion kombinerar båda.
+    </details>
+  </div>
+
+  <!-- ================= DEL 2 ================= -->
+  <h2>// DEL 2 — TEORI: SIGNATUR, ANOMALI, ZEEK OCH FALSKLARM</h2>
+  <div class="theory">
+    <h3>Tre sätt att upptäcka</h3>
+    <table>
+      <tr><th>Metod</th><th>Styrka</th><th>Svaghet</th></tr>
+      <tr><td><strong>Signatur</strong> (Suricata, Snort)</td><td>Exakt. Säger precis vad som hittades.</td><td>Hittar bara det man redan känner till. Ser inte in i krypterad trafik.</td></tr>
+      <tr><td><strong>Anomali</strong> (beteende)</td><td>Kan hitta det okända: ny beaconing, ovanliga mängder data</td><td>Kräver en bild av det normala. Många falsklarm.</td></tr>
+      <tr><td><strong>Hotinformation</strong></td><td>Kända dåliga adresser, domäner och hashar</td><td>Gammal snabbt. Lågt förtroende.</td></tr>
+    </table>
+    <p>En fjärde variant är <strong>specifikationsbaserad</strong> detektion: i stället för att beskriva angreppen beskriver man hur ett protokoll eller system <em>ska</em> bete sig, och larmar på allt annat. Den kan hitta okända angrepp utan lika många falsklarm som anomalidetektion, men kräver mycket arbete. Den används mest där trafiken är förutsägbar, till exempel i styrsystem för industrier.</p>
+    <h3>Zeek</h3>
+    <p>Zeek är inte en IDS med regler. Den gör om trafiken till <strong>strukturerade loggar</strong>, en rad per anslutning eller förfrågan. Det gör det möjligt att ställa frågor i efterhand, som "vilka datorer slog upp den här domänen förra veckan?". Det kallas <strong>threat hunting</strong>: man börjar med en hypotes och letar aktivt i stället för att vänta på larm.</p>
+<pre>conn.log   alla anslutningar: vem, vart, port, tid, mängd data
+dns.log    alla DNS-uppslag och svar
+http.log   HTTP-förfrågningar: metod, värd, sökväg, user-agent
+ssl.log    TLS: version, servernamn (SNI), certifikat</pre>
+    <h3>Falsklarmens matematik (base rate fallacy)</h3>
+    <p>Anta att Nordvik har ungefär <strong>27 000 anslutningar per dag</strong>, att <strong>5</strong> av dem är skadliga och att ett detektionssystem hittar alla riktiga hot men också felaktigt larmar på <strong>1 %</strong> av den vanliga trafiken. Hur många larm per dag blir det, och hur stor andel är riktiga?</p>
+    <details><summary>RÄKNA, SEDAN VISA SVAR</summary>
+      1 % av ungefär 27 000 är cirka <strong>270 falsklarm</strong> per dag, plus de 5 riktiga. Bara omkring <strong>2 %</strong> av larmen är riktiga. Med 1,5 personer på IT blir larmen inte lästa, och de riktiga drunknar. Därför handlar bra detektion om att minska falsklarmen: kräva flera tecken samtidigt, lägga till sammanhang (är det en server eller en klient?), prioritera efter tillgångens värde, och automatisera de uppenbara fallen.
+    </details>
+    <!-- Ett system som har rätt 99 % av tiden kan ändå mest larma fel: FLAG{BASE_RATES_MATTER} -->
+  </div>
+
+  <h2><span class="tag">LABB 2</span>JAGA I EN DAGS ZEEK-LOGGAR</h2>
+  <div class="step">
+    <strong>Scenario:</strong> Efter incidenten i 2B har IT-teknikern satt upp en Zeek-sensor på SPAN-porten i <code>core-sw01</code>. Här är en arbetsdag. Nästan all trafik ut är krypterad, så du har <strong>bara metadata</strong>. Hitta det som inte stämmer.<br>
+    <a class="dl" href="filer/lektion08-zeek.zip" download>↓ lektion08-zeek.zip</a>
+    <span style="font-size:.8rem;color:var(--muted)">Syntetiska och något förenklade Zeek-loggar.</span>
+<pre>cd ~/ids && wget https://baalstorm.se/netsec/filer/lektion08-zeek.zip
+unzip lektion08-zeek.zip && cd lektion08-zeek
+head -n 7 conn.log          # raden #fields visar kolumnernas namn</pre>
+    <table>
+      <tr><th>Fil</th><th>Viktiga kolumner (nummer för awk)</th></tr>
+      <tr><td><code>conn.log</code></td><td>1 ts · 3 källa · 5 mål · 6 målport · 8 tjänst · 9 duration · 10 bytes ut · 11 bytes in</td></tr>
+      <tr><td><code>dns.log</code></td><td>1 ts · 3 källa · 9 fråga · 11 svarskod · 12 svar</td></tr>
+      <tr><td><code>http.log</code></td><td>3 källa · 5 mål · 7 metod · 8 värd · 9 sökväg · 10 user-agent</td></tr>
+      <tr><td><code>ssl.log</code></td><td>3 källa · 5 mål · 7 version · 9 servernamn · 11 subject · 12 issuer</td></tr>
+    </table>
+  </div>
+
+  <div class="step"><div class="n">JAKT 1 · 15 MIN · VEM SKICKAR UT MEST DATA?</div>
+<pre>grep -v '^#' conn.log | awk -F'\t' '$5 !~ /^10\./ {b[$3" -&gt; "$5]+=$10} END {for (k in b) print b[k], k}' | sort -rn | head</pre>
+    <details><summary>VISA SVAR</summary><code>fil01</code> (<code>10.10.20.20</code>) har skickat ungefär <strong>1,87 GB</strong> till <code>203.0.113.99</code>, i en enda anslutning som varade i drygt 45 minuter. Slå upp servernamnet i <code>ssl.log</code>: en fildelningstjänst. En filserver ska inte ladda upp till internet. Det här kan vara exfiltrering (ATT&amp;CK <code>T1567.002</code>, Exfiltration to Cloud Storage).</details>
+  </div>
+  <div class="step"><div class="n">JAKT 2 · 25 MIN · BEACONING</div>
+    Hypotes: skadlig kod kontaktar sin server regelbundet. Räkna anslutningar per par på port 443:
+<pre>grep -v '^#' conn.log | awk -F'\t' '$6==443 {c[$3" -&gt; "$5]++} END {for (k in c) print c[k], k}' | sort -rn | head -5</pre>
+    Ett par sticker ut. Räkna sedan ut tiden mellan anslutningarna för det paret (byt in adresserna):
+<pre>awk -F'\t' '$3=="&lt;källa&gt;" && $5=="&lt;mål&gt;" {if (p) printf "%.0f\n", $1-p; p=$1}' conn.log | sort -n | uniq -c</pre>
+    <details><summary>VISA SVAR</summary><code>10.10.10.62</code> har 108 anslutningar till <code>198.51.100.77</code>, nästan tre gånger fler än något annat par. Tiden mellan dem ligger hela tiden kring <strong>300 sekunder</strong> (294–306), och storleken är nästan densamma varje gång. Det är beaconing, var femte minut hela dagen, trots att du inte kan läsa ett enda paket. ATT&amp;CK <code>T1071.001</code>.</details>
+  </div>
+  <div class="step"><div class="n">JAKT 3 · 15 MIN · DNS SOM INTE FINNS</div>
+<pre>awk -F'\t' '$11=="NXDOMAIN" {c[$3]++} END {for (k in c) print c[k], k}' dns.log | sort -rn | head
+awk -F'\t' '$11=="NXDOMAIN" {print $9}' dns.log | head</pre>
+    Vem gör flest uppslag som inte finns? Hur ser namnen ut?
+    <details><summary>VISA SVAR</summary>Samma dator, <code>10.10.10.62</code>, med över 200 misslyckade uppslag av slumpmässiga namn som <code>wnlwz3fohifkr08cc.info</code>. Det liknar en <strong>DGA</strong> (domain generation algorithm): skadlig kod som provar många genererade domännamn tills den hittar ett som angriparen har registrerat. ATT&amp;CK <code>T1568.002</code>. Vanliga användare skriver inte sådana namn.</details>
+  </div>
+  <div class="step"><div class="n">JAKT 4 · 15 MIN · RDP FRÅN INTERNET</div>
+<pre>awk -F'\t' '$6==3389' conn.log | wc -l
+awk -F'\t' '$6==3389 {print $3}' conn.log | sort -u | wc -l
+awk -F'\t' '$6==3389 {print $9, $3, $10, $11}' conn.log | sort -rn | head -3</pre>
+    <details><summary>VISA SVAR</summary>Omkring 1 450 RDP-anslutningar från runt 640 olika externa adresser, nästan alla kortare än fyra sekunder. Det är automatiserad lösenordsgissning mot portöppningen till erp01 (regel 3 i lektion 5). En session sticker ut: över en timme från <code>198.51.100.200</code> med tiotals megabyte. Är det leverantören, eller någon som har gissat rätt? Utan loggar från erp01 vet du inte. Adressen dyker upp igen i lektion 11. ATT&amp;CK <code>T1133</code> och <code>T1110</code>.</details>
+  </div>
+  <div class="step"><div class="n">JAKT 5 · 15 MIN · TLS-VERSIONER OCH CERTIFIKAT</div>
+<pre>grep -v '^#' ssl.log | awk -F'\t' '{c[$7]++} END {for (k in c) print c[k], k}' | sort -rn
+grep -v '^#' ssl.log | awk -F'\t' '$7!="TLSv13" {print $3, $7, $9, $11}' | sort | uniq -c</pre>
+    Vilka använder äldre TLS-versioner? Vem har utfärdat certifikatet för servern i jakt 2?
+    <details><summary>VISA SVAR</summary>Backup-NAS:en (<code>10.10.20.40</code>) använder <strong>TLSv10</strong>, som ska vara avstängt sedan länge. Det är en sårbarhet att åtgärda, inte ett angrepp. Beacon-servern använder TLS 1.2, och därför syns certifikatet för Zeek (lektion 6). Det är <strong>självsignerat</strong>: subject och issuer är samma. Titta noga på subject-fältet.</details>
+  </div>
+
+  <div class="challenge"><div class="n">SAMMANFATTA</div>
+    Skriv en kort lägesbild (5–8 meningar) till IT-teknikern: vad har du hittat, vad är allvarligast, och vad ska göras i dag? Hade en signaturbaserad IDS hittat något av det här?
+    <details><summary>REVEAL DISCUSSION</summary>
+      Allvarligast är <code>10.10.10.62</code>: beaconing och DGA-uppslag, alltså en sannolikt infekterad dator med fungerande C2. Isolera den. Nästan lika allvarligt är uppladdningen från fil01. Ta reda på vad som skickades och vem som var inloggad, och blockera mottagaren. RDP-portöppningen ska stängas idag (lektion 7). TLSv10 på NAS:en åtgärdas i lugn och ro.<br>
+      En signaturbaserad IDS hade haft svårt med allt detta, eftersom trafiken är krypterad och inget innehåll är känt. Det är metadata, mönster och sammanhang som avslöjar angriparen. Det är hela poängen med NDR.
+    </details>
+  </div>
+
+  <!-- ================= AVSLUT ================= -->
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="l08">
+    <label><input type="checkbox"> Jag kan förklara IDS, IPS, NIDS, HIDS och NDR, och var sensorer bör sitta</label>
+    <label><input type="checkbox"> Jag har kört Suricata mot tre pcap-filer och tolkat fast.log och eve.json</label>
+    <label><input type="checkbox"> Jag kan läsa en Suricata-regel och förklara varje del</label>
+    <label><input type="checkbox"> Jag kan räkna ut hur många falsklarm ett system ger, och förklara varför det är ett problem</label>
+    <label><input type="checkbox"> Jag har hittat fynden i Zeek-loggarna och skrivit en lägesbild</label>
+  </div>
+
+  <h2>// FLAGGOR</h2>
+  <div class="panel">
+    <p style="margin-top:0;font-size:.88rem">Zeek-loggarna innehåller en flagga, och den här sidans källkod en.</p>
+    <div class="flagbox"><input id="flagIn" placeholder="FLAG{...}"><button id="flagBtn">Kontrollera</button></div>
+    <div class="flagres" id="flagRes"></div>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span>FINGERAVTRYCK OCH IPS</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Gör det bara om du är klar med allt ovan.</p>
+    <ol>
+      <li><strong>JA3/JA4:</strong> Suricata 8 loggar JA4-fingeravtryck i <code>tls</code>-händelserna: <code>jq -r 'select(.event_type=="tls") | [.src_ip, .tls.sni, .tls.ja4] | @tsv' ut-2b/eve.json</code>. (Äldre versioner av Suricata saknar fältet eller loggar JA3 i stället.) Varför kan samma fingeravtryck från hundra olika datorer vara ett tecken på skadlig kod?</li>
+      <li>Finns en FortiGate i labbet: aktivera en <em>IPS-profil</em> på en policy. Vad händer med trafiken när en signatur är satt till <em>Block</em> och träffar fel?</li>
+      <li>Skriv om jakt 2 så att den automatiskt hittar <strong>alla</strong> par med regelbundna intervall, inte bara det med flest anslutningar. (Tips: räkna ut medelvärde och spridning för tiden mellan anslutningarna per par.)</li>
+    </ol>
+  </div>
+
+  <h2><span class="tag extra-t">LYSSNA</span>PODDAR · FRIVILLIGT</h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt. Bra för pendlingen. Lyssna med frågan: <em>vad hade stoppat det här hos Nordvik?</em></p>
+    <p style="margin-bottom:4px"><strong>På svenska · Cyber Chats &amp; Chill</strong></p>
+    <ul>
+      <li><a href="https://shows.acast.com/cyber-chats-chill/episodes/64-viktor-hedberg-cyber-kill-chain-i-huvudet-pa-en-angripare" target="_blank" rel="noopener">64 · Viktor Hedberg: Cyber Kill Chain</a><br><em>Fundera:</em> I vilka av de sju stegen hade Suricata eller Zeek kunnat upptäcka angriparen?</li>
+    </ul>
+    <p style="margin-bottom:4px"><strong>På engelska · Darknet Diaries</strong> (40–90 min)</p>
+    <ul>
+      <li><a href="https://darknetdiaries.com/episode/15/" target="_blank" rel="noopener">15 · Ill Tills</a>: Skadlig kod i en butikskedjas kassasystem, sedd från utredarnas sida.<br><em>Fundera:</em> Vilka spår hittade utredarna, och vilka av de loggarna saknar Nordvik?</li>
+      <li><a href="https://darknetdiaries.com/episode/94/" target="_blank" rel="noopener">94 · Mariposa Botnet</a>: Försvarare som spårar och slår ut ett botnät.<br><em>Fundera:</em> Hur upptäcktes botnätet: signatur, anomali eller något annat?</li>
+    </ul>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:0">Avsnitten berättar ofta från angriparens sida och kan innehålla grovt språk. Allt som beskrivs är olagligt utan tillstånd.</p>
+  </div>
+
+  <h2>// FRAMÅTBLICK: AVANCERAD NÄTVERKSSÄKERHET</h2>
+  <div class="panel" style="font-size:.9rem">
+    I en cyber range är jakt i loggar en av de viktigaste färdigheterna för det blå laget. Du får sällan ett färdigt larm. I stället får du en känsla av att något är fel och miljontals loggrader. Hypotes, fråga, svar, ny hypotes: det är samma arbetssätt som idag, i större skala och ofta med verktyg som Elastic eller Splunk i stället för <code>awk</code>.
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning08a.html">EGEN TRÄNING 8A → TryHackMe Snort och var Nordvik ska ha sensorer</a>
+
+  <footer>BAALSTORM LABS // Suricata · Zeek · NDR · Base rates</footer>
+</main>
+
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+const FLAGS = {
+  "d1e75a02c51f2879af61ad9a447eb5db669209eaedd8a4cad72c94331422ae40": "Metadata räcker ofta för att hitta angriparen.",
+  "a57c65c892329d04ea6f7880a049895263643b7d1d1026c7b17a63741e462eff": "Med många händelser och få hot blir nästan alla larm falska."
+};
+document.getElementById("flagBtn").onclick = async () => {
+  const res = document.getElementById("flagRes");
+  const v = document.getElementById("flagIn").value.trim();
+  if (!window.crypto || !crypto.subtle) { res.textContent = "Flaggkontrollen kräver https."; return; }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  res.innerHTML = FLAGS[h] ? `<span style="color:var(--accent)">✔ Korrekt.</span> ${FLAGS[h]}` : `<span style="color:var(--muted)">✘ Inte en flagga här.</span>`;
+};
+</script>
+</body>
+</html>

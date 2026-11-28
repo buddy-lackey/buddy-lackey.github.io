@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Egen träning 6A // Nätverkssäkerhet</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Consolas,"Courier New",monospace; line-height:1.6; }
+  main { max-width:900px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.7rem; letter-spacing:.04em; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1rem; letter-spacing:.08em; margin:44px 0 12px; font-weight:normal; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:16px 20px; }
+  .step { background:var(--panel2); border:1px solid var(--border); padding:12px 18px; margin:10px 0; }
+  .step .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .warn { border-left:3px solid var(--text); background:var(--panel2); padding:10px 16px; font-size:.88rem; margin:12px 0; }
+  .extra { border:1px dashed var(--muted); padding:14px 18px; margin-top:12px; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--accent); color:var(--accent); margin-right:8px; white-space:nowrap; }
+  .tag.self { border-color:var(--soft); color:var(--soft); }
+  .tag.extra-t { border-style:dashed; border-color:var(--muted); color:var(--muted); }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.85rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre, code { font-family:inherit; } code { color:var(--soft); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.82rem; }
+  ol, ul { padding-left:22px; }
+  .q { margin:10px 0; }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · TORSDAG</div>
+  <h1><span class="tag self">EGEN TRÄNING</span>6A</h1>
+  <div class="status">repetition → tryhackme → uppgift B · ca 5 h<span class="cursor">_</span></div>
+
+  <h2>// DAGENS PLAN</h2>
+  <table>
+    <tr><th>#</th><th>Moment</th><th>Tid</th></tr>
+    <tr><td>1</td><td>Repetition av lektion 6</td><td>30 min</td></tr>
+    <tr><td>2</td><td>TryHackMe: <em>Encryption – Crypto 101</em></td><td>ca 2 h</td></tr>
+    <tr><td>3</td><td>Uppgift B: var behöver Nordvik kryptering?</td><td>1,5–2 h</td></tr>
+  </table>
+
+  <h2><span class="tag">1</span>REPETITION · 30 MIN</h2>
+  <div class="panel">
+    <p style="margin-top:0">Svara först själv. Kontrollera sedan.</p>
+    <div class="q">1. Base64, AES och SHA-256: vilken är kodning, vilken är kryptering och vilken är hashning?
+      <details><summary>VISA SVAR</summary>Base64 är kodning (vem som helst kan vända den), AES är kryptering (kräver nyckel) och SHA-256 är hashning (går inte att vända).</details></div>
+    <div class="q">2. Du vill skicka en fil som bara mottagaren ska kunna läsa. Vems nyckel krypterar du med?
+      <details><summary>VISA SVAR</summary>Mottagarens publika nyckel. Bara mottagarens privata nyckel kan dekryptera.</details></div>
+    <div class="q">3. Du vill bevisa att ett dokument kommer från dig. Vems nyckel signerar du med?
+      <details><summary>VISA SVAR</summary>Din egen privata nyckel. Alla med din publika nyckel kan kontrollera signaturen.</details></div>
+    <div class="q">4. Varför kunde du dekryptera <code>lektion06-hemlig.enc</code> trots AES-256?
+      <details><summary>VISA SVAR</summary>Nyckeln kom från ett svagt lösenord som återanvänds överallt, <code>Nordvik123</code>. Krypteringen är aldrig starkare än nyckeln.</details></div>
+    <div class="q">5. Vad är skillnaden mellan Subject/SAN och Issuer i ett certifikat?
+      <details><summary>VISA SVAR</summary>Subject och SAN säger vem certifikatet gäller. Issuer säger vilken CA som har signerat det.</details></div>
+    <div class="q">6. Vad syns för en avlyssnare av en TLS 1.3-anslutning, och vad syns inte?
+      <details><summary>VISA SVAR</summary>IP-adresser, SNI, tider och datamängder syns. Certifikatet, URL:en och innehållet syns inte.</details></div>
+  </div>
+
+  <h2><span class="tag">2</span>TRYHACKME · CA 2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Gör rummet <strong>Encryption – Crypto 101</strong> på TryHackMe. Det repeterar symmetrisk och asymmetrisk kryptering, RSA, Diffie-Hellman, PGP och hur nycklar skyddas.
+  </div>
+  <div class="step"><div class="n">STEG 2 · REFLEKTERA</div>
+    Rummet tar upp <strong>Diffie-Hellman</strong>. Var använde du det i lektion 6 utan att se det? Skriv 2–3 meningar.
+    <details><summary>VISA SVAR</summary>I TLS 1.3-handskakningen mot webb01. Nyckelutbytet i Client Hello och Server Hello är en variant av Diffie-Hellman med elliptiska kurvor (ECDHE). Det ger forward secrecy.</details>
+  </div>
+  <div class="warn">Om rummet kräver premium: meddela läraren och läs i stället kapitlen om kryptering i <a href="https://www.cloudflare.com/learning/ssl/what-is-ssl/" target="_blank" rel="noopener">Cloudflare Learning Center</a> (SSL/TLS) och gör repetitionsfrågorna en gång till.</div>
+
+  <h2><span class="tag">3</span>UPPGIFT B · 1,5–2 H</h2>
+  <div class="step"><div class="n">STEG 1</div>
+    Gör en tabell över Nordviks <strong>data och flöden</strong> och om de skyddas med kryptering. Ta med både data <em>i transit</em> (på nätet) och <em>lagrad</em> data.
+<pre>| Data / flöde            | Transit/lagrad | Krypterad idag? | Förslag                    | Nyckel/certifikat från |
+|-------------------------|----------------|-----------------|----------------------------|------------------------|
+| ERP (erp01:8080)        | Transit        | Nej, HTTP       | HTTPS                      | Intern CA (AD CS)      |
+| Backup på backup01      | Lagrad         | Okänt           | Krypterad backup + offline | ...                    |</pre>
+    Ta med minst åtta rader. Tänk på EDI till partnern, e-post, kundportalen, administration av nätverksutrustning, filservern, bärbara datorer och Wi-Fi.
+  </div>
+  <div class="step"><div class="n">STEG 2</div>
+    Skriv ett stycke om <strong>nyckelhantering</strong>: vem ska ha hand om Nordviks CA och nycklar, och vad händer om en privat nyckel kommer på avvägar? Kom ihåg att IT-avdelningen är 1,5 personer.
+  </div>
+  <div class="step"><div class="n">STEG 3</div>
+    Lägg in tabellen och stycket i dokumentet. De förslag som ändrar ett protokoll, till exempel HTTP till HTTPS och FTP till SFTP, är exempel på <strong>modifiering av säkerhetsprotokoll</strong>, ett av målen i uppgift B.
+  </div>
+
+  <h2>// KLAR FÖR IDAG?</h2>
+  <div class="panel check" data-check="t06a">
+    <label><input type="checkbox"> Jag kan svara på repetitionsfrågorna</label>
+    <label><input type="checkbox"> Jag har gjort Crypto 101 (eller alternativet)</label>
+    <label><input type="checkbox"> Uppgift B: tabell med minst åtta flöden och lagrad data</label>
+    <label><input type="checkbox"> Uppgift B: stycke om nyckelhantering</label>
+  </div>
+
+  <h2><span class="tag extra-t">ÖVERKURS</span></h2>
+  <div class="extra">
+    <p style="margin-top:0">Frivilligt.</p>
+    <ul>
+      <li>TryHackMe: <strong>Crack the Hash</strong>. Varför går vissa hashar att knäcka på sekunder och andra inte alls?</li>
+      <li>Jämför hur lång tid det tar att räkna fram en SHA-256 och en bcrypt-hash i Python (<code>hashlib</code> och paketet <code>bcrypt</code>). Vad betyder skillnaden för den som försöker gissa lösenord?</li>
+    </ul>
+  </div>
+
+  <h2>// IMORGON</h2>
+  <a class="next" href="traning06b.html">EGEN TRÄNING 6B → certifikatutmaning och veckoavslut</a>
+
+  <footer>BAALSTORM LABS // Self-study 6A</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>

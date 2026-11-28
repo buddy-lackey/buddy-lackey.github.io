@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakgrund 01 // Hot, risk och vägar in</title>
+<style>
+  :root { --bg:#05070a; --panel:#080d0c; --panel2:#0b1411; --accent:#00e89d; --soft:#7dffcf; --text:#d8eee7; --muted:#77968b; --border:#163c31; --warm:#ffd27d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,sans-serif; font-size:1.02rem; line-height:1.7; }
+  main { max-width:780px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .mono, .back, .kicker, .status, h1, h2, .n, summary, pre, code, .tag { font-family:Consolas,"Courier New",monospace; }
+  .back { font-size:.85rem; color:var(--muted); }
+  .kicker { color:var(--muted); font-size:.85rem; letter-spacing:.08em; margin-top:24px; }
+  h1 { color:var(--soft); margin:4px 0; font-size:1.6rem; letter-spacing:.03em; line-height:1.3; }
+  .status { color:var(--muted); font-size:.9rem; }
+  .cursor { animation:blink 1s steps(1) infinite; color:var(--soft); } @keyframes blink { 50% { opacity:0; } }
+  h2 { color:var(--soft); font-size:1.05rem; letter-spacing:.06em; margin:52px 0 10px; font-weight:normal; }
+  h3 { font-size:1rem; margin:26px 0 4px; color:var(--text); }
+  p { margin:10px 0; }
+  .panel { background:var(--panel); border:1px solid var(--border); padding:14px 20px; }
+  .think { border:1px solid var(--accent); background:var(--panel); padding:12px 18px; margin:18px 0; }
+  .think .n { color:var(--accent); font-size:.8rem; letter-spacing:.08em; }
+  .myth { border-left:3px solid var(--warm); background:var(--panel2); padding:10px 16px; margin:18px 0; }
+  .myth .n { color:var(--warm); font-size:.8rem; letter-spacing:.08em; }
+  .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
+  .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
+  .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
+  summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
+  th, td { border:1px solid var(--border); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--soft); font-weight:normal; background:var(--panel2); }
+  pre { background:var(--panel2); border:1px solid var(--border); padding:12px 14px; overflow-x:auto; font-size:.85rem; line-height:1.5; }
+  code { color:var(--soft); font-size:.92em; }
+  ol, ul { padding-left:22px; } li { margin:4px 0; }
+  .toc { columns:2; font-size:.92rem; } @media (max-width:600px) { .toc { columns:1; } }
+  .check label { display:block; padding:4px 0; cursor:pointer; }
+  .check input { accent-color:var(--accent); margin-right:8px; }
+  .next { display:block; margin-top:12px; padding:12px 16px; border:1px solid var(--accent); font-family:Consolas,"Courier New",monospace; }
+  footer { margin-top:56px; color:var(--muted); font-size:.78rem; border-top:1px solid var(--border); padding-top:12px; font-family:Consolas,"Courier New",monospace; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
+  <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · LÄS FÖRE LEKTION 1</div>
+  <h1><span class="tag">BAKGRUND</span>Hot, risk och vägar in</h1>
+  <div class="status">läsning · ca 25 min · inga förkunskaper krävs<span class="cursor">_</span></div>
+
+  <p>Lektion 1 handlar om att se en IT-miljö med en angripares ögon, och sedan med en försvarares. Den här texten ger dig orden och tankesätten som lektionen bygger på, så att vi kan lägga lektionstiden på att diskutera och öva i stället för att definiera.</p>
+  <div class="panel">
+    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+  </div>
+
+  <h2>// NÄR DU HAR LÄST KAN DU</h2>
+  <ul>
+    <li>skilja på <strong>hot</strong>, <strong>sårbarhet</strong> och <strong>risk</strong></li>
+    <li>förklara vad en <strong>port</strong> och en <strong>exponerad tjänst</strong> är, och varför de lockar angripare</li>
+    <li>beskriva i stora drag hur ett angrepp går till, från första fotfäste till skada</li>
+    <li>förklara varför man bygger skydd i flera lager</li>
+    <li>räkna fram en enkel riskpoäng och förstå vad den <em>inte</em> säger</li>
+  </ul>
+
+  <div class="panel toc">
+    <a href="#k1">1. Tre ord som ofta blandas ihop</a><br>
+    <a href="#k2">2. Hur ett nätverk ser ut utifrån</a><br>
+    <a href="#k3">3. Ett angrepp, steg för steg</a><br>
+    <a href="#k4">4. Varför ett skydd aldrig räcker</a><br>
+    <a href="#k5">5. Risk i siffror</a><br>
+    <a href="#k6">6. Ett gemensamt språk: ATT&amp;CK</a><br>
+    <a href="#test">Självtest</a>
+  </div>
+
+  <!-- ===================================================== 1 -->
+  <h2 id="k1">// 1. TRE ORD SOM OFTA BLANDAS IHOP</h2>
+  <p>Tänk dig ett vanligt villakvarter. Någon i området har börjat gå runt på nätterna och känna på dörrhandtag. Ditt badrumsfönster står på glänt. Och i huset finns din bärbara dator med alla dina foton.</p>
+  <table>
+    <tr><th>Ord</th><th>I villakvarteret</th><th>Betyder</th></tr>
+    <tr><td><strong>Hot</strong></td><td>Personen som känner på handtag</td><td>Någon eller något som <em>kan</em> orsaka skada</td></tr>
+    <tr><td><strong>Sårbarhet</strong></td><td>Fönstret som står på glänt</td><td>En svaghet som ett hot kan utnyttja</td></tr>
+    <tr><td><strong>Tillgång</strong></td><td>Datorn med fotona</td><td>Det som är värt att skydda</td></tr>
+    <tr><td><strong>Risk</strong></td><td>Hur troligt det är att någon tar sig in genom fönstret, och hur illa det vore</td><td>Sannolikhet × konsekvens</td></tr>
+  </table>
+  <p>Poängen med att hålla isär orden är att de leder till olika åtgärder. Hotet, personen i kvarteret, kan du sällan göra något åt. Sårbarheten kan du nästan alltid göra något åt: stäng fönstret. Och om tillgången är tillräckligt värdefull kanske du också vill ha ett larm, ifall fönstret ändå lämnas öppet en dag.</p>
+  <p>I IT-säkerhet är det likadant. Vi kan inte stoppa att kriminella grupper finns. Men vi kan stänga dörrar som inte behöver vara öppna, och se till att vi märker det när någon försöker.</p>
+
+  <div class="nordvik"><div class="n">HOS NORDVIK</div>
+    Nordvik har en server, erp01, som styr hela lagret. Den går att nå från internet med fjärrskrivbord (mer om det i nästa kapitel). <em>Hotet</em> är kriminella som letar efter just sådana servrar. <em>Sårbarheten</em> är att den är nåbar från hela internet. <em>Tillgången</em> är ERP-systemet, utan det kan lagret inte plocka en enda order.
+  </div>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    På Nordviks fikarum sitter en lapp med lösenordet till lagrets trådlösa nät. Vad är hotet, vad är sårbarheten och vad är tillgången?
+    <details><summary>VISA ETT SVAR</summary>Hot: vem som helst som kommer in i fikarummet, till exempel en besökare, en hantverkare eller en före detta anställd. Sårbarhet: att nyckeln står synligt och aldrig har bytts. Tillgång: lagrets nät, och allt man kan nå därifrån. Notera att sårbarheten här inte är teknisk alls. Det är en <em>rutin</em>.</details>
+  </div>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Vi är för små för att någon ska bry sig."</strong> De flesta angrepp är inte riktade mot ett visst företag. Program söker automatiskt igenom internet efter öppna dörrar och provar dem alla. Den som hittas är den som har en öppen dörr, inte den som är intressant. Lektionen kallar dem <em>opportunister</em>.
+  </div>
+
+  <!-- ===================================================== 2 -->
+  <h2 id="k2">// 2. HUR ETT NÄTVERK SER UT UTIFRÅN</h2>
+  <h3>Adresser, portar och tjänster</h3>
+  <p>Varje dator på internet har en <strong>IP-adress</strong>, ungefär som en gatuadress. Men en server gör ofta flera saker samtidigt: visar en webbsida, tar emot e-post och låter administratören logga in. Därför har varje adress många numrerade "dörrar", <strong>portar</strong>. Bakom varje öppen port finns ett program som svarar, en <strong>tjänst</strong>.</p>
+<pre>   adress 203.0.113.10  (Nordviks enda adress mot internet)
+     ├─ port 443   → kundportalen (HTTPS)
+     ├─ port 25    → e-post in
+     └─ port 3389  → fjärrskrivbord till erp01   ← ska den här dörren verkligen vara öppen?</pre>
+  <p>Några portar kommer du att se hela kursen:</p>
+  <table>
+    <tr><th>Port</th><th>Tjänst</th><th>Används till</th><th>I kursen</th></tr>
+    <tr><td>22</td><td>SSH</td><td>Logga in på en server via kommandorad, krypterat</td><td>Vecka 3–4</td></tr>
+    <tr><td>23</td><td>Telnet</td><td>Samma sak, men allt i klartext</td><td>Lektion 2</td></tr>
+    <tr><td>80 / 443</td><td>HTTP / HTTPS</td><td>Webbsidor, okrypterat / krypterat</td><td>Hela kursen</td></tr>
+    <tr><td>3389</td><td>RDP</td><td><em>Remote Desktop</em>: styra en Windows-dator på distans, som om man satt framför den</td><td>Lektion 5, 8, 11</td></tr>
+    <tr><td>445</td><td>SMB</td><td>Delade mappar i Windows</td><td>Vecka 5–6</td></tr>
+  </table>
+  <p>En tjänst som går att nå från internet kallas <strong>exponerad</strong>. Exponerade tjänster är den vanligaste vägen in, av en enkel anledning: angriparen behöver inte lura någon. Hen behöver bara hitta dörren och sedan ett sätt att öppna den, till exempel ett gissat lösenord eller ett känt programfel.</p>
+  <p>Att hitta dörrarna är lätt. Det finns verktyg som söker igenom alla IPv4-adresser på internet på mindre än en timme, och tjänster som Shodan som gör det hela tiden och låter vem som helst söka i resultatet. En nyöppnad RDP-port brukar få sina första inloggningsförsök inom något dygn.</p>
+
+  <h3>Insidan, utsidan och gränsen emellan</h3>
+  <p>Mellan företagets nät och internet står en <strong>brandvägg</strong>. Den fungerar som en grindvakt som har en lista: vilken trafik får komma in, och vilken får gå ut? Gränsen den vaktar kallas <strong>perimetern</strong>, ungefär tomtgränsen. Hos Nordvik är brandväggen en FortiGate som heter fw01.</p>
+  <p>Brandväggen och andra nätverksprylar kör egen programvara, <strong>firmware</strong>. Precis som Windows behöver den uppdateras när fel hittas. En rättelse kallas <strong>patch</strong>. Nordviks brandvägg uppdaterades senast 2023, vilket betyder att alla fel som hittats sedan dess fortfarande finns kvar. Eftersom brandväggen själv står mot internet är den ett av de mest utsatta systemen i hela företaget.</p>
+  <p>Säljarna som jobbar hemifrån kommer in genom en <strong>VPN</strong>: en krypterad tunnel genom internet, som gör att datorn hemma beter sig som om den satt på kontoret. Praktiskt, men tunneln är också en dörr. Den som har ett säljares lösenord har samma dörr.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    En kollega säger: "RDP-porten är ju lösenordsskyddad, så den är säker." Vad svarar du?
+    <details><summary>VISA ETT SVAR</summary>Lösenordet är det enda som står mellan internet och servern. Hela världen kan försöka gissa, dygnet runt, och lösenord läcker eller återanvänds. Dessutom kan själva programmet bakom porten ha fel som släpper in angriparen utan lösenord. En dörr som inte behöver vara öppen mot internet ska inte vara det. Konsulten kan komma in via VPN i stället, med en extra kontroll som ett engångslösenord i mobilen.</details>
+  </div>
+
+  <!-- ===================================================== 3 -->
+  <h2 id="k3">// 3. ETT ANGREPP, STEG FÖR STEG</h2>
+  <p>Angrepp ser sällan ut som på film. De flesta är tålmodiga, ganska tråkiga och följer samma grova mönster. Så här skulle en vanlig natt kunna se ut för Nordvik:</p>
+  <table>
+    <tr><th>Tid</th><th>Vad händer</th><th>Steg</th></tr>
+    <tr><td>Måndag</td><td>Ett automatiskt program hittar port 3389 öppen hos Nordvik och lägger adressen på en lista.</td><td>Hitta en väg in</td></tr>
+    <tr><td>Tisdag natt</td><td>Ett annat program provar vanliga lösenord mot konsultens konto. Ett av dem fungerar.</td><td>Ta sig in</td></tr>
+    <tr><td>02:10</td><td>Angriparen är inne på erp01 och tittar sig omkring. Vilka andra servrar finns? Vilka konton är administratörer?</td><td>Orientera sig</td></tr>
+    <tr><td>02:30</td><td>Från erp01 når angriparen filservern, eftersom inget i nätet hindrar det. Lösenord hittas i en fil.</td><td>Röra sig vidare</td></tr>
+    <tr><td>03:00</td><td>Kundregister och lönelistor kopieras ut till en molntjänst.</td><td>Nå målet: stjäla</td></tr>
+    <tr><td>04:00</td><td>Alla filer på servrarna krypteras. På skärmarna står ett krav på betalning.</td><td>Nå målet: utpressa</td></tr>
+  </table>
+  <p>Det sista steget är <strong>ransomware</strong>: skadlig kod som krypterar filer och kräver lösen för nyckeln. Idag stjäl nästan alla ransomware-grupper data <em>först</em>. Då kan de hota med att publicera den även om offret har backup. Det kallas <strong>dubbel utpressning</strong>.</p>
+  <p>Lägg märke till två saker. För det första: angriparen behövde aldrig något avancerat. En öppen dörr, ett svagt lösenord och ett nät där allt når allt räckte. För det andra: det fanns många tillfällen att upptäcka angreppet, men ingen tittade. Du kommer att följa en nästan likadan natt i loggar i lektion 11.</p>
+
+  <h3>Andra vägar in</h3>
+  <ul>
+    <li><strong>Nätfiske</strong> (<em>phishing</em>): ett mejl som lurar mottagaren att klicka på en länk eller öppna en fil. Då behöver angriparen ingen öppen dörr. Användaren öppnar den inifrån.</li>
+    <li><strong>MITM</strong> (<em>man-in-the-middle</em>): angriparen placerar sig mellan två parter som pratar med varandra och kan läsa eller ändra det som skickas, som en falsk brevbärare. Fungerar bäst när trafiken går i klartext. Lektion 2 och 3 visar hur.</li>
+    <li><strong>DDoS</strong> (<em>distributed denial of service</em>): tusentals datorer skickar trafik samtidigt mot en tjänst tills den inte orkar svara. Som om tusen personer ställde sig i kön till kassan utan att handla. Ingenting stjäls, men ingen riktig kund kommer fram.</li>
+    <li><strong>Leverantörskedjan</strong>: angriparen tar sig in via någon som företaget litar på, till exempel en konsult eller ett program som uppdateras automatiskt.</li>
+  </ul>
+
+  <h3>Vad är det som skadas?</h3>
+  <p>Säkerhetsfolk delar upp skadan i tre delar, <strong>CIA</strong>:</p>
+  <ul>
+    <li><strong>Konfidentialitet</strong>: bara rätt personer kan läsa. Skadas när data stjäls eller avlyssnas.</li>
+    <li><strong>Integritet</strong>: data är korrekt och oförändrad. Skadas när någon ändrar en order eller ett kontonummer.</li>
+    <li><strong>Tillgänglighet</strong>: systemen fungerar när de behövs. Skadas av DDoS och ransomware.</li>
+  </ul>
+  <p>(Ordet <em>integritet</em> betyder alltså något annat här än i vardagsspråk, där det oftast handlar om privatliv.)</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Gå tillbaka till natten i tabellen ovan. Vid vilken tidpunkt skadas C, och vid vilken skadas A?
+    <details><summary>VISA ETT SVAR</summary>C skadas 03:00, när kundregister och lönelistor kopieras ut. A skadas 04:00, när filerna krypteras och lagret står still. Dubbel utpressning slår alltså mot två av tre. Hade angriparen dessutom ändrat i ordrar innan krypteringen hade I också skadats.</details>
+  </div>
+
+  <!-- ===================================================== 4 -->
+  <h2 id="k4">// 4. VARFÖR ETT SKYDD ALDRIG RÄCKER</h2>
+  <p>Tänk på hur ett museum skyddar en dyrbar tavla. Det finns ett staket runt huset, lås på dörrarna, larm i fönstren, kameror i salarna, en väktare som går runt, en glasmonter runt tavlan och en försäkring om allt annat misslyckas. Inget av skydden är perfekt. Men den som vill stjäla tavlan måste ta sig förbi <em>alla</em>, och varje lager ger en ny chans att bli upptäckt.</p>
+  <p>Det kallas <strong>försvar på djupet</strong>. I ett nätverk ser lagren ut ungefär så här. Du behöver inte kunna verktygen ännu. Det här är en karta över kursen:</p>
+  <table>
+    <tr><th>Lager</th><th>På museet</th><th>I nätverket</th><th>Möter du</th></tr>
+    <tr><td>Människor och rutiner</td><td>Personal som vet vad de ska göra</td><td>Utbildning, rutiner för konton och lösenord</td><td>Hela kursen</td></tr>
+    <tr><td>Perimeter</td><td>Staket och lås</td><td><strong>Brandvägg</strong>, VPN, e-postfilter</td><td>Vecka 3–4</td></tr>
+    <tr><td>Nätverket inuti</td><td>Låsta dörrar mellan salarna</td><td><strong>Segmentering</strong>: nätet delas i zoner, ofta med <strong>VLAN</strong>, så att en smittad dator inte når allt</td><td>Vecka 2–3</td></tr>
+    <tr><td>Upptäckt</td><td>Larm och kameror</td><td><strong>IDS/IPS</strong>: system som känner igen angrepp i trafiken och larmar eller stoppar. Loggar som någon läser.</td><td>Vecka 4, 6</td></tr>
+    <tr><td>Datorerna</td><td>Monter runt tavlan</td><td>Uppdateringar, <strong>antivirus</strong> och <strong>EDR</strong>, som bevakar vad program gör på datorn</td><td>Vecka 5</td></tr>
+    <tr><td>Applikationer</td><td>Kontroll vid kassan</td><td>Säker kod, <strong>WAF</strong> (en brandvägg specialiserad på webbtrafik)</td><td>Vecka 5</td></tr>
+    <tr><td>Data</td><td>Försäkring och kopia</td><td>Kryptering, <strong>backup</strong> som angriparen inte kan nå</td><td>Vecka 3, 5</td></tr>
+  </table>
+  <p>Ett annat sätt att tänka på samma sak är <strong>förebygg → upptäck → agera</strong>. Museets lås förebygger, larmet upptäcker och väktaren agerar. Ett larm som tjuter i ett tomt hus hjälper inte. Lika lite hjälper en IT-logg som ingen läser. Hos Nordvik finns det mesta av förebygg-delen i någon form, men nästan ingenting av upptäck och agera.</p>
+
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Vi har en brandvägg, så vi är skyddade."</strong> Brandväggen släpper igenom det den är inställd att släppa igenom. Hos Nordvik släpper den in RDP från hela internet, och den gör det helt korrekt. Den stoppar inte heller ett mejl som en anställd klickar på, eller en anställd som tar med sig data. En brandvägg är ett lager, inte hela försvaret.
+  </div>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Välj angreppet "ransomware via RDP" från kapitel 3. Nämn två olika lager som vart och ett hade kunnat stoppa eller begränsa det.
+    <details><summary>VISA ETT SVAR</summary>Perimeter: stäng RDP mot internet, eller kräv VPN med engångskod. Nätverket inuti: segmentering, så att angriparen inte når filservern från erp01. Upptäckt: larm på hundratals misslyckade inloggningar. Data: backup som inte går att nå från servrarna, så att lagret kan vara igång igen på timmar i stället för veckor. Vilka två du valde spelar mindre roll. Poängen är att de inte beror på varandra: om ett lager faller står nästa kvar.</details>
+  </div>
+
+  <!-- ===================================================== 5 -->
+  <h2 id="k5">// 5. RISK I SIFFROR</h2>
+  <p>Ett företag har aldrig tid och pengar att åtgärda allt på en gång. Därför behöver man prioritera, och det är vad riskbedömning är till för. Den enklaste formen är att bedöma två saker på en skala från 1 till 5 och multiplicera dem:</p>
+<pre>risk = sannolikhet (1–5) × konsekvens (1–5)        →  1–25</pre>
+  <p>Ta två exempel hos Nordvik:</p>
+  <table>
+    <tr><th>Risk</th><th>Sannolikhet</th><th>Konsekvens</th><th>Risk</th></tr>
+    <tr><td>Någon gissar lösenordet till RDP på erp01 och startar ransomware</td><td>5. Porten är öppen mot hela internet och söks igenom dagligen.</td><td>5. Lagret står still.</td><td><strong>25</strong></td></tr>
+    <tr><td>En besökare kopplar upp sig på gästnätet och surfar på olämpliga sidor</td><td>3. Händer säkert ibland.</td><td>1. Lite pinsamt, ingen skada på verksamheten.</td><td><strong>3</strong></td></tr>
+  </table>
+  <p>Två saker är viktiga att förstå:</p>
+  <ul>
+    <li><strong>Konsekvensen beror på verksamheten.</strong> Ett stopp i ERP-systemet är katastrof för ett lagerföretag, men skulle vara ett mindre problem för ett företag som mest jobbar i e-post. Samma tekniska fel kan alltså ha olika risk hos olika företag.</li>
+    <li><strong>Siffran är en bedömning, inte ett mått.</strong> Två personer kommer att sätta olika siffror på samma risk. Det är inget fel. Det värdefulla är <em>motiveringen</em>: varför tror du att sannolikheten är 5? Skriv alltid ner den. Då kan någon annan förstå och ifrågasätta din bedömning.</li>
+  </ul>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Gästnätet hos Nordvik är ihopkopplat med kontorsnätet. Vad händer med riskpoängen för "besökare på gästnätet" om man räknar med det?
+    <details><summary>VISA ETT SVAR</summary>Konsekvensen stiger kraftigt. Besökaren hamnar på samma nät som de anställdas datorer och kan nå servrarna. Det är inte längre en fråga om pinsam surfning utan om en obehörig på insidan. En rimlig bedömning är S 4 × K 4 = 16. Samma "hot" fick alltså helt annan risk när en <em>sårbarhet</em> kom till. Det är därför kapitel 1 håller isär orden.</details>
+  </div>
+
+  <!-- ===================================================== 6 -->
+  <h2 id="k6">// 6. ETT GEMENSAMT SPRÅK: ATT&amp;CK</h2>
+  <p>När en läkare skriver en diagnos använder hen en kod som alla andra läkare förstår, oavsett sjukhus eller land. Säkerhetsbranschen har något liknande för hur angripare arbetar: <strong>MITRE ATT&amp;CK</strong>, en öppen och gratis kunskapsbas byggd på riktiga angrepp.</p>
+  <p>ATT&amp;CK delar upp angrepp i två nivåer:</p>
+  <ul>
+    <li><strong>Taktik</strong>: <em>varför</em>, alltså vad angriparen vill uppnå i just det steget. Till exempel <em>Initial Access</em> (ta sig in) eller <em>Exfiltration</em> (få ut data). Stegen i kapitel 3 motsvarar ungefär taktikerna.</li>
+    <li><strong>Teknik</strong>: <em>hur</em> det görs. Varje teknik har ett nummer. Ta sig in via en exponerad fjärrtjänst som RDP heter <code>T1133</code> <em>External Remote Services</em>.</li>
+  </ul>
+  <p>För varje teknik beskriver ATT&amp;CK hur den kan upptäckas och förhindras. Det gör kunskapsbasen användbar för försvarare. Om du vet att ett angrepp brukar använda T1133 vet du också var du ska titta. I den här kursen kommer du att märka ut teknikerna i nästan varje labb, och på sista lektionen samlar vi alla du har sett.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Är "nätfiske" en taktik eller en teknik? Och vilken taktik hör den i så fall till?
+    <details><summary>VISA ETT SVAR</summary>En teknik, <code>T1566</code> <em>Phishing</em>. Den hör till taktiken <em>Initial Access</em>: det är ett <em>sätt</em> att ta sig in. Samma taktik kan nås med många tekniker, till exempel nätfiske, en exponerad RDP-port eller ett sårbart webbformulär.</details>
+  </div>
+
+  <!-- ===================================================== TEST -->
+  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <p>Svara utan att titta tillbaka. Det gör inget om du inte kan allt. Det du missar vet du nu att du ska lyssna efter på lektionen.</p>
+  <div class="panel">
+    <p>1. En server har en känd programbugg som ingen har rättat. Är det ett hot, en sårbarhet eller en risk?</p>
+    <details><summary>VISA SVAR</summary>En sårbarhet. Hotet är den som kan utnyttja buggen, och risken är hur troligt det är och hur illa det vore.</details>
+    <p>2. Vad betyder det att en tjänst är "exponerad", och varför är det farligt?</p>
+    <details><summary>VISA SVAR</summary>Att den går att nå från internet. Hela världen kan hitta den och försöka ta sig in, automatiskt och dygnet runt.</details>
+    <p>3. Vad är dubbel utpressning?</p>
+    <details><summary>VISA SVAR</summary>Angriparen stjäl data innan den krypteras, och hotar att publicera den. Backup räcker då inte, eftersom datan redan har läckt.</details>
+    <p>4. Varför räcker det inte med ett mycket bra skydd i stället för flera medelbra?</p>
+    <details><summary>VISA SVAR</summary>Inget skydd är perfekt, och ett enda skydd har bara ett sätt att misslyckas på. Med flera oberoende lager måste angriparen ta sig förbi alla, och varje lager ger en chans att upptäcka angreppet.</details>
+    <p>5. Två grupper ger samma risk 12 och 20. Vem har rätt?</p>
+    <details><summary>VISA SVAR</summary>Kanske båda. Riskbedömning är en bedömning. Det som avgör är motiveringen och antagandena bakom siffrorna, och därför ska de alltid skrivas ner.</details>
+  </div>
+
+  <h2>// KLAR?</h2>
+  <div class="panel check" data-check="b01">
+    <label><input type="checkbox"> Jag har läst alla sex kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag har gjort självtestet</label>
+    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+  </div>
+
+  <h2>// VILL DU VETA MER?</h2>
+  <ul>
+    <li><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK</a>: klicka på <code>T1133</code> och läs avsnitten <em>Mitigations</em> och <em>Detection</em>.</li>
+    <li><a href="foretaget.html">Nordvik Logistik AB</a>: scenariot som hela kursen bygger på. Läs det gärna redan nu.</li>
+  </ul>
+
+  <a class="next" href="lektion01.html">LEKTION 1 → Hotbild &amp; attacker</a>
+
+  <footer>BAALSTORM LABS // Background 01 · Threats · Risk · Attack surface</footer>
+</main>
+<script>
+document.querySelectorAll("[data-check]").forEach(box => {
+  const key = "netsec-" + box.dataset.check;
+  const saved = JSON.parse(localStorage.getItem(key) || "[]");
+  box.querySelectorAll("input").forEach((cb, i) => {
+    cb.checked = !!saved[i];
+    cb.addEventListener("change", () => localStorage.setItem(key, JSON.stringify([...box.querySelectorAll("input")].map(x => x.checked))));
+  });
+});
+</script>
+</body>
+</html>
