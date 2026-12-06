@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,16 +50,17 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · LÄS FÖRE LEKTION 12</div>
   <h1><span class="tag">BAKGRUND</span>Kursen som en helhet</h1>
-  <div class="status">läsning · ca 25 min · repetition av bakgrund 1–11<span class="cursor">_</span></div>
-  <p>Lektion 12 är en repetitionsdag med provtenta. Den här texten är inte ny teori. Den hjälper dig att se hur de elva lektionerna hänger ihop, att förstå vad en tentafråga egentligen ber om, och att få en första bild av hur nästa kurs bygger vidare. Läs den gärna med dina anteckningar bredvid.</p>
+  <div class="status">läsning · ca 60 min · repetition av bakgrund 1–11<span class="cursor">_</span></div>
+  <p>Lektion 12 är en repetitionsdag med provtenta. Den här texten är inte ny teori. Den hjälper dig att se hur de elva lektionerna hänger ihop, att förstå vad en tentafråga egentligen ber om, och att få en första bild av hur nästa kurs bygger vidare. Läs den gärna med dina anteckningar bredvid. Avsnittet ORD FRÅN HELA KURSEN samlar de viktigaste orden från alla elva bakgrundstexter, med hänvisning till var de förklaras. Använd det som en checklista inför tentan.</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
   <h2>// NÄR DU HAR LÄST KAN DU</h2>
   <ul>
     <li>beskriva kursen som en sammanhängande berättelse om försvar på djupet</li>
+    <li>förklara vad som examineras i tentan (A) och i rapporten (B)</li>
     <li>förklara vad verben i kursmålen (redogöra, beskriva, analysera) kräver av ett svar</li>
     <li>bygga upp ett svar som går från godkänt till fördjupat</li>
     <li>förklara vad red team, blue team och purple team gör</li>
@@ -65,10 +69,13 @@
   <div class="panel toc">
     <a href="#k1">1. En berättelse i elva delar</a><br>
     <a href="#k2">2. Tre trådar genom kursen</a><br>
-    <a href="#k3">3. Vad frågan egentligen ber om</a><br>
-    <a href="#k4">4. Från G till VG</a><br>
-    <a href="#k5">5. Uppgift B: belägg, inte påståenden</a><br>
-    <a href="#k6">6. Nästa steg: rött, blått och lila</a><br>
+    <a href="#k3">3. Vad examineras var?</a><br>
+    <a href="#k4">4. Vad frågan egentligen ber om</a><br>
+    <a href="#k5">5. Från G till VG</a><br>
+    <a href="#k6">6. Uppgift B: belägg, inte påståenden</a><br>
+    <a href="#k7">7. Nästa steg: rött, blått och lila</a><br>
+    <a href="#ord">Ord från hela kursen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
@@ -99,7 +106,34 @@
     <details><summary>VISA ETT SVAR (TRÅD 3)</summary>Vecka 4: Suricata-reglerna hittade beaconingen i 2B, men bara för att reglerna skrevs efter att vi visste vad vi letade efter. Zeek-loggarna hittade beaconing med metadata. Vecka 5: VirusTotal gav ingen träff på en okänd hash, men en EDR hade sett kedjan outlook → skript → BITS. WAF:en stoppade de vanliga angreppen men kunde luras. Vecka 6: ingen enskild logg avslöjade jlind, men korrelationen gjorde det.</details>
   </div>
 
-  <h2 id="k3">// 3. VAD FRÅGAN EGENTLIGEN BER OM</h2>
+  <h2 id="k3">// 3. VAD EXAMINERAS VAR?</h2>
+  <p>Kursen har två examinationer, och de prövar olika saker:</p>
+  <table>
+    <tr><th></th><th>A: tentan</th><th>B: rapporten om Nordvik</th></tr>
+    <tr><td>Prövar</td><td>Kunskapsmålen: vad du vet och förstår</td><td>Färdigheterna och självständigt utredningsarbete: vad du kan göra</td></tr>
+    <tr><td>Form</td><td>Salstentamen på papper, utan hjälpmedel</td><td>Skriftlig rapport med belägg från labbmiljön</td></tr>
+  </table>
+  <p>Kursmålen säger att du ska kunna:</p>
+  <ul>
+    <li>redogöra för IDS/IPS och kryptering</li>
+    <li>beskriva skydd: brandväggar, antivirus, härdning</li>
+    <li>analysera och utvärdera nätverk</li>
+    <li>föreslå och vidta åtgärder</li>
+    <li>utarbeta modifikationer av säkerhetsprotokoll</li>
+    <li>självständigt utreda</li>
+  </ul>
+  <p>De två första prövas främst i tentan, resten i rapporten. Protokollmodifikationen (träning 7A) och självständigheten har bara kriterier för G. De officiella bedömningskriterierna finns på kurshemsidan, och det är dem som gäller.</p>
+
+  <h3>Provtentan</h3>
+  <p>På eftermiddagen skriver du en provtenta på 90 minuter, på papper och utan hjälpmedel. Den visar typen av frågor:</p>
+  <table>
+    <tr><th>Del</th><th>Frågor</th><th>Poäng</th></tr>
+    <tr><td>Del A: grundläggande</td><td>10 korta frågor</td><td>2 poäng var</td></tr>
+    <tr><td>Del B: fördjupning</td><td>3 längre frågor</td><td>10 poäng var</td></tr>
+  </table>
+  <p>Facit finns i träning 12A. Läraren säger på lektionen om den riktiga tentan har ett annat upplägg.</p>
+
+  <h2 id="k4">// 4. VAD FRÅGAN EGENTLIGEN BER OM</h2>
   <p>Kursplanen använder några verb som säger vad du ska kunna. De är också nycklar till hur en tentafråga ska besvaras:</p>
   <table>
     <tr><th>Verb</th><th>Betyder</th><th>Ett svar innehåller</th></tr>
@@ -111,7 +145,7 @@
   </table>
   <p>En vanlig miss är att svara på en annan fråga än den som ställs. "Vad är <em>skillnaden</em> mellan IDS och IPS?" kräver att du säger något om <em>båda</em>. Ett svar som bara förklarar IDS, hur bra det än är, svarar på halva frågan.</p>
 
-  <h2 id="k4">// 4. FRÅN G TILL VG</h2>
+  <h2 id="k5">// 5. FRÅN G TILL VG</h2>
   <p>För G ska du kunna <em>redogöra för</em> och <em>beskriva</em>. För VG ska du göra det <em>fördjupat</em> och <em>utförligt</em>. Det låter vagt, men i praktiken finns fyra sätt att fördjupa ett svar. Lägg till dem ett i taget:</p>
   <ol>
     <li><strong>Förklara varför.</strong> Inte bara att en stateful brandvägg släpper igenom svar, utan varför: den har en tabell över startade anslutningar.</li>
@@ -130,21 +164,104 @@
     <details><summary>VISA ETT EXEMPEL</summary>G: Ett antivirusprogram letar efter skadlig kod i filer genom att jämföra dem med kända signaturer och mönster. Hittar det något kan filen stoppas eller tas bort. Varför: signaturer är snabba och exakta, men en ny eller ändrad fil får en ny hash. Jämför: en EDR larmar på beteende i stället och kan därför hitta okänd kod. Exempel: avtal A i lektion 10 gav noll träffar i VirusTotal, vilket bara betydde att filen var okänd. Begränsning: filfri kod som använder PowerShell syns inte för ett antivirus. Många tycker att begränsningen är svårast, men det är ofta den som visar djupast förståelse.</details>
   </div>
 
-  <h2 id="k5">// 5. UPPGIFT B: BELÄGG, INTE PÅSTÅENDEN</h2>
+  <p>Samma fyra steg på en fråga som många tycker är svår, "Vad är skillnaden mellan IDS och IPS?": G-svaret är två meningar om att ett IDS larmar och en IPS stoppar. Ett VG-svar förklarar också <em>varför</em>: IDS:et sitter vid sidan av via SPAN och IPS:en i flödet (inline). Det <em>jämför</em> konsekvenserna av ett falsklarm i de två. Det ger ett <em>exempel</em>, som funktionen Block Offenders i Suricata i pfSense från träning 8B. Och det visar en <em>begränsning</em>: ingen av dem ser innehållet i krypterad trafik.</p>
+
+  <h2 id="k6">// 6. UPPGIFT B: BELÄGG, INTE PÅSTÅENDEN</h2>
   <p>I uppgift B är skillnaden mellan ett svagt och ett starkt arbete ofta en enda sak: <strong>belägg</strong>. "Nordvik har dålig säkerhet på switchen" är ett påstående. "I switchkonfigurationen i mitt Nordvik-paket står <code>snmp-server community … RW</code>, vilket ger den som känner till strängen skrivrätt till switchen" är ett belägg. Det visar var du såg det, vad det betyder och varför det spelar roll.</p>
   <p>Samma tanke gäller åtgärder. "Jag har stängt av Telnet" är ett påstående. En skärmbild där en skanning visar att port 23 inte svarar, och att SSH fungerar, är ett belägg. Det var därför lektion 7 lade så stor vikt vid steget <em>verifiera</em>.</p>
+  <p>Rapporten ska visa fyra saker, en för varje mål:</p>
+  <table>
+    <tr><th>Mål</th><th>Det ska synas</th></tr>
+    <tr><td>Analysera och utvärdera</td><td>Fynd med belägg: pcap, loggar, konfiguration</td></tr>
+    <tr><td>Föreslå och vidta åtgärder</td><td>Prioriterat, motiverat, och genomfört i labbet. "Vidta" betyder att du visar åtgärder som du faktiskt har genomfört i labbmiljön, inte bara föreslagit.</td></tr>
+    <tr><td>Modifiera säkerhetsprotokoll</td><td>Protokollbytet från träning 7A, med de fyra stegen (bakgrund 7)</td></tr>
+    <tr><td>Självständigt utreda</td><td>Egna undersökningar och slutsatser, med källor</td></tr>
+  </table>
   <p>Använd checklistan i 12A innan du lämnar in, och läs rapporten en sista gång med VD:ns ögon. Förstår någon som inte är tekniker sammanfattningen på en minut?</p>
 
-  <h2 id="k6">// 6. NÄSTA STEG: RÖTT, BLÅTT OCH LILA</h2>
+  <h2 id="k7">// 7. NÄSTA STEG: RÖTT, BLÅTT OCH LILA</h2>
   <p>I nästa kurs, Avancerad nätverkssäkerhet, arbetar du i en <strong>cyber range</strong>: en hel IT-miljö byggd för övning, där angrepp sker på riktigt men i en kontrollerad miljö. Där möts två roller som du har sett skymtar av här:</p>
   <ul>
     <li><strong>Red team</strong> agerar angripare. De genomför kända tekniker, till exempel lösenordssprejning (<code>T1110.003</code>), för att se om försvaret håller.</li>
     <li><strong>Blue team</strong> försvarar. De övervakar, upptäcker, utreder och agerar, precis som du gjorde i lektion 8 och 11.</li>
     <li><strong>Purple team</strong> är när de två arbetar tillsammans i stället för mot varandra. Rött gör en teknik, blått kontrollerar: syntes det, i vilken logg, kom det ett larm? Sedan förbättrar de detektionen och provar igen.</li>
   </ul>
-  <p>ATT&amp;CK-numren som du har märkt ut genom hela kursen är det gemensamma språket mellan dem. På lektionen samlar du alla tekniker du har sett och färgar dem efter om Nordvik hade upptäckt dem. Det blir en karta över vad du kan, och vad som återstår.</p>
+  <p>ATT&amp;CK-numren som du har märkt ut genom hela kursen är det gemensamma språket mellan dem. På lektionen samlar du alla tekniker du har sett och färgar dem efter om Nordvik hade upptäckt dem. Det blir en karta över vad du kan, och vad som återstår. Kursen har visat dig minst åtta ATT&amp;CK-tekniker. Hur många hade Nordvik upptäckt?</p>
+  <p>Ett verktyg som gör purple teaming enklare är <strong>Atomic Red Team</strong>: en fri samling små, färdiga tester, ett eller flera per ATT&amp;CK-teknik. Med dem kan rött köra exakt samma teknik om och om igen, medan blått justerar sina regler tills den syns.</p>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="ord">// ORD FRÅN HELA KURSEN</h2>
+  <p>De viktigaste orden från alla bakgrundstexter, i bokstavsordning, med numret på den bakgrund där de förklaras. Kan du förklara ordet med en egen mening? Bra. Kan du inte det? Läs om den bakgrunden.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>802.1X</td><td>Kontroll av vem som släpps in i nätet via switch eller Wi-Fi. (11)</td></tr>
+    <tr><td>AAA</td><td>Authentication, authorization, accounting. (4)</td></tr>
+    <tr><td>ACL</td><td>Lista med regler i switch eller router. Stateless. (4, 5)</td></tr>
+    <tr><td>AES</td><td>Den vanligaste symmetriska krypteringen. (6)</td></tr>
+    <tr><td>ARP-spoofing</td><td>Falska ARP-svar som gör angriparen till mellanhand. (3)</td></tr>
+    <tr><td>ATT&amp;CK</td><td>MITRE:s katalog över angriparnas tekniker. (1)</td></tr>
+    <tr><td>base rate fallacy</td><td>Att glömma hur sällsynt det man letar efter är. (8)</td></tr>
+    <tr><td>beaconing</td><td>Skadlig kod som kontaktar sin server med jämna mellanrum. (8)</td></tr>
+    <tr><td>C2</td><td>Angriparens server som skadlig kod hämtar order från. (5)</td></tr>
+    <tr><td>CA</td><td>Certifikatutfärdare. (6)</td></tr>
+    <tr><td>canary</td><td>Snubbeltråd som larmar när någon rör den. (11)</td></tr>
+    <tr><td>CIA</td><td>Konfidentialitet, integritet, tillgänglighet. (1)</td></tr>
+    <tr><td>DAI</td><td>Dynamic ARP Inspection. Stoppar falska ARP-svar. (3)</td></tr>
+    <tr><td>DHCP snooping</td><td>Switchen släpper bara DHCP-svar från betrodda portar. (3)</td></tr>
+    <tr><td>DMZ</td><td>Egen zon för servrar som nås från internet. (4)</td></tr>
+    <tr><td>DNS-tunnling</td><td>Data smugglas i DNS-uppslag. (10)</td></tr>
+    <tr><td>DNSSEC</td><td>Signerade DNS-svar. (7)</td></tr>
+    <tr><td>DoS / DDoS</td><td>Angrepp mot tillgänglighet, från en eller många källor. (5)</td></tr>
+    <tr><td>EDR</td><td>Övervakar beteende på datorer. (10)</td></tr>
+    <tr><td>egress</td><td>Utgående trafik, och filtreringen av den. (5)</td></tr>
+    <tr><td>forward secrecy</td><td>Stulna nycklar kan inte dekryptera gammal trafik. (6)</td></tr>
+    <tr><td>försvar på djupet</td><td>Flera lager av skydd. (1)</td></tr>
+    <tr><td>hash</td><td>Fingeravtryck som inte kan vändas. (6)</td></tr>
+    <tr><td>IDS / IPS</td><td>Larmar respektive larmar och stoppar. (8)</td></tr>
+    <tr><td>IOC</td><td>Spår av ett angrepp: hash, adress, domän. (10, 11)</td></tr>
+    <tr><td>lateral movement</td><td>Att röra sig i sidled från system till system. (4)</td></tr>
+    <tr><td>metadata</td><td>Data om datan: vem, när, hur mycket. (2, 6, 8)</td></tr>
+    <tr><td>MFA</td><td>Inloggning med mer än lösenord. (1, 7)</td></tr>
+    <tr><td>MITM</td><td>Man-in-the-middle: angriparen står mellan två parter. (3)</td></tr>
+    <tr><td>NAT</td><td>Många interna adresser delar en publik. Inget skydd. (5)</td></tr>
+    <tr><td>NDR</td><td>Detektion med metadata och mönster. (8)</td></tr>
+    <tr><td>NGFW</td><td>Brandvägg som känner igen program och användare. (5)</td></tr>
+    <tr><td>NTP</td><td>Synkar klockor. Grunden för varje tidslinje. (4, 11)</td></tr>
+    <tr><td>OWASP Top 10</td><td>De vanligaste riskerna i webbapplikationer. (9)</td></tr>
+    <tr><td>parametriserad fråga</td><td>Rätt skydd mot SQL-injektion. (9)</td></tr>
+    <tr><td>PKI</td><td>Systemet av CA:er, certifikat och förtroende. (6)</td></tr>
+    <tr><td>port security</td><td>Begränsar vilka MAC-adresser en switchport tar emot. (3)</td></tr>
+    <tr><td>RADIUS</td><td>Protokoll mellan nätverksutrustning och inloggningsserver. (4, 11)</td></tr>
+    <tr><td>regelordning</td><td>Första träffen vinner. Specifikt först. (5)</td></tr>
+    <tr><td>risk</td><td>Sannolikhet gånger konsekvens. (1)</td></tr>
+    <tr><td>segmentering</td><td>Att dela nätet i zoner med regler emellan. (4)</td></tr>
+    <tr><td>SIEM</td><td>Samlar och korrelerar loggar. (1, 11)</td></tr>
+    <tr><td>skuggad regel</td><td>Regel som aldrig kan matcha. (5)</td></tr>
+    <tr><td>SNI</td><td>Servernamnet som syns i TLS Client Hello. (2, 6)</td></tr>
+    <tr><td>SPAN</td><td>Switchport som får en kopia av trafiken. (2, 8)</td></tr>
+    <tr><td>SQL-injektion</td><td>Indata som ändrar en databasfråga. (9)</td></tr>
+    <tr><td>stateful</td><td>Brandvägg som minns anslutningar. (5)</td></tr>
+    <tr><td>TLS</td><td>Protokollet bakom HTTPS. (2, 6)</td></tr>
+    <tr><td>TTP</td><td>Hur angriparen arbetar. Högst i Pyramid of Pain. (11)</td></tr>
+    <tr><td>VLAN hopping</td><td>Att ta sig till ett annat VLAN via DTP eller dubbla taggar. (3)</td></tr>
+    <tr><td>VPN</td><td>Krypterad tunnel. Skyddar vägen, inte ändpunkterna. (7)</td></tr>
+    <tr><td>WAF</td><td>Granskar webbförfrågningar. Köper tid. (9)</td></tr>
+    <tr><td>XSS</td><td>Angriparens skript körs i offrets webbläsare. (9)</td></tr>
+    <tr><td>zero trust / ZTNA</td><td>Lita inte på nätet. Åtkomst per applikation. (7)</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>Så repeterar du effektivt</h3>
+  <p>Forskningen om inlärning är ganska enig på en punkt: att läsa om texten känns produktivt men ger lite. Det som ger mest är att <em>försöka komma ihåg</em> utan att titta, och sedan kontrollera. Det kallas <em>retrieval practice</em>. Täck över högerkolumnen i ordlistan ovan och förklara orden själv. Gör självtesten i alla bakgrundstexter igen. Sprid ut repetitionen över flera dagar i stället för en lång kväll. Det som var svårt att komma ihåg är det som fastnar bäst när du väl kommer ihåg det.</p>
+
+  <h3>Detection engineering</h3>
+  <p>När purple team-arbetet blir en del av vardagen kallas det ofta <em>detection engineering</em>: att skriva, testa och underhålla detektionsregler som kod. Varje regel har en beskrivning, en koppling till en ATT&amp;CK-teknik, ett test som bevisar att den larmar, och en ägare. Det är samma tanke som regelbasens hygien i bakgrund 5, men för larm i stället för brandväggsregler.</p>
+
+  <h3>Från kurs till yrke</h3>
+  <p>De roller du har provat på i kursen finns som riktiga jobb: analytiker på ett SOC (<em>security operations center</em>) som läser larm dygnet runt, incidenthanterare, penetrationstestare som är röda på uppdrag, och nätverkstekniker med säkerhetsansvar. Gemensamt för dem alla är det kursen har tränat mest: att resonera från belägg, och att skriva så att andra förstår.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Nämn de tre delarna i förebygg, upptäck och agera, med ett verktyg från kursen för varje.</p>
     <details><summary>VISA SVAR</summary>Till exempel förebygg: brandvägg eller segmentering. Upptäck: IDS, Zeek eller canary. Agera: incidenthantering, EDR som isolerar en dator.</details>
@@ -156,6 +273,16 @@
     <details><summary>VISA SVAR</summary>Ett belägg visar var du såg något, till exempel en rad i en fil, ett paket eller en skärmbild, och vad det betyder. Ett påstående gör inte det.</details>
     <p>5. Vad gör ett purple team?</p>
     <details><summary>VISA SVAR</summary>Red team och blue team arbetar tillsammans: en teknik genomförs, man kontrollerar om den upptäcktes, förbättrar detektionen och provar igen.</details>
+    <p>6. Vad prövas i tentan (A) och vad i rapporten (B)?</p>
+    <details><summary>VISA SVAR</summary>Tentan prövar kunskapsmålen, till exempel att redogöra för IDS/IPS och kryptering. Rapporten prövar färdigheterna: analysera, föreslå och vidta åtgärder, modifiera protokoll och utreda självständigt.</details>
+    <p>7. Vad betyder "vidta åtgärder" i uppgift B?</p>
+    <details><summary>VISA SVAR</summary>Att du visar åtgärder som du faktiskt har genomfört i labbmiljön, med belägg, inte bara föreslår dem.</details>
+    <p>8. Ge ett exempel på tråden "tillfälligt och bara internt" från kursen.</p>
+    <details><summary>VISA SVAR</summary>RDP-portöppningen till erp01 som öppnades tillfälligt 2022 och fortfarande står öppen, eller klartextprotokoll som ansågs ofarliga eftersom de bara användes internt.</details>
+    <p>9. Fördjupa svaret "En VPN krypterar trafiken" med en begränsning.</p>
+    <details><summary>VISA SVAR</summary>Till exempel: den skyddar vägen men inte ändpunkterna, och den bestämmer inte vad användaren når när hen väl är inne. Därför behövs smala brandväggsregler, MFA eller ZTNA.</details>
+    <p>10. Vad är Atomic Red Team?</p>
+    <details><summary>VISA SVAR</summary>En fri samling små, färdiga tester per ATT&amp;CK-teknik, som gör det lätt att upprepa samma teknik i purple team-arbete.</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
@@ -164,11 +291,17 @@
     <li>Gå igenom KLAR FÖR IDAG-listorna på alla tolv lektionssidor. Det du inte kan bocka i är det du ska repetera.</li>
   </ul>
 
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
+
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b12">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
   <a class="next" href="lektion12.html">LEKTION 12 → Repetition</a>

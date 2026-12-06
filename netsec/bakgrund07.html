@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,10 +50,10 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 4 · LÄS FÖRE LEKTION 7</div>
   <h1><span class="tag">BAKGRUND</span>Säkra protokoll, tunnlar och tillit</h1>
-  <div class="status">läsning · ca 25 min · bygger på bakgrund 2 och 6<span class="cursor">_</span></div>
-  <p>I lektion 2 såg du lösenord flyga förbi i klartext, och i lektion 6 lärde du dig verktygen som kan stoppa det. Lektion 7 sätter ihop dem: hur ett säkert protokoll är byggt, hur man byter ut ett osäkert, och hur en VPN-tunnel fungerar. Den här texten ger dig tankeramarna, särskilt en fråga som lektionen återkommer till: <em>vem litar vi på, och varför?</em></p>
+  <div class="status">läsning · ca 60 min · bygger på bakgrund 2 och 6<span class="cursor">_</span></div>
+  <p>I lektion 2 såg du lösenord flyga förbi i klartext, och i lektion 6 lärde du dig verktygen som kan stoppa det. Lektion 7 sätter ihop dem: hur ett säkert protokoll är byggt, hur man byter ut ett osäkert, och hur en VPN-tunnel fungerar. Den här texten ger dig tankeramarna, särskilt en fråga som lektionen återkommer till: <em>vem litar vi på, och varför?</em> Den förklarar också orden som föreläsningen använder: known_hosts, SNMPv3, LDAPS, cacheförgiftning, DNSSEC, IPsec, IKE, ESP, WireGuard, split tunnel och ZTNA.</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
@@ -58,102 +61,225 @@
   <ul>
     <li>förklara de tre problem som ett säkert protokoll måste lösa</li>
     <li>förklara hur SSH vet att det pratar med rätt server, och varför nyckelinloggning är bättre än lösenord</li>
-    <li>förklara varför vanlig DNS är sårbar och vad DNSSEC och krypterad DNS löser</li>
+    <li>förklara SNMPv3:s säkerhetsnivåer och nämna säkra varianter av vanliga protokoll</li>
+    <li>förklara hur cacheförgiftning fungerar och vad DNSSEC och krypterad DNS löser</li>
     <li>beskriva hur man byter ut ett protokoll på ett kontrollerat sätt</li>
+    <li>jämföra IPsec, WireGuard och OpenVPN, och förklara full och split tunnel</li>
     <li>förklara vad en VPN skyddar, vad den inte skyddar, och tanken bakom zero trust</li>
   </ul>
 
   <div class="panel toc">
     <a href="#k1">1. Tre problem, tre lösningar</a><br>
     <a href="#k2">2. SSH: att känna igen ett ansikte</a><br>
-    <a href="#k3">3. DNS: en telefonkatalog utan stämplar</a><br>
-    <a href="#k4">4. Att byta protokoll utan att något går sönder</a><br>
-    <a href="#k5">5. VPN: en pansarbil på allmän väg</a><br>
-    <a href="#k6">6. Zero trust: passerkort vid varje dörr</a><br>
+    <a href="#k3">3. SNMPv3 och TLS överallt</a><br>
+    <a href="#k4">4. DNS: en telefonkatalog utan stämplar</a><br>
+    <a href="#k5">5. Att byta protokoll utan att något går sönder</a><br>
+    <a href="#k6">6. VPN: en pansarbil på allmän väg</a><br>
+    <a href="#k7">7. Tunneln skyddar vägen, inte ändpunkterna</a><br>
+    <a href="#k8">8. Zero trust: passerkort vid varje dörr</a><br>
+    <a href="#ord">Ord från föreläsningen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
   <h2 id="k1">// 1. TRE PROBLEM, TRE LÖSNINGAR</h2>
   <p>Varför är Telnet osäkert och SSH säkert? Det är inte för att SSH är "krypterat" och klart. Ett säkert protokoll måste lösa tre olika problem, och det räcker inte att lösa ett av dem:</p>
   <table>
-    <tr><th>Problem</th><th>Vad kan hända?</th><th>Lösning</th></tr>
-    <tr><td>Avlyssning</td><td>Någon läser lösenordet</td><td>Kryptering av all data</td></tr>
-    <tr><td>Fel motpart</td><td>Du pratar med en angripare som låtsas vara servern (man-in-the-middle, bakgrund 3)</td><td>Servern bevisar vem den är, med certifikat eller värdnyckel</td></tr>
-    <tr><td>Ändrad data</td><td>Någon ändrar ett kommando på vägen</td><td>Integritetskontroll av varje paket</td></tr>
+    <tr><th>Problem</th><th>Vad kan hända?</th><th>Lösning</th><th>Du såg det i</th></tr>
+    <tr><td>Avlyssning</td><td>Någon läser lösenordet</td><td>Kryptering av all data efter handskakningen</td><td>Lektion 2</td></tr>
+    <tr><td>Fel motpart</td><td>Du pratar med en angripare som låtsas vara servern (man-in-the-middle)</td><td>Servern bevisar vem den är, med certifikat (TLS) eller värdnyckel (SSH)</td><td>Lektion 3</td></tr>
+    <tr><td>Ändrad data</td><td>Någon ändrar ett kommando på vägen</td><td>Integritetskontroll av varje paket</td><td>Lektion 6</td></tr>
   </table>
+  <p>Telnet, FTP, HTTP och SNMPv2c löser inget av dem. SSH, TLS, SNMPv3 och IPsec löser alla tre.</p>
   <p>Det andra problemet glöms ofta. Kryptering utan att kontrollera motparten är som att viska en hemlighet i örat på en främling: ingen annan hör, men du vet inte vem du berättade det för.</p>
-  <p>Samma tre lösningar finns i många protokoll med "S" i namnet: HTTP<strong>S</strong>, LDAP<strong>S</strong>, IMAP<strong>S</strong>, <strong>S</strong>FTP. De flesta använder TLS, precis det du lärde dig i bakgrund 6. Ibland heter det <strong>STARTTLS</strong>: anslutningen börjar i klartext och "uppgraderas" till TLS. Det fungerar, men om en angripare kan ta bort uppgraderingen fortsätter allt i klartext. Därför bör klienten kräva TLS, inte bara erbjuda det.</p>
 
   <h2 id="k2">// 2. SSH: ATT KÄNNA IGEN ETT ANSIKTE</h2>
-  <p>SSH använder inga certifikat från en CA. I stället har varje server ett eget nyckelpar, en <strong>värdnyckel</strong>. Första gången du ansluter visar klienten serverns fingeravtryck och frågar om du litar på det. Säger du ja sparas det i filen <code>~/.ssh/known_hosts</code>.</p>
-  <p>Det fungerar som att träffa någon för första gången. Du kan inte veta säkert att det är rätt person, men nästa gång känner du igen ansiktet. Om ansiktet plötsligt är ett annat, om värdnyckeln har ändrats, varnar SSH stort och tydligt. Det kan betyda att servern har installerats om, men det kan också vara en angripare i mitten. Principen kallas <em>trust on first use</em>.</p>
+  <p>SSH har två sorters nycklar, en för servern och en för användaren. De löser olika problem.</p>
 
-  <h3>Nyckel i stället för lösenord</h3>
-  <p>Även användaren kan logga in med ett nyckelpar i stället för ett lösenord. Den publika nyckeln läggs på servern, och den privata stannar på din dator. Vid inloggning ber servern klienten bevisa att den har den privata nyckeln, genom att signera något (bakgrund 6). Den privata nyckeln skickas aldrig.</p>
-  <p>Det ger två stora vinster. Det finns inget lösenord att avlyssna, och det finns inget lösenord att gissa. När lösenordsinloggning stängs av blir alla de miljontals automatiska gissningsförsök som träffar varje SSH-server på internet helt verkningslösa. Det enda som behövs är att den privata nyckeln skyddas, gärna med en lösenfras.</p>
+  <h3>Värdnyckeln: bevisar att servern är rätt</h3>
+  <p>SSH använder inga certifikat från en CA. I stället har varje server ett eget nyckelpar, en <strong>värdnyckel</strong> (<em>host key</em>). Första gången du ansluter visar klienten serverns fingeravtryck och frågar om du litar på det. Säger du ja sparas det i filen <code>~/.ssh/known_hosts</code>.</p>
+  <p>Det fungerar som att träffa någon för första gången. Du kan inte veta säkert att det är rätt person, men nästa gång känner du igen ansiktet. Om ansiktet plötsligt är ett annat, om värdnyckeln har ändrats, varnar SSH stort och tydligt. Det kan betyda att servern har installerats om, men det kan också vara en angripare i mitten. Principen kallas <strong>trust on first use</strong> (TOFU). Den svaga punkten är just första gången: fingeravtrycket borde jämföras med ett som man vet är rätt, till exempel från den som installerade servern.</p>
+
+  <h3>Användarnyckeln: inget lösenord att fånga</h3>
+  <p>Även användaren kan logga in med ett nyckelpar i stället för ett lösenord. Den publika nyckeln läggs på servern, och den privata stannar på din dator. Vid inloggning ber servern klienten bevisa att den har den privata nyckeln, genom att signera något (bakgrund 6). Den privata nyckeln skickas aldrig. Så här går det till, och det gör du i labb 1:</p>
+<pre>  ssh-keygen -t ed25519      skapa ett nyckelpar på klienten (Kali)
+  ssh-copy-id elev@webb01    lägg den publika nyckeln på servern
+  PasswordAuthentication no  i /etc/ssh/sshd_config: stäng av lösenorden</pre>
+  <p><code>ed25519</code> är en modern algoritm med elliptiska kurvor (ECC, bakgrund 6). Det ger två stora vinster. Det finns inget lösenord att avlyssna, och det finns inget lösenord att gissa. När lösenordsinloggning stängs av blir alla de miljontals automatiska gissningsförsök som träffar varje SSH-server på internet helt verkningslösa. Du provar det själv med verktyget <strong>Hydra</strong>, som gissar lösenord automatiskt, i träning 7A. Det enda som behövs är att den privata nyckeln skyddas, gärna med en lösenfras.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     På lektionen ska du stänga av lösenordsinloggning på webb01. Sidan säger att du ska ha en SSH-session öppen medan du testar. Varför?
-    <details><summary>VISA ETT SVAR</summary>Om något är fel, till exempel att nyckeln inte fungerar, och du redan har stängt av lösenorden, kommer du inte in igen. En öppen session påverkas inte av ändringen, så du kan rätta felet. Det är en enkel form av återställningsplan, och du kommer att se samma tanke i kapitel 4.</details>
+    <details><summary>VISA ETT SVAR</summary>Om något är fel, till exempel att nyckeln inte fungerar, och du redan har stängt av lösenorden, kommer du inte in igen. En öppen session påverkas inte av ändringen, så du kan rätta felet. Det är en enkel form av återställningsplan, och du kommer att se samma tanke i kapitel 5.</details>
   </div>
 
-  <p>SNMP, som du såg i lektion 2, har fått samma behandling. <strong>SNMPv3</strong> har riktiga användare i stället för community-strängar och tre säkerhetsnivåer. Bara den högsta, <code>authPriv</code>, ger både autentisering och kryptering.</p>
+  <h2 id="k3">// 3. SNMPV3 OCH TLS ÖVERALLT</h2>
+  <p><strong>SNMP</strong> (<em>Simple Network Management Protocol</em>), som du såg i lektion 2, används för att övervaka och styra nätverksutrustning. I version 1 och 2c skyddas det bara av en <em>community-sträng</em>, ett slags lösenord som skickas i klartext. Nordviks core-sw01 har två: <code>public</code> för läsning och <code>nordvik-rw</code> för skrivning. Den som avlyssnar nätet och fångar den andra kan ändra switchens inställningar.</p>
+  <p><strong>SNMPv3</strong> har riktiga användare i stället för community-strängar, och tre säkerhetsnivåer:</p>
+  <table>
+    <tr><th>Nivå</th><th>Autentisering</th><th>Kryptering</th><th>Bedömning</th></tr>
+    <tr><td><code>noAuthNoPriv</code></td><td>Nej</td><td>Nej</td><td>Inte bättre än v2c</td></tr>
+    <tr><td><code>authNoPriv</code></td><td>Ja</td><td>Nej</td><td>Ingen kan låtsas, men alla kan läsa</td></tr>
+    <tr><td><code>authPriv</code></td><td>Ja</td><td>Ja</td><td>Den enda som löser alla tre problemen. Använd den.</td></tr>
+  </table>
+  <p>"Priv" står för <em>privacy</em>, alltså kryptering.</p>
 
-  <h2 id="k3">// 3. DNS: EN TELEFONKATALOG UTAN STÄMPLAR</h2>
+  <h3>TLS skyddar mer än webben</h3>
+  <p>Samma tre lösningar finns i många protokoll med "S" i namnet. De flesta använder TLS, precis det du lärde dig i bakgrund 6, med samma certifikat och samma problem:</p>
+  <table>
+    <tr><th>Osäkert</th><th>Säkert</th><th>Port</th><th>Används till</th></tr>
+    <tr><td>HTTP</td><td>HTTPS</td><td>443</td><td>Webb</td></tr>
+    <tr><td>LDAP</td><td>LDAPS</td><td>636</td><td>Frågor mot katalogen, till exempel AD på dc01</td></tr>
+    <tr><td>IMAP</td><td>IMAPS</td><td>993</td><td>Hämta e-post</td></tr>
+    <tr><td>SMTP</td><td>SMTP med STARTTLS</td><td>25 / 587</td><td>Skicka e-post</td></tr>
+    <tr><td>FTP</td><td>FTPS (TLS) eller SFTP (via SSH)</td><td>990 / 22</td><td>Överföra filer</td></tr>
+  </table>
+  <p><strong>STARTTLS</strong> betyder att anslutningen börjar i klartext och "uppgraderas" till TLS. Det fungerar, men om en angripare kan ta bort uppgraderingen fortsätter allt i klartext. Därför bör klienten kräva TLS, inte bara erbjuda det. Lägg också märke till att FTPS och SFTP är två olika saker: FTPS är gamla FTP inslaget i TLS, SFTP är filöverföring genom SSH.</p>
+
+  <h2 id="k4">// 4. DNS: EN TELEFONKATALOG UTAN STÄMPLAR</h2>
   <p>DNS är internets telefonkatalog (bakgrund 2), och den har ingen av de tre lösningarna: ingen kryptering, ingen kontroll av vem som svarar och ingen integritetskontroll. Det fungerar mest för att det är svårt att svara snabbare än den riktiga servern.</p>
   <p>En företags DNS-server, en <strong>resolver</strong>, frågar vidare ute på internet och sparar svaren en stund i sin <strong>cache</strong>, så att den slipper fråga igen. En angripare som lyckas lura resolvern att spara ett falskt svar, till exempel en falsk adress för banken, påverkar alla som frågar efter banken i timmar. Det kallas <strong>cacheförgiftning</strong>. Det är som att någon smyger in en falsk rad i växelns nummerlista: alla som ringer kopplas fel, och ingen märker något.</p>
-  <p>Det finns två olika lagningar, och de löser olika saker:</p>
-  <ul>
-    <li><strong>DNSSEC</strong> signerar svaren. Resolvern kan kontrollera att svaret kommer från den som äger domänen och inte har ändrats. Det är som att varje rad i katalogen har en stämpel. Det stoppar förfalskning men inte avlyssning.</li>
-    <li><strong>DoT och DoH</strong> (DNS över TLS eller HTTPS) krypterar uppslaget mellan din dator och resolvern. Det stoppar avlyssning på vägen, men inte att resolvern själv blir lurad.</li>
-  </ul>
-  <p>DNSSEC är ett bra exempel på det som uppgift B kallar en <em>modifiering av ett säkerhetsprotokoll</em>: samma gamla protokoll, men med signaturer tillagda.</p>
+  <p>Hur går det till? Varje DNS-fråga har ett nummer, ett <strong>transaktions-ID</strong> på 16 bitar, alltså ett av 65 536 möjliga. Resolvern godtar det första svaret som har rätt ID och kommer till rätt port. Angriparen skickar en störtflod av falska svar med olika ID, i hopp om att träffa rätt innan det riktiga svaret kommer:</p>
+<pre>  angriparen:  svar med ID 0001, 0002, 0003 …   bank.se = 203.0.113.66
+  resolvern:   första svaret med rätt ID vinner → sparas i cachen</pre>
+  <p>Sedan 2008 slumpar resolvrar också vilken källport frågan skickas från. Då måste angriparen gissa både ID och port, vilket gör angreppet mycket svårare. Men det är fortfarande gissning, inte en kontroll av äkthet. Det finns två riktiga lagningar, och de löser olika saker:</p>
+  <table>
+    <tr><th>Lösning</th><th>Vad den gör</th><th>Löser inte</th></tr>
+    <tr><td>Slumpad källport</td><td>Gör falska svar svårare att gissa</td><td>Ingen äkthetskontroll</td></tr>
+    <tr><td><strong>DNSSEC</strong></td><td>Signerar svaren. Resolvern kan kontrollera att svaret kommer från den som äger domänen och inte har ändrats. Som en stämpel på varje rad i katalogen.</td><td>Avlyssning: svaren är signerade, inte krypterade</td></tr>
+    <tr><td><strong>DoT / DoH</strong></td><td>Krypterar uppslaget mellan datorn och resolvern (bakgrund 6)</td><td>Fel längre upp i kedjan: resolvern själv kan fortfarande bli lurad</td></tr>
+  </table>
+  <p>DNSSEC är ett bra exempel på det som uppgift B kallar en <em>modifiering av ett säkerhetsprotokoll</em>: samma gamla protokoll, men med signaturer tillagda. Och kom ihåg baksidan med DoH från bakgrund 6: används den utan kontroll blir Nordviks DNS-övervakning blind. Det kommer tillbaka i lektion 10.</p>
 
-  <h2 id="k4">// 4. ATT BYTA PROTOKOLL UTAN ATT NÅGOT GÅR SÖNDER</h2>
+  <h2 id="k5">// 5. ATT BYTA PROTOKOLL UTAN ATT NÅGOT GÅR SÖNDER</h2>
   <p>Att veta att FTP ska bytas mot SFTP är den lätta delen. Det svåra är att göra det i ett företag där transportpartnern skickar filer varje natt, och där ingen vet exakt vilka system som använder FTP. Om bytet görs slarvigt står lagret still på måndag.</p>
-  <p>Därför följer man en fast arbetsgång, ungefär som en kirurg som går igenom en checklista före operationen:</p>
-<pre>  1. IDENTIFIERA   Vad används, var och av vem? Ta fram belägg: trafik, konfiguration.
+  <p>Därför följer man en fast arbetsgång, ungefär som en kirurg som går igenom en checklista före operationen. Du såg den första gången i bakgrund 2:</p>
+<pre>  1. IDENTIFIERA   Vad används, var och av vem? Ta fram belägg: trafik (pcap), konfiguration.
   2. ERSÄTT        Inför det nya vid sidan av det gamla. Stäng inte av något än.
   3. VERIFIERA     Bevisa att det nya fungerar, och sedan att det gamla verkligen är borta.
+                   pcap, nmap, test.
   4. DOKUMENTERA   Vad gjordes, varför, hur det testades, vad som kan gå fel och hur man backar.</pre>
-  <p>Två saker gör skillnaden mellan amatör och yrkesperson här. Den ena är <strong>återställningsplanen</strong>: innan du ändrar något vet du exakt hur du ångrar det. Den andra är <strong>verifieringen</strong>: "jag har stängt av Telnet" är ett påstående. En skanning som visar att port 23 inte svarar är ett belägg. Uppgift B kräver belägg.</p>
+  <p>Två saker gör skillnaden mellan amatör och yrkesperson här. Den ena är <strong>återställningsplanen</strong>: innan du ändrar något vet du exakt hur du ångrar det. Den andra är <strong>verifieringen</strong>: "jag har stängt av Telnet" är ett påstående. En skanning med nmap som visar att port 23 inte svarar är ett belägg. Uppgift B kräver belägg.</p>
+  <p>Föreläsningen sammanfattar det i en mening: <em>den som inte kan visa att det gamla är borta har inte bytt protokoll, bara lagt till ett.</em> I labb 1 gör du hela kedjan: du installerar Telnet på webb01, fångar ditt eget lösenord i Wireshark, inför SSH med nycklar, verifierar och tar bort Telnet. Dokumentationen skriver du i en <strong>ändringslogg</strong>.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Nordvik skickar orderfiler till transportpartnern via FTP. Vilka personer och system berörs om Nordvik byter till SFTP, och vad behöver göras innan det gamla stängs?
     <details><summary>VISA ETT SVAR</summary>Partnern måste ändra sitt system och få nya inloggningsuppgifter eller nycklar. Nordviks egen export från ERP måste skrivas om. Brandväggsreglerna måste ändras. Innan FTP stängs behöver man köra båda parallellt, verifiera att filerna faktiskt går via SFTP (till exempel i loggen) och komma överens om ett datum. Det tekniska är enkelt. Samordningen är det svåra.</details>
   </div>
 
-  <h2 id="k5">// 5. VPN: EN PANSARBIL PÅ ALLMÄN VÄG</h2>
-  <p>Ibland behöver trafik gå mellan två platser över internet: en säljare hemma och kontoret, eller två kontor. En <strong>VPN</strong> (<em>virtual private network</em>) är en krypterad tunnel genom internet. Tänk dig en pansarbil som kör på allmän väg: alla ser bilen, men ingen ser vad som finns i den.</p>
+  <h2 id="k6">// 6. VPN: EN PANSARBIL PÅ ALLMÄN VÄG</h2>
+  <p>Ibland behöver trafik gå mellan två platser över internet: en säljare hemma och kontoret, eller två kontor. En <strong>VPN</strong> (<em>virtual private network</em>) är en krypterad tunnel genom ett nät du inte litar på. Tänk dig en pansarbil som kör på allmän väg: alla ser bilen, men ingen ser vad som finns i den.</p>
+  <p>Det finns två typer:</p>
   <ul>
     <li><strong>Site-to-site</strong>: två brandväggar kopplas ihop, och två kontor blir som ett nät.</li>
-    <li><strong>Fjärråtkomst</strong>: en person kopplar upp sig mot företagets nät, till exempel en säljare eller en leverantör.</li>
+    <li><strong>Fjärråtkomst</strong> (<em>remote access</em>): en person kopplar upp sig mot företagets nät, till exempel en säljare hemma eller en leverantör. Nordviks säljare använder VPN redan i dag.</li>
   </ul>
-  <p>Tre vanliga protokoll: <strong>IPsec</strong> är standarden mellan brandväggar, kraftfull men krånglig. <strong>WireGuard</strong> är nytt och litet, med fasta moderna algoritmer. <strong>OpenVPN och SSL-VPN</strong> bygger på TLS och fungerar nästan överallt. På lektionen bygger du en WireGuard-tunnel.</p>
+  <p>Tre vanliga protokoll:</p>
+  <table>
+    <tr><th>Protokoll</th><th>Kännetecken</th><th>Typiskt</th></tr>
+    <tr><td><strong>IPsec</strong></td><td>Standarden. Består av två delar: <strong>IKE</strong> (<em>Internet Key Exchange</em>) som kommer överens om nycklar, och <strong>ESP</strong> (<em>Encapsulating Security Payload</em>) som krypterar och integritetsskyddar själva paketen. Kraftfullt men krångligt, med många val.</td><td>Brandvägg till brandvägg</td></tr>
+    <tr><td><strong>WireGuard</strong></td><td>Nytt och litet. Går över UDP (vanligen port 51820), har fasta moderna algoritmer och mycket lite kod. Varje enhet har ett eget nyckelpar, ungefär som SSH.</td><td>Både och. Du bygger en i labb 2.</td></tr>
+    <tr><td><strong>OpenVPN / SSL-VPN</strong></td><td>Bygger på TLS. Fungerar nästan överallt, eftersom det kan gå på port 443 som vanlig webbtrafik.</td><td>Användare till företaget</td></tr>
+  </table>
+  <p>Hybridmodellen från bakgrund 6 känns igen i alla tre: först ett asymmetriskt nyckelutbyte, sedan symmetrisk kryptering av datan.</p>
+  <p>VPN-servern står mot internet och är ett av de mest angripna systemen som finns. Flera av de senaste årens stora intrång har börjat med en sårbarhet i en VPN-gateway. Därför ska den alltid patchas snabbt, och den ska alltid kräva <strong>MFA</strong> (<em>multifaktorautentisering</em>): förutom lösenordet krävs något mer, till exempel en kod i mobilen. Ett stulet lösenord räcker då inte.</p>
+
+  <h2 id="k7">// 7. TUNNELN SKYDDAR VÄGEN, INTE ÄNDPUNKTERNA</h2>
   <p>Två saker är viktiga att förstå om vad tunneln <em>inte</em> gör:</p>
   <ul>
     <li><strong>Den skyddar vägen, inte ändpunkterna.</strong> Pansarbilen skyddar lasten under transporten. Den som tar emot lasten på andra sidan ser den som den är. Okrypterad trafik in i tunneln kommer ut okrypterad på andra sidan.</li>
     <li><strong>Den bestämmer inte vart man får åka.</strong> Den som är inne i tunneln är på företagets nät och når allt som nätet släpper fram, inte bara det hen behöver.</li>
   </ul>
-  <p>Det finns också två sätt att dra tunneln. Med <strong>full tunnel</strong> går all trafik från datorn genom företaget. Med <strong>split tunnel</strong> går bara jobbtrafiken genom tunneln och resten direkt ut på internet. Split sparar bandbredd, men datorn är då samtidigt på internet utan företagets skydd och på företagets nät.</p>
-  <p>VPN-servern står mot internet och är ett av de mest angripna systemen som finns. Därför ska den alltid ha <strong>MFA</strong> (<em>multifaktorautentisering</em>): förutom lösenordet krävs något mer, till exempel en kod i mobilen. Ett stulet lösenord räcker då inte.</p>
+  <p>Det första ser du själv i labb 2. WireGuard skapar ett nytt, virtuellt nätverkskort, <code>wg0</code>, vid sidan av det riktiga, <code>eth0</code>. Fångar du trafik på båda ser du samma webbanrop två gånger:</p>
+<pre>  eth0:  UDP 51820  ██████████ krypterat ██████████
+  wg0:   GET / HTTP/1.1   Host: webb01.labb.local</pre>
+  <p>På det riktiga kortet syns bara krypterade UDP-paket. På tunnelkortet, alltså efter att tunneln har packats upp, syns allt i klartext.</p>
+  <p>Det andra hanterar du med brandväggsregler: vad får den som kommer genom tunneln nå? I labb 2 ska leverantören bara nå port 443 på webb01. Du kommer att märka att en deny-regel i ufw som läggs sist kan skuggas av en tidigare regel, precis som i lektion 5. Lösningen är att lägga den först, med <code>ufw insert 1</code>.</p>
 
-  <h2 id="k6">// 6. ZERO TRUST: PASSERKORT VID VARJE DÖRR</h2>
+  <h3>Full tunnel och split tunnel</h3>
+  <table>
+    <tr><th></th><th>Full tunnel</th><th>Split tunnel</th></tr>
+    <tr><td>Vad går genom VPN:en</td><td>All trafik</td><td>Bara jobbtrafiken</td></tr>
+    <tr><td>Resten</td><td>Går ut via företaget</td><td>Direkt ut på internet</td></tr>
+    <tr><td>Fördel</td><td>Företagets skydd (brandvägg, webbfilter, loggning) gäller allt</td><td>Sparar bandbredd och går snabbare</td></tr>
+    <tr><td>Nackdel</td><td>Mer belastning på företagets lina</td><td>Datorn är samtidigt på internet utan företagets skydd och på företagets nät</td></tr>
+  </table>
+
+  <h2 id="k8">// 8. ZERO TRUST: PASSERKORT VID VARJE DÖRR</h2>
   <p>Den traditionella modellen för nätverkssäkerhet liknar en borg: en tjock mur (brandväggen), en port (VPN:en), och innanför litar alla på alla. Problemet visar sig varje gång någon kommer innanför muren, via ett nätfiskemejl eller ett stulet VPN-lösenord. Då finns inga fler hinder.</p>
-  <p><strong>Zero trust</strong> är en annan tanke. Tänk dig ett modernt kontorshus där du inte bara visar passerkort i entrén, utan vid varje dörr. Kortet öppnar bara de rum du behöver, och systemet kontrollerar varje gång att kortet fortfarande är giltigt. Grundidéerna är tre:</p>
+  <p><strong>Zero trust</strong> är en annan tanke: lita inte på nätet. Tänk dig ett modernt kontorshus där du inte bara visar passerkort i entrén, utan vid varje dörr. Kortet öppnar bara de rum du behöver, och systemet kontrollerar varje gång att kortet fortfarande är giltigt. Grundidéerna är tre:</p>
   <ul>
     <li><strong>Verifiera varje gång</strong>: vem är du, har du MFA, och är din dator uppdaterad och hel? Inte bara: kommer du från rätt nät?</li>
     <li><strong>Minsta möjliga behörighet</strong>: tillgång till en applikation, inte till ett nät.</li>
-    <li><strong>Utgå från intrång</strong>: lita inte på trafik bara för att den kommer inifrån.</li>
+    <li><strong>Utgå från intrång</strong>: insidan är inte säker efter en nätfiskad dator. Lita inte på trafik bara för att den kommer inifrån.</li>
   </ul>
-  <p>Tekniken som ger åtkomst per applikation i stället för per nät kallas <strong>ZTNA</strong> (<em>zero trust network access</em>). Om en ZTNA-inloggning stjäls når angriparen ett system, inte allt. I verkligheten använder de flesta företag fortfarande VPN, och kommer att göra det länge. Då gäller det att använda den så likt zero trust som möjligt: MFA, smala brandväggsregler för vad VPN-användare når, och loggning.</p>
+  <p>Tekniken som ger åtkomst per applikation i stället för per nät kallas <strong>ZTNA</strong> (<em>zero trust network access</em>). Skillnaden mot VPN syns tydligast när en inloggning blir stulen:</p>
+  <table>
+    <tr><th></th><th>VPN</th><th>ZTNA</th></tr>
+    <tr><td>Ger åtkomst till</td><td>Ett nät</td><td>En applikation</td></tr>
+    <tr><td>Kontroll</td><td>Vid inloggningen</td><td>Vid varje åtkomst: identitet, MFA, enhetens skick</td></tr>
+    <tr><td>En stulen inloggning ger</td><td>Nätet</td><td>En applikation</td></tr>
+  </table>
+  <p>I verkligheten använder de flesta företag fortfarande VPN, och kommer att göra det länge. Då gäller det att använda den så likt zero trust som möjligt: MFA, smala brandväggsregler för vad VPN-användare når, och loggning.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Nordviks ERP-konsult loggar in med RDP direkt från internet. Föreslå en lösning med VPN, och en med zero trust-tänkande. Vad är skillnaden för vad konsulten, eller en angripare med konsultens lösenord, kan nå?
     <details><summary>VISA ETT SVAR</summary>VPN: konsulten kopplar upp med VPN och MFA, och RDP stängs mot internet. Utan extra regler når konsulten då allt som VPN-nätet når. Med en smal regel når hen bara erp01 på RDP. Zero trust eller ZTNA: konsulten får åtkomst till precis ERP-applikationen, efter kontroll av identitet, MFA och dator, och bara under avtalade tider. En angripare med lösenordet stoppas av MFA, och om hen ändå kommer in når hen en applikation i stället för ett nät.</details>
   </div>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="ord">// ORD FRÅN FÖRELÄSNINGEN</h2>
+  <p>Orden som föreläsningen använder, i bokstavsordning. TLS, certifikat och signaturer förklaras i bakgrund 6, MITM i bakgrund 3.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>authPriv</td><td>SNMPv3-nivå med både autentisering och kryptering. Den som ska användas.</td></tr>
+    <tr><td>cache</td><td>Tillfälligt minne där resolvern sparar svar.</td></tr>
+    <tr><td>cacheförgiftning</td><td>Angriparen lurar en resolver att spara ett falskt svar, som sedan ges till alla.</td></tr>
+    <tr><td>community-sträng</td><td>SNMP v1/v2c:s lösenord, skickas i klartext.</td></tr>
+    <tr><td>DNSSEC</td><td>Tillägg till DNS som signerar svaren.</td></tr>
+    <tr><td>DoT / DoH</td><td>DNS över TLS respektive HTTPS. Krypterar vägen till resolvern.</td></tr>
+    <tr><td>ed25519</td><td>Modern nyckeltyp för SSH, bygger på elliptiska kurvor.</td></tr>
+    <tr><td>ESP</td><td><em>Encapsulating Security Payload</em>. Den del av IPsec som krypterar paketen.</td></tr>
+    <tr><td>eth0 / wg0</td><td>Det riktiga nätverkskortet respektive WireGuards virtuella tunnelkort.</td></tr>
+    <tr><td>FTPS / SFTP</td><td>FTP med TLS respektive filöverföring via SSH.</td></tr>
+    <tr><td>full tunnel</td><td>All trafik från datorn går genom VPN:en.</td></tr>
+    <tr><td>Hydra</td><td>Verktyg som gissar lösenord automatiskt. Används i 7A.</td></tr>
+    <tr><td>IKE</td><td><em>Internet Key Exchange</em>. Den del av IPsec som kommer överens om nycklar.</td></tr>
+    <tr><td>IMAPS</td><td>IMAP (hämta e-post) med TLS, port 993.</td></tr>
+    <tr><td>IPsec</td><td>Standardprotokoll för VPN, oftast mellan brandväggar.</td></tr>
+    <tr><td>known_hosts</td><td>Fil där SSH-klienten sparar servrarnas fingeravtryck.</td></tr>
+    <tr><td>LDAPS</td><td>LDAP (frågor mot katalogen) med TLS, port 636.</td></tr>
+    <tr><td>MFA</td><td>Multifaktorautentisering: lösenord plus något mer, till exempel en kod i mobilen.</td></tr>
+    <tr><td>OpenVPN / SSL-VPN</td><td>VPN som bygger på TLS.</td></tr>
+    <tr><td>PasswordAuthentication</td><td>Inställning i sshd_config. <code>no</code> stänger av lösenordsinloggning.</td></tr>
+    <tr><td>resolver</td><td>DNS-server som slår upp namn åt klienterna och sparar svaren.</td></tr>
+    <tr><td>site-to-site</td><td>VPN mellan två kontor, brandvägg till brandvägg.</td></tr>
+    <tr><td>SNMPv3</td><td>Version 3 av SNMP, med användare, autentisering och kryptering.</td></tr>
+    <tr><td>split tunnel</td><td>Bara jobbtrafiken går genom VPN:en, resten direkt ut.</td></tr>
+    <tr><td>ssh-copy-id</td><td>Kopierar din publika nyckel till en server.</td></tr>
+    <tr><td>ssh-keygen</td><td>Skapar ett SSH-nyckelpar.</td></tr>
+    <tr><td>sshd_config</td><td>SSH-serverns inställningsfil.</td></tr>
+    <tr><td>STARTTLS</td><td>Anslutning som börjar i klartext och uppgraderas till TLS.</td></tr>
+    <tr><td>TOFU</td><td><em>Trust on first use</em>. Lita på nyckeln första gången, varna om den ändras.</td></tr>
+    <tr><td>transaktions-ID</td><td>16-bitars nummer som kopplar ihop en DNS-fråga med svaret.</td></tr>
+    <tr><td>värdnyckel</td><td>SSH-serverns eget nyckelpar, som bevisar att servern är rätt.</td></tr>
+    <tr><td>VPN</td><td><em>Virtual private network</em>. Krypterad tunnel över ett nät man inte litar på.</td></tr>
+    <tr><td>WireGuard</td><td>Modernt, litet VPN-protokoll över UDP.</td></tr>
+    <tr><td>zero trust</td><td>Säkerhetsmodell: lita inte på nätet, verifiera varje åtkomst.</td></tr>
+    <tr><td>ZTNA</td><td><em>Zero trust network access</em>. Åtkomst per applikation i stället för per nät.</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>Kaminsky-angreppet</h3>
+  <p>2008 visade säkerhetsforskaren Dan Kaminsky ett sätt att göra cacheförgiftning mycket effektivare. I stället för att vänta på att resolvern skulle fråga efter <code>bank.se</code> fick angriparen den att fråga efter påhittade namn som <code>abc123.bank.se</code>, om och om igen. Varje fråga gav en ny chans att gissa rätt ID, och i det falska svaret kunde angriparen påstå att hen var namnservern för hela <code>bank.se</code>. Hela branschen patchade samtidigt, och det var då slumpad källport blev standard.</p>
+
+  <h3>IPsec: tunnel och transport</h3>
+  <p>IPsec kan arbeta på två sätt. I <em>tunnelläge</em> packas hela det ursprungliga paketet, med adresser och allt, in i ett nytt paket mellan brandväggarna. Den som lyssnar ser bara de två brandväggarnas adresser. I <em>transportläge</em> skyddas bara innehållet, och de ursprungliga adresserna syns. Site-to-site-VPN använder nästan alltid tunnelläge.</p>
+
+  <h3>SSH-certifikat</h3>
+  <p>I stora miljöer blir known_hosts och spridning av publika nycklar ohanterligt. Då kan SSH faktiskt använda certifikat: en intern CA signerar både servrarnas värdnycklar och användarnas nycklar, ofta med kort giltighetstid. Klienten litar på CA:n i stället för på varje enskild server. Det är samma idé som PKI i bakgrund 6, men utan de stora publika CA:erna.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Vilka tre problem måste ett säkert protokoll lösa?</p>
     <details><summary>VISA SVAR</summary>Avlyssning, fel motpart och ändrad data.</details>
@@ -165,6 +291,16 @@
     <details><summary>VISA SVAR</summary>Identifiera, ersätt, verifiera, dokumentera.</details>
     <p>5. Vad är den största svagheten med en vanlig VPN, sett från zero trust?</p>
     <details><summary>VISA SVAR</summary>Den ger åtkomst till ett helt nät. Den som är inne, med rätt eller orätt, når allt som nätet släpper fram.</details>
+    <p>6. Varför gör nyckelinloggning i SSH lösenordsgissning med Hydra verkningslös?</p>
+    <details><summary>VISA SVAR</summary>När <code>PasswordAuthentication no</code> är satt finns inget lösenord att gissa. Inloggning kräver bevis på att man har den privata nyckeln, som aldrig lämnar klienten.</details>
+    <p>7. Vilken SNMPv3-nivå ska användas, och varför?</p>
+    <details><summary>VISA SVAR</summary><code>authPriv</code>, eftersom den är den enda som ger både autentisering och kryptering.</details>
+    <p>8. Vad är IKE och ESP i IPsec?</p>
+    <details><summary>VISA SVAR</summary>IKE kommer överens om nycklarna. ESP krypterar och integritetsskyddar själva paketen.</details>
+    <p>9. I labb 2 fångar du trafik på både eth0 och wg0. Var syns webbanropet i klartext, och vad lär det dig?</p>
+    <details><summary>VISA SVAR</summary>På wg0, efter att tunneln har packats upp. På eth0 syns bara krypterad UDP. Tunneln skyddar vägen, inte ändpunkterna.</details>
+    <p>10. Vad är nackdelen med split tunnel?</p>
+    <details><summary>VISA SVAR</summary>Datorn är samtidigt ute på internet utan företagets skydd och ansluten till företagets nät. Företagets webbfilter och loggning gäller inte den trafik som går direkt ut.</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
@@ -173,16 +309,22 @@
     <li>Titta i din egen <code>~/.ssh/known_hosts</code> på Kali eller Linux. Hur många servrar känner din dator igen?</li>
   </ul>
 
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
+
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b07">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
-  <a class="next" href="lektion07.html">LEKTION 7 → VPN & säkra protokoll</a>
+  <a class="next" href="lektion07.html">LEKTION 7 → VPN &amp; säkra protokoll</a>
 
-  <footer>BAALSTORM LABS // Background 07 · SSH · DNSSEC · VPN · Zero trust</footer>
+  <footer>BAALSTORM LABS // Background 07 · SSH · SNMPv3 · DNSSEC · VPN · Zero trust</footer>
 </main>
 <script>
 document.querySelectorAll("[data-check]").forEach(box => {

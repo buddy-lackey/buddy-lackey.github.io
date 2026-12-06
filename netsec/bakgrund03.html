@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,10 +50,10 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 2 · LÄS FÖRE LEKTION 3</div>
   <h1><span class="tag">BAKGRUND</span>Det lokala nätet och varför det litar på alla</h1>
-  <div class="status">läsning · ca 25 min · bygger på bakgrund 2<span class="cursor">_</span></div>
+  <div class="status">läsning · ca 60 min · bygger på bakgrund 2<span class="cursor">_</span></div>
   <p>Lektion 3 handlar om det lokala nätet, det som finns innanför brandväggen och bakom varje nätverksuttag. Här sker en överraskande stor del av alla angrepp, eftersom protokollen på den här nivån byggdes för att lita på alla. Texten förklarar hur en switch, ARP, DHCP och VLAN fungerar när allt går rätt, så att det blir tydligt hur en angripare kan få dem att gå fel.</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
@@ -59,8 +62,9 @@
     <li>förklara hur en switch vet vart den ska skicka trafik</li>
     <li>förklara vad ARP gör och varför det är lätt att förfalska</li>
     <li>förklara vad en gateway och DHCP är</li>
-    <li>förklara vad ett VLAN och en trunk är</li>
-    <li>förstå idén bakom switchens skydd: port security, DHCP snooping och ARP-inspektion</li>
+    <li>förklara vad ett VLAN och en trunk är, och hur VLAN hopping fungerar</li>
+    <li>förklara MAC flooding, DHCP starvation och STP-manipulation</li>
+    <li>förstå idén bakom switchens skydd: port security, DHCP snooping, ARP-inspektion och BPDU Guard, och läsa de viktigaste kommandona</li>
   </ul>
 
   <div class="panel toc">
@@ -68,8 +72,11 @@
     <a href="#k2">2. ARP: att ropa i rummet</a><br>
     <a href="#k3">3. Gateway och DHCP</a><br>
     <a href="#k4">4. VLAN: väggar i samma hus</a><br>
-    <a href="#k5">5. När switchen slutar lita på alla</a><br>
-    <a href="#k6">6. Den glömda dörren: IPv6</a><br>
+    <a href="#k5">5. Spanning Tree: switcharnas trafikregler</a><br>
+    <a href="#k6">6. När switchen slutar lita på alla</a><br>
+    <a href="#k7">7. Den glömda dörren: IPv6</a><br>
+    <a href="#ord">Ord från föreläsningen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
@@ -79,12 +86,32 @@
   <p>Allt som switchen kan nå så här, utan att gå genom en router, kallas ett <strong>segment</strong> eller ett <strong>broadcast-område</strong>. Ett meddelande till "alla" (<em>broadcast</em>) når varenda dator på segmentet, men inte längre.</p>
   <p>Lägg märke till vad switchen <em>inte</em> gör: den kontrollerar aldrig om en MAC-adress är äkta. Den antecknar bara det den ser. Det här är kärnan i lektionen. Lager 2 byggdes för att vara snabbt och enkelt, och då ansåg man att alla som satt kopplade till nätet var vänner.</p>
 
+  <h3>MAC flooding: när tabellen blir full</h3>
+  <p>MAC-tabellen (som också kallas <strong>CAM-tabell</strong> efter minnestypen den lagras i) är inte oändlig. En vanlig switch rymmer några tusen poster. Vad händer om någon fyller den?</p>
+  <p>Det är precis vad <strong>MAC flooding</strong> går ut på. Angriparen skickar tiotusentals ramar per sekund, var och en med en ny, påhittad avsändar-MAC. Switchen antecknar troget varenda en tills tabellen är full. Därefter kan den inte lära sig var de riktiga datorerna sitter, och gör då det den alltid gör när den inte vet: skickar ramen på <em>alla</em> portar. Switchen har förvandlats till en <strong>hubb</strong>, den sortens äldre nätverksprylar som skickade allt till alla. Nu får angriparen se trafik som aldrig var avsedd för den.</p>
+  <p>Angreppet är högljutt och lätt att upptäcka om någon tittar, men det fungerar på switchar som inte har något skydd. Skyddet är <strong>port security</strong> (kapitel 6): en port får bara ha ett fåtal MAC-adresser, så tiotusentals nya adresser på samma port stänger den direkt.</p>
+
   <h2 id="k2">// 2. ARP: ATT ROPA I RUMMET</h2>
   <p>Anna ska skicka något till ERP-servern. Hennes dator vet serverns IP-adress, men för att switchen ska kunna leverera ramen behövs en MAC-adress. Hur tar datorn reda på den?</p>
   <p>Den ropar. Tänk dig ett kontorslandskap där Anna står upp och säger högt: "Vem av er har IP-adress 10.10.10.1? Säg till!" Den som har adressen svarar: "Det är jag, och min MAC-adress är <code>00:1e:f7:…</code>." Det är <strong>ARP</strong> (<em>Address Resolution Protocol</em>). Frågan skickas som broadcast till alla, och svaret går direkt tillbaka.</p>
   <p>Annas dator skriver upp svaret i en liten anteckningsbok, <strong>ARP-cachen</strong>, så att den slipper ropa nästa gång.</p>
-  <p>Nu kommer problemet. ARP har ingen kontroll alls av vem som svarar. Vem som helst i rummet kan ropa "det är jag", och Annas dator skriver upp det. Den skriver till och med upp svar på frågor den aldrig har ställt. Det senaste svaret vinner.</p>
-  <p>En angripare som sitter på samma segment kan alltså ropa till Anna: "Gatewayen, det är jag!" och till gatewayen: "Anna, det är jag!" Därefter skickar båda sin trafik till angriparen, som läser den och skickar den vidare så att ingen märker något. Det är <strong>ARP-spoofing</strong>, och resultatet kallas <strong>man-in-the-middle</strong>.</p>
+  <p>Varför behövs det alls, när Anna redan vet IP-adressen? För att adresserna svarar på olika frågor. IP-adressen säger vart paketet ska <em>till slut</em>. MAC-adressen säger vilken enhet på det lokala nätet som ska ta emot ramen <em>härnäst</em>. Ska paketet till ett annat nät, eller till internet, är den enheten oftast gatewayen. Anna frågar därför efter gatewayens MAC-adress, även när paketet ska till Australien.</p>
+<pre>Anna → alla (broadcast)
+  Who has 10.10.10.1? Tell 10.10.10.23
+
+core-sw01 → Anna
+  10.10.10.1 is at 00:1e:f7:4a:10:01</pre>
+  <p>Du kan se din egen ARP-cache med <code>arp -a</code> i Windows eller <code>ip neigh</code> i Linux.</p>
+  <p>Nu kommer problemet. ARP skapades 1982 för små nät där alla var betrodda, och det har ingen kontroll alls av vem som svarar. Det är samma mönster som klartextprotokollen i förra lektionen. Tre egenskaper gör ARP sårbart:</p>
+  <ul>
+    <li><strong>Vem som helst kan svara.</strong> Alla på samma segment kan skicka ett ARP-svar.</li>
+    <li><strong>Ingen behöver ha frågat.</strong> Datorer tar emot svar de aldrig bett om. Ett sådant oombett svar kallas <strong>gratuitous ARP</strong>, och det finns av goda skäl: en dator som byter nätverkskort kan meddela alla sin nya MAC-adress. Men samma funktion kan missbrukas.</li>
+    <li><strong>Det senaste svaret vinner.</strong> Cachen skrivs över utan kontroll.</li>
+  </ul>
+  <p>En angripare som sitter på samma segment kan alltså ropa till Anna: "Gatewayen, det är jag!" och till gatewayen: "Anna, det är jag!" Därefter skickar båda sin trafik till angriparen. Det är <strong>ARP-spoofing</strong> (kallas även ARP poisoning, eftersom cachen "förgiftas"), och resultatet kallas <strong>man-in-the-middle</strong>.</p>
+<pre>till Anna:      10.10.10.1  is at 08:00:27:c4:13:37   (angriparens MAC)
+till gatewayen: 10.10.10.23 is at 08:00:27:c4:13:37</pre>
+  <p>Vad som händer sedan beror på angriparens dator. Om den är inställd att <strong>vidarebefordra</strong> trafiken (<em>IP forwarding</em>) skickar den paketen vidare till rätt mottagare efter att ha läst dem. Anna kan surfa som vanligt och märker ingenting. Om vidarebefordran är avstängd blir trafiken i stället stående hos angriparen, och Anna förlorar kontakten med omvärlden. Det blir en <strong>DoS</strong> (<em>denial of service</em>): tjänsten blir otillgänglig. Du provar båda varianterna själv i träning 3A, i ett isolerat labbnät.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Hur skulle du kunna märka på trafiken att någon håller på med ARP-spoofing, utan något särskilt verktyg?
@@ -96,11 +123,24 @@
     <li>De tre första byten i en MAC-adress, <strong>OUI</strong>, visar tillverkaren. Wireshark översätter dem. Står det Cisco är det troligen nätverksutrustning. Står det VirtualBox (<code>08:00:27</code>) är det en virtuell maskin, något man sällan ser bland kontorsdatorer.</li>
     <li>Varje IP-paket har ett fält som heter <strong>TTL</strong> (<em>time to live</em>). Det minskar med ett varje gång paketet passerar en router. Om samma paket syns två gånger med TTL 64 och 63 har någon "routat" det en gång extra på vägen, till exempel en angripare i mitten.</li>
   </ul>
+  <p>Wireshark hjälper dig också. Under menyn <em>Analyze → Expert Information</em> samlar programmet saker som ser konstiga ut, och där dyker varningen <em>Duplicate IP address configured</em> upp när två MAC-adresser påstår sig ha samma IP-adress. Vill du se de paketen direkt kan du använda visningsfiltret <code>arp.duplicate-address-detected</code>. Det är precis det du ska leta efter i labb 1.</p>
 
   <h2 id="k3">// 3. GATEWAY OCH DHCP</h2>
   <p>En dator kan prata direkt med andra på samma segment. För allt annat, till exempel servrar i ett annat nät eller internet, skickar den trafiken till en <strong>gateway</strong> (standardgateway): den router eller switch som vet vägen vidare. Hos Nordvik är det core-sw01, på adress <code>10.10.10.1</code> i kontorsnätet. Det är därför angriparen i lektionen låtsas vara just gatewayen. Där passerar allt.</p>
-  <p>Hur vet datorn vilken adress den själv ska ha, och vilken gateway den ska använda? Den frågar. När datorn startar ropar den till alla: "Jag är ny, kan någon ge mig inställningar?" En <strong>DHCP-server</strong> svarar med IP-adress, gateway och DNS-server. Det fungerar som en reception som delar ut nyckelkort och en karta till varje ny gäst.</p>
-  <p>Men samma problem gäller här. Datorn tar det första svaret den får, och den kontrollerar inte vem som svarade. Om en angripare startar en egen DHCP-server på nätet, och hinner svara först, kan den dela ut en karta där angriparen själv är gatewayen. Då får angriparen all trafik, utan en enda falsk ARP.</p>
+  <p>Hur vet datorn vilken adress den själv ska ha, och vilken gateway den ska använda? Den frågar. När datorn startar ropar den till alla: "Jag är ny, kan någon ge mig inställningar?" En <strong>DHCP-server</strong> (<em>Dynamic Host Configuration Protocol</em>) svarar med IP-adress, gateway och DNS-server. Det fungerar som en reception som delar ut nyckelkort och en karta till varje ny gäst.</p>
+  <p>Utdelningen sker i fyra steg, som brukar kallas <strong>DORA</strong> efter de engelska namnen:</p>
+  <table>
+    <tr><th>Steg</th><th>Från → till</th><th>Betyder</th></tr>
+    <tr><td><strong>Discover</strong></td><td>Klient → alla</td><td>"Finns det en DHCP-server här?"</td></tr>
+    <tr><td><strong>Offer</strong></td><td>Server → klient</td><td>"Du kan få 10.10.10.57, gateway 10.10.10.1, DNS 10.10.20.10."</td></tr>
+    <tr><td><strong>Request</strong></td><td>Klient → alla</td><td>"Jag tar erbjudandet från den servern."</td></tr>
+    <tr><td><strong>Ack</strong></td><td>Server → klient</td><td>"Bekräftat. Adressen är din i åtta timmar."</td></tr>
+  </table>
+  <p>Den tid som klienten får behålla adressen kallas <em>lease</em>, ungefär hyrestid. Innan den går ut förnyar klienten den.</p>
+
+  <h3>Två angrepp mot DHCP</h3>
+  <p>Samma problem som med ARP gäller här. Klienten tar det första erbjudandet den får, och den kontrollerar inte vem som svarade. Om en angripare startar en egen DHCP-server på nätet blir det en kapplöpning: när klienten ropar Discover svarar både den riktiga servern och angriparens. Den som svarar först vinner. Hinner angriparen först kan den dela ut en karta där angriparen själv är gatewayen eller DNS-servern. Då får angriparen all trafik, eller kan styra alla namnuppslag, utan en enda falsk ARP. Det här bygger du själv i Packet Tracer i labb 2.</p>
+  <p>Det andra angreppet heter <strong>DHCP starvation</strong> (svältning). Angriparen ber om adresser med tusentals påhittade MAC-adresser, tills servern har delat ut alla den har. Riktiga datorer som startar får då ingen adress alls. Det är en DoS i sig, men den används också som förberedelse: när den riktiga servern inte längre kan svara är det bara angriparens falska server kvar.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Vad är skillnaden i hur länge de två angreppen fungerar: falsk ARP och falsk DHCP?
@@ -111,13 +151,34 @@
   <p>I ett litet företag sitter ofta alla på samma segment: kontorsdatorer, servrar, skrivare, kameror och gäster. Det betyder att alla kan ropa till alla, och att en angripare på gästnätet kan göra ARP-spoofing mot ekonomiavdelningen.</p>
   <p>Ett <strong>VLAN</strong> (<em>virtual LAN</em>) delar upp en fysisk switch i flera logiska. Tänk dig en kontorsvåning där man sätter upp väggar: alla är fortfarande i samma hus, men ropet i ett rum hörs inte i nästa. Hos Nordvik är kontoret VLAN 10, servrarna VLAN 20 och lagret VLAN 30. För att trafik ska gå mellan dem måste den passera en router eller brandvägg, och där kan man bestämma vad som får passera.</p>
   <p>Mellan switchar behöver flera VLAN dela på samma kabel. En sådan förbindelse kallas <strong>trunk</strong>. Varje ram får då en liten etikett, en <strong>tagg</strong> (standarden heter 802.1Q), som säger vilket VLAN den hör till, ungefär som en korridor där varje person bär en färgad namnskylt. Ett VLAN på trunken skickas utan tagg. Det kallas <strong>native VLAN</strong>, och det är en detalj som angripare kan utnyttja.</p>
-  <p>En vanlig accessport, där en dator sitter, ska bara tillhöra ett VLAN. Om en sådan port av misstag blir en trunk, eller kan förhandlas till en, kan den som sitter där nå alla VLAN. Det kallas <strong>VLAN hopping</strong>. Hos Nordvik finns ett sådant uttag i receptionen i vissa av era uppgift B-paket.</p>
+  <p>En vanlig <strong>accessport</strong>, där en dator sitter, ska bara tillhöra ett VLAN. Om en angripare ändå lyckas få sina ramar till ett annat VLAN kallas det <strong>VLAN hopping</strong>. Det finns två sätt:</p>
+  <table>
+    <tr><th>Angrepp</th><th>Hur</th><th>Förutsättning</th></tr>
+    <tr><td><strong>Switch spoofing</strong></td><td>Angriparens dator låtsas vara en switch och förhandlar fram en trunk med switchporten. Cisco-switchar har ett protokoll för det, <strong>DTP</strong> (<em>Dynamic Trunking Protocol</em>), som gör att två switchar automatiskt kan komma överens om att en länk ska vara trunk. Blir porten trunk når angriparen alla VLAN.</td><td>Porten står i ett läge där den kan förhandla. Vanligare och lättare att stoppa.</td></tr>
+    <tr><td><strong>Double tagging</strong></td><td>Angriparen skickar en ram med två VLAN-taggar. Den första switchen tar bort den yttre taggen och skickar ramen vidare på trunken utan tagg (eftersom den hör till native VLAN). Nästa switch läser den inre taggen och skickar ramen till det VLAN:et.</td><td>Angriparens VLAN måste vara native VLAN på trunken. Fungerar bara åt ett håll: svaren kommer inte tillbaka.</td></tr>
+  </table>
+  <p>Skydden är tre rader konfiguration per port:</p>
+<pre>switchport mode access                  ← porten är alltid access, aldrig trunk
+switchport nonegotiate                  ← porten förhandlar inte med DTP
+switchport trunk native vlan 999        ← på trunkar: ett native VLAN som ingen använder</pre>
+  <p>Hos Nordvik finns ett uttag som går att förhandla till trunk i receptionen i vissa av era uppgift B-paket.</p>
 
   <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
     <strong>"Vi har VLAN, så nätet är segmenterat."</strong> VLAN är väggar, men om det sitter en öppen dörr i varje vägg hjälper de inte. Om routern eller brandväggen mellan VLAN:en släpper igenom allt kan en angripare i ett VLAN fortfarande nå alla andra. Själva säkerheten sitter i reglerna mellan VLAN:en. Det är ämnet för lektion 4 och 5.
   </div>
 
-  <h2 id="k5">// 5. NÄR SWITCHEN SLUTAR LITA PÅ ALLA</h2>
+  <h2 id="k5">// 5. SPANNING TREE: SWITCHARNAS TRAFIKREGLER</h2>
+  <p>I ett nät med flera switchar vill man gärna ha reservvägar. Om en kabel går sönder ska trafiken kunna ta en annan väg. Men reservvägar skapar ett problem på lager 2: <em>slingor</em>. En broadcast som skickas på alla portar kommer runt i slingan, skickas igen, och igen, och efter några sekunder är hela nätet fullt av samma ramar som cirkulerar i oändlighet. Det kallas en broadcast-storm, och den kan slå ut ett helt kontor.</p>
+  <p>Lösningen är <strong>STP</strong> (<em>Spanning Tree Protocol</em>). Switcharna pratar med varandra och väljer ut en av sig själva som <strong>root bridge</strong>, en sorts mittpunkt. Sedan räknar alla ut den bästa vägen till root bridge och blockerar de portar som skulle skapa slingor. Reservvägarna finns kvar, men vilar tills de behövs. Meddelandena som switcharna skickar till varandra kallas <strong>BPDU</strong> (<em>Bridge Protocol Data Unit</em>).</p>
+  <p>Ser du mönstret? Switcharna litar på varandras BPDU:er utan kontroll. En angripare som kopplar in en dator, eller en egen switch, och skickar BPDU:er som säger "jag är den bästa root bridge" kan få hela nätet att ställa om sig. Då kan trafik börja gå via angriparen, eller nätet bli instabilt medan alla switchar räknar om. Det kallas <strong>STP-manipulation</strong>.</p>
+  <p>Skyddet heter <strong>BPDU Guard</strong>. Det slås på för portar där det bara ska sitta datorer. Om en BPDU dyker upp på en sådan port stängs porten direkt, eftersom en dator aldrig har någon anledning att prata STP.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    En anställd tar med sig en liten switch hemifrån och kopplar in den under skrivbordet för att få fler uttag. Porten har BPDU Guard. Vad händer, och är det bra eller dåligt?
+    <details><summary>VISA ETT SVAR</summary>Den lilla switchen skickar troligen BPDU:er, och porten stängs. Den anställda blir utan nät och ringer IT. Det är bra för säkerheten, eftersom okända switchar i nätet är en risk, men det är också ett exempel på att skydd har ett pris. Det viktiga är att IT förstår varför porten stängdes, och att det finns en rutin för att hantera det.</details>
+  </div>
+
+  <h2 id="k6">// 6. NÄR SWITCHEN SLUTAR LITA PÅ ALLA</h2>
   <p>Moderna switchar som core-sw01 kan ställas in för att inte lita blint. Skydden bygger på en gemensam idé: switchen vet vilka portar som är <em>betrodda</em>, och kontrollerar resten.</p>
   <table>
     <tr><th>Skydd</th><th>Idé</th><th>Liknelse</th></tr>
@@ -127,6 +188,28 @@
     <tr><td><strong>BPDU Guard</strong></td><td>En port där en dator ska sitta stängs om något på porten låtsas vara en switch.</td><td>En gäst som påstår sig vara fastighetsskötare får gå</td></tr>
   </table>
   <p>När port security stänger en port hamnar den i läget <strong>err-disabled</strong>. Porten är avstängd tills en administratör öppnar den igen. Det är effektivt, men det betyder också att en anställd som kopplar in en egen switch under skrivbordet plötsligt blir utan nät. Säkerhet har alltid ett pris i krångel, och det är en del av bedömningen.</p>
+
+  <h3>Port security i praktiken</h3>
+  <p>Så här ser port security ut på en Cisco-switch. Varje rad gör en sak:</p>
+<pre>interface Fa0/1
+ switchport mode access                          ← en vanlig dataport, aldrig trunk
+ switchport port-security                        ← slå på skyddet
+ switchport port-security maximum 1              ← högst en MAC-adress
+ switchport port-security mac-address sticky     ← lär dig den första och spara den
+ switchport port-security violation shutdown     ← vad som händer vid överträdelse</pre>
+  <p><code>sticky</code> betyder att switchen själv lär sig den första MAC-adressen som dyker upp och skriver in den i konfigurationen. Då slipper man skriva in varje dators adress för hand. För överträdelser finns tre lägen:</p>
+  <table>
+    <tr><th>Läge</th><th>Vid överträdelse</th></tr>
+    <tr><td><code>shutdown</code></td><td>Porten stängs helt (err-disabled). Standardläget och det säkraste.</td></tr>
+    <tr><td><code>restrict</code></td><td>Ramar från den okända adressen kastas och händelsen loggas. Porten fortsätter fungera för den kända datorn.</td></tr>
+    <tr><td><code>protect</code></td><td>Ramarna kastas tyst, utan logg. Ingen får veta att något hände.</td></tr>
+  </table>
+  <p>Port security fungerar inte överallt. Bakom en trådlös accesspunkt eller en IP-telefon (där datorn ofta kopplas in genom telefonen) finns flera MAC-adresser på samma port. Där behövs andra lösningar, till exempel att de får ett eget VLAN, eller NAC, som du läste om i bakgrund 1.</p>
+
+  <h3>DHCP snooping och bindningstabellen</h3>
+  <p>DHCP snooping vänder på standardläget. Alla portar är <em>otillförlitliga</em> (<em>untrusted</em>) från början, och bara porten mot den riktiga DHCP-servern markeras som betrodd (<code>trust</code>). DHCP-svar som kommer in på en otillförlitlig port kastas. En falsk DHCP-server på en vanlig port kan alltså inte längre dela ut adresser.</p>
+  <p>Samtidigt antecknar switchen varje adress som delas ut i en <strong>bindningstabell</strong>: den här MAC-adressen fick den här IP-adressen och sitter på den här porten. Tabellen är grunden för nästa skydd, Dynamic ARP Inspection (<strong>DAI</strong>), som jämför varje ARP-svar mot tabellen. Påstår någon på port 7 att den har gatewayens IP-adress, trots att tabellen säger något annat, kastas svaret. Därför fungerar DAI inte utan DHCP snooping: utan tabellen har DAI inget att jämföra med. Med DAI påslaget hade angreppet i labb 1 stoppats direkt i switchen.</p>
+  <p>En praktisk detalj som brukar ställa till det i labben: när DHCP snooping slås på lägger Cisco-switchen till extra information i DHCP-meddelandena (kallas <em>option 82</em>). Vissa DHCP-servrar vägrar då svara, och datorn får ingen adress. Kommandot <code>no ip dhcp snooping information option</code> stänger av tillägget. Står datorn utan adress efter att du slagit på snooping är det oftast det som saknas.</p>
   <p>På lektionen konfigurerar du skydden i <strong>Packet Tracer</strong>, Ciscos simulator. Cisco-switchar styrs från en kommandorad med olika lägen. Prompten visar var du är: <code>sw#</code> är vanligt läge, <code>sw(config)#</code> är konfiguration för hela switchen och <code>sw(config-if)#</code> är konfiguration för en enskild port. Du går in med <code>configure terminal</code> och <code>interface Fa0/1</code>, och ut med <code>exit</code>.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
@@ -134,11 +217,61 @@
     <details><summary>VISA ETT SVAR</summary>Den finns inte i tabellen, så dess ARP-svar stoppas och den förlorar nätet. Det måste lösas med en manuell post för den datorn, en så kallad statisk bindning. Servrar och skrivare har ofta fasta adresser, så det här är något man måste planera innan man slår på skyddet.</details>
   </div>
 
-  <h2 id="k6">// 6. DEN GLÖMDA DÖRREN: IPV6</h2>
+  <h2 id="k7">// 7. DEN GLÖMDA DÖRREN: IPV6</h2>
   <p>De flesta datorer har idag både IPv4 och den nyare <strong>IPv6</strong> påslaget, även om företaget aldrig har bestämt sig för att använda IPv6. IPv6 har ingen ARP, men något som fungerar likadant: <em>Neighbor Discovery</em>. Routrar presenterar sig med <em>Router Advertisements</em>, ungefär "jag är er gateway". Det finns inte heller här någon kontroll av vem som säger det.</p>
   <p>En angripare som skickar falska router-annonser kan alltså bli gateway för alla datorer, precis som med falsk DHCP. Och eftersom ingen har tänkt på IPv6 är det ofta ingen som övervakar det. Skydden finns (RA Guard och DHCPv6 Guard), men de måste slås på. Kom ihåg mönstret: det som ingen använder medvetet är ofta det som ingen skyddar.</p>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="ord">// ORD FRÅN FÖRELÄSNINGEN</h2>
+  <p>Orden som föreläsningen använder, i bokstavsordning. MITM förklaras i bakgrund 1, TTL och broadcast i bakgrund 2 och 3.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>Accessport / trunk</td><td>Port som tillhör ett VLAN (oftast en dator) / länk som bär flera VLAN med taggar.</td></tr>
+    <tr><td>ARP</td><td><em>Address Resolution Protocol</em>. Översätter IP-adress till MAC-adress på det lokala nätet.</td></tr>
+    <tr><td>ARP-cache</td><td>Datorns sparade ARP-svar. <code>arp -a</code> (Windows), <code>ip neigh</code> (Linux).</td></tr>
+    <tr><td>ARP-spoofing</td><td>Falska ARP-svar som får andra att skicka trafik via angriparen. Kallas även ARP poisoning.</td></tr>
+    <tr><td>Bindningstabell</td><td>DHCP snoopings anteckningar: MAC ↔ IP ↔ port.</td></tr>
+    <tr><td>BPDU / BPDU Guard</td><td>STP:s meddelanden mellan switchar / skydd som stänger en datorport om BPDU:er dyker upp där.</td></tr>
+    <tr><td>Broadcast</td><td>Meddelande till alla på segmentet.</td></tr>
+    <tr><td>CAM-tabell</td><td>Switchens MAC-tabell: vilken MAC-adress sitter på vilken port.</td></tr>
+    <tr><td>DAI</td><td><em>Dynamic ARP Inspection</em>. Kastar ARP-svar som inte stämmer med bindningstabellen.</td></tr>
+    <tr><td>DHCP</td><td>Delar ut IP-adress, gateway och DNS till nya datorer. Fyra steg: Discover, Offer, Request, Ack.</td></tr>
+    <tr><td>DHCP snooping</td><td>Bara betrodda portar får skicka DHCP-svar. Bygger bindningstabellen.</td></tr>
+    <tr><td>DHCP starvation</td><td>Angriparen tömmer DHCP-serverns adresser med påhittade MAC-adresser.</td></tr>
+    <tr><td>DoS</td><td><em>Denial of service</em>. Angrepp som gör en tjänst otillgänglig.</td></tr>
+    <tr><td>Double tagging</td><td>VLAN hopping med två taggar via native VLAN. Fungerar bara åt ett håll.</td></tr>
+    <tr><td>DTP</td><td><em>Dynamic Trunking Protocol</em>. Ciscos protokoll för att automatiskt förhandla fram trunkar.</td></tr>
+    <tr><td>err-disabled</td><td>Läge där switchen har stängt en port efter en överträdelse.</td></tr>
+    <tr><td>Expert Information</td><td>Wireshark-meny som samlar varningar, t.ex. <em>Duplicate IP address</em>.</td></tr>
+    <tr><td>Gateway</td><td>Routern som tar trafik vidare till andra nät. Hos Nordviks kontor 10.10.10.1.</td></tr>
+    <tr><td>Gratuitous ARP</td><td>ARP-svar som ingen har frågat efter.</td></tr>
+    <tr><td>Hubb</td><td>Äldre nätverksprylar som skickar allt till alla portar.</td></tr>
+    <tr><td>MAC flooding</td><td>Fyller switchens MAC-tabell så att den skickar allt till alla, som en hubb.</td></tr>
+    <tr><td>Native VLAN</td><td>Det VLAN på en trunk som skickas utan tagg.</td></tr>
+    <tr><td>nonegotiate</td><td>Inställning som hindrar porten från att förhandla trunk med DTP.</td></tr>
+    <tr><td>Packet Tracer</td><td>Ciscos nätverkssimulator, som används i labb 2.</td></tr>
+    <tr><td>Port security</td><td>Begränsar hur många och vilka MAC-adresser som får finnas på en port.</td></tr>
+    <tr><td>RA Guard / DHCPv6 Guard</td><td>Switchskydd mot falska router-annonser och falska DHCP-servrar i IPv6.</td></tr>
+    <tr><td>Root bridge</td><td>Den switch som STP väljer som mittpunkt.</td></tr>
+    <tr><td>shutdown / restrict / protect</td><td>Port securitys tre lägen: stäng porten / kasta och logga / kasta tyst.</td></tr>
+    <tr><td>sticky</td><td>Port security lär sig den första MAC-adressen och sparar den.</td></tr>
+    <tr><td>STP</td><td><em>Spanning Tree Protocol</em>. Hindrar slingor i nät med flera switchar.</td></tr>
+    <tr><td>Switch spoofing</td><td>VLAN hopping där angriparen låtsas vara en switch och får en trunk.</td></tr>
+    <tr><td>VLAN / VLAN hopping</td><td>Logisk uppdelning av en switch / att ta sig från ett VLAN till ett annat.</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>Varför löste man aldrig ARP-problemet i protokollet?</h3>
+  <p>Det har gjorts försök. Det finns förslag på ARP med kryptografiska signaturer, och IPv6 fick en säker variant av Neighbor Discovery (SEND). Men de används nästan aldrig. Skälet är praktiskt: varje dator, skrivare och kamera på nätet skulle behöva stödja det samtidigt, och det skulle kräva nycklar på allt. Därför har branschen i stället valt att lösa problemet i switchen, där nätverksägaren har kontroll. Det är ett återkommande mönster: när ett gammalt protokoll inte går att ändra bygger man skyddet runt det.</p>
+
+  <h3>802.1X: att fråga vem som kopplar in sig</h3>
+  <p>Port security tittar på MAC-adresser, men MAC-adresser går att förfalska. En angripare som ser vilken MAC-adress skrivaren har kan dra ur skrivaren och ge sin egen dator samma adress. Det starkare skyddet heter <strong>802.1X</strong>: porten är stängd tills enheten har bevisat vem den är, med ett certifikat eller användarnamn och lösenord, mot en server. Först då öppnar switchen porten, ofta i det VLAN som just den användaren ska vara i. Det är den vanligaste tekniken bakom NAC. Den är kraftfull men kräver en del arbete att införa, och enheter som inte stöder den (som många skrivare och kameror) måste hanteras särskilt.</p>
+
+  <h3>Privata VLAN</h3>
+  <p>Ibland vill man att enheter i samma VLAN inte ska kunna prata med varandra alls, bara med gatewayen. Gästnät är ett typexempel: gästerna ska nå internet, men inte varandras datorer. Det kan lösas med <em>privata VLAN</em> eller, i trådlösa nät, med <em>client isolation</em>. Då försvinner också möjligheten att göra ARP-spoofing mot grannen, eftersom ramarna aldrig når fram.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Varför kan en angripare förfalska ARP så lätt?</p>
     <details><summary>VISA SVAR</summary>ARP har ingen autentisering. Datorer tar emot och sparar svar från vem som helst, även svar på frågor de inte ställt.</details>
@@ -150,6 +283,16 @@
     <details><summary>VISA SVAR</summary>DHCP snooping. Bara betrodda portar får skicka DHCP-svar.</details>
     <p>5. Varför räcker inte VLAN ensamt som skydd?</p>
     <details><summary>VISA SVAR</summary>Säkerheten sitter i reglerna för trafik mellan VLAN:en. Släpps allt igenom skyddar uppdelningen nästan ingenting, förutom mot angrepp på lager 2.</details>
+    <p>6. Vad händer med en switch vars MAC-tabell har fyllts av MAC flooding?</p>
+    <details><summary>VISA SVAR</summary>Den kan inte lära sig var de riktiga datorerna sitter och skickar därför ramar på alla portar, som en hubb. Angriparen kan då se andras trafik.</details>
+    <p>7. Varför fungerar inte Dynamic ARP Inspection utan DHCP snooping?</p>
+    <details><summary>VISA SVAR</summary>DAI jämför ARP-svar med bindningstabellen, och det är DHCP snooping som bygger den tabellen.</details>
+    <p>8. Vilka två sätt finns att göra VLAN hopping, och vilket stoppas av <code>switchport nonegotiate</code>?</p>
+    <details><summary>VISA SVAR</summary>Switch spoofing och double tagging. <code>nonegotiate</code> stoppar switch spoofing, eftersom porten då inte förhandlar trunk med DTP.</details>
+    <p>9. En angripare gör ARP-spoofing men har glömt att slå på vidarebefordran. Vad märker Anna?</p>
+    <details><summary>VISA SVAR</summary>Att nätet slutar fungera. Hennes trafik skickas till angriparen och stannar där. Det blir en DoS i stället för en obemärkt man-in-the-middle.</details>
+    <p>10. Vad skyddar BPDU Guard mot?</p>
+    <details><summary>VISA SVAR</summary>STP-manipulation och okända switchar. Om en BPDU dyker upp på en port där det bara ska sitta en dator stängs porten.</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
@@ -158,11 +301,17 @@
     <li>Kör <code>arp -a</code> på din egen dator (Windows) eller <code>ip neigh</code> (Linux). Vilken MAC-adress har din gateway? Vilken tillverkare är det?</li>
   </ul>
 
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
+
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b03">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
   <a class="next" href="lektion03.html">LEKTION 3 → Lager 2-attacker & skydd</a>

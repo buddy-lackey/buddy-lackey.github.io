@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,20 +50,23 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · LÄS FÖRE LEKTION 6</div>
   <h1><span class="tag">BAKGRUND</span>Kryptering utan matematik</h1>
-  <div class="status">läsning · ca 30 min · bygger på bakgrund 2 och 4<span class="cursor">_</span></div>
-  <p>Kryptering har rykte om sig att vara svårt, eftersom det bygger på avancerad matematik. Men för att <em>använda</em> kryptering rätt, och förstå när den inte hjälper, behöver du inte kunna matematiken. Du behöver förstå vad varje verktyg är till för. Den här texten förklarar det med vardagliga liknelser. I lektion 6 provar du allt i praktiken med OpenSSL.</p>
+  <div class="status">läsning · ca 60 min · bygger på bakgrund 2 och 4<span class="cursor">_</span></div>
+  <p>Kryptering har rykte om sig att vara svårt, eftersom det bygger på avancerad matematik. Men för att <em>använda</em> kryptering rätt, och förstå när den inte hjälper, behöver du inte kunna matematiken. Du behöver förstå vad varje verktyg är till för. Den här texten förklarar det med vardagliga liknelser, och går igenom orden som föreläsningen använder: AES, RSA, SHA-256, PBKDF2, CA, SAN, Client Hello, forward secrecy, DoH och flera till. I lektion 6 provar du allt i praktiken med OpenSSL.</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
   <h2>// NÄR DU HAR LÄST KAN DU</h2>
   <ul>
+    <li>skilja på kodning, kryptering och hashning</li>
     <li>förklara vad kryptering, hashning och signaturer skyddar, med koppling till CIA</li>
     <li>förklara skillnaden mellan symmetrisk och asymmetrisk kryptering, och varför man använder båda</li>
-    <li>förklara vad ett certifikat är och varför man litar på det</li>
-    <li>beskriva i stora drag vad som händer när en webbläsare öppnar en HTTPS-sida</li>
     <li>förklara varför stark kryptering kan vara värdelös med ett svagt lösenord</li>
+    <li>läsa de viktigaste fälten i ett certifikat och förklara en certifikatkedja</li>
+    <li>beskriva vad som händer när en webbläsare öppnar en HTTPS-sida med TLS 1.3</li>
+    <li>förklara vad en certifikatvarning betyder och varför man inte klickar förbi den</li>
+    <li>förklara vad som syns även när trafiken är krypterad</li>
   </ul>
 
   <div class="panel toc">
@@ -69,7 +75,11 @@
     <a href="#k3">3. Asymmetrisk: brevlådan med inkast</a><br>
     <a href="#k4">4. Hash: fingeravtryck</a><br>
     <a href="#k5">5. Certifikat: ett id-kort för servrar</a><br>
-    <a href="#k6">6. Allt tillsammans: HTTPS</a><br>
+    <a href="#k6">6. Allt tillsammans: TLS 1.3</a><br>
+    <a href="#k7">7. När det går fel</a><br>
+    <a href="#k8">8. Det TLS inte döljer</a><br>
+    <a href="#ord">Ord från föreläsningen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
@@ -81,15 +91,29 @@
     <tr><td>Någon kan ändra</td><td>Är det här exakt det som skickades?</td><td>Hash</td><td>Integritet</td></tr>
     <tr><td>Någon kan låtsas</td><td>Kommer det här verkligen från den det påstår?</td><td>Signatur och certifikat</td><td>(äkthet)</td></tr>
   </table>
-  <p>Kom också ihåg skillnaden mot <strong>kodning</strong> från bakgrund 4. Base64 och URL-kodning ser obegripliga ut, men de är bara ett annat sätt att skriva. Vem som helst kan vända tillbaka dem. De skyddar ingenting.</p>
+
+  <h3>Kodning, kryptering, hashning</h3>
+  <p>Tre ord som ofta blandas ihop, även på tentor. Du har redan sett alla tre i kursen: Base64 i träning 2B, Ciscos typ 7 i 4A, HTTPS i lektion 2 och <code>enable secret</code> i lektion 4.</p>
+  <table>
+    <tr><th></th><th>Kodning</th><th>Kryptering</th><th>Hashning</th></tr>
+    <tr><td>Syfte</td><td>Representera data på ett annat sätt</td><td>Hålla data hemlig</td><td>Ta ett fingeravtryck, kontrollera integritet</td></tr>
+    <tr><td>Går att vända?</td><td>Ja, av vem som helst</td><td>Ja, men bara med rätt nyckel</td><td>Nej, enkelriktad</td></tr>
+    <tr><td>Nyckel?</td><td>Ingen</td><td>Ja</td><td>Ingen</td></tr>
+    <tr><td>Exempel</td><td>Base64, Cisco typ 7</td><td>AES, RSA</td><td>SHA-256</td></tr>
+  </table>
+  <p>Kodning ser obegriplig ut, men är bara ett annat sätt att skriva. Den skyddar ingenting.</p>
 
   <h2 id="k2">// 2. SYMMETRISK: EN NYCKEL, ETT PROBLEM</h2>
   <p>Tänk dig en låda med ett hänglås. Du lägger ett brev i lådan, låser och skickar den. Mottagaren har en kopia av samma nyckel och låser upp. Det är <strong>symmetrisk kryptering</strong>: samma nyckel låser och låser upp.</p>
-  <p>Symmetrisk kryptering är mycket snabb och mycket säker. Algoritmen <strong>AES</strong> används för nästan all krypterad data i världen: webbtrafik, VPN, krypterade hårddiskar. Med en nyckel på 256 bitar är antalet möjliga nycklar ett tal med 78 siffror. Även om alla datorer i världen gissade tillsammans skulle universum ta slut långt innan de hittade rätt. Att gissa nyckeln är meningslöst.</p>
+  <p>Symmetrisk kryptering är mycket snabb och mycket säker. Algoritmen <strong>AES</strong> (<em>Advanced Encryption Standard</em>) används för nästan all krypterad data i världen: webbtrafik, VPN, krypterade hårddiskar. Ett alternativ som är snabbt på mobiler är <strong>ChaCha20</strong>. Med en nyckel på 256 bitar är antalet möjliga nycklar ett tal med 78 siffror. Även om alla datorer i världen gissade tillsammans skulle universum ta slut långt innan de hittade rätt. Att gissa nyckeln är meningslöst.</p>
   <p>Men det finns ett problem. Hur får mottagaren nyckeln? Om du skickar den i samma post kan den som snappar upp lådan också snappa upp nyckeln. Och om du ska prata säkert med tusen webbplatser behöver du tusen olika nycklar, som alla måste ha delats i förväg. Det kallas <strong>nyckeldistributionsproblemet</strong>, och det var olöst i tusentals år.</p>
 
-  <h3>När nyckeln är ett lösenord</h3>
-  <p>Ofta är nyckeln inte en slumpad siffra utan räknas fram ur ett lösenord. Då är det lösenordet, inte AES, som avgör säkerheten. En angripare gissar inte nyckeln. Hen gissar lösenordet, och vanliga lösenord gissas snabbt. I labbet dekrypterar du en fil som är krypterad med AES-256, en av världens starkaste algoritmer, med ett lösenord du redan har sett i kursen.</p>
+  <h3>Den svaga länken: när nyckeln är ett lösenord</h3>
+  <p>Ofta är nyckeln inte en slumpad siffra utan räknas fram ur ett lösenord. En människa kan inte komma ihåg 256 slumpade bitar, men kan komma ihåg en mening. En funktion som gör om ett lösenord till en nyckel kallas <strong>KDF</strong> (<em>key derivation function</em>). En vanlig heter <strong>PBKDF2</strong> (<em>password-based key derivation function 2</em>). Du mötte den redan i lektion 4, som Ciscos typ 8.</p>
+<pre>  lösenord  →  PBKDF2  →  nyckel  →  AES-256  →  krypterad fil
+  Nordvik123    "lösenord blir nyckel"    "omöjlig att knäcka"</pre>
+  <p>Då är det lösenordet, inte AES, som avgör säkerheten. En angripare gissar inte nyckeln. Hen gissar lösenordet, kör det genom samma PBKDF2 och provar nyckeln. Vanliga lösenord gissas snabbt. I labbet dekrypterar du en fil som är krypterad med AES-256, en av världens starkaste algoritmer, med ett lösenord du redan har sett två gånger i kursen.</p>
+  <p>Tumregeln: <em>krypteringen är aldrig starkare än nyckeln, och nyckeln är aldrig starkare än lösenordet den kommer från.</em></p>
 
   <h2 id="k3">// 3. ASYMMETRISK: BREVLÅDAN MED INKAST</h2>
   <p>Lösningen kom på 1970-talet. Tänk på en brevlåda med ett inkast. Vem som helst kan lägga ett brev i den, men bara den som har nyckeln kan öppna den och ta ut breven. Inkastet är offentligt, nyckeln är hemlig.</p>
@@ -99,11 +123,13 @@
     <li>en <strong>privat nyckel</strong>, som aldrig lämnar ägaren</li>
   </ul>
   <p>Det som krypteras med den publika nyckeln kan bara låsas upp med den privata. Du kan alltså skicka något säkert till någon du aldrig har träffat, bara genom att använda hens publika nyckel. Inget hemligt behöver delas i förväg.</p>
-  <p>Nyckelparet kan också användas åt andra hållet, för att <strong>signera</strong>. Tänk på ett sigill i lack som bara du har. Du "stämplar" ett dokument med din privata nyckel, och vem som helst kan med din publika nyckel kontrollera att stämpeln är äkta och att dokumentet inte har ändrats efteråt. Så fungerar digitala signaturer.</p>
-  <p>Kända algoritmer är <strong>RSA</strong> och <strong>elliptiska kurvor</strong> (ECC). Asymmetrisk kryptering har en nackdel: den är mycket långsam. Därför används den nästan aldrig för själva datan.</p>
+  <p>Nyckelparet kan också användas åt andra hållet, för att <strong>signera</strong>. Tänk på ett sigill i lack som bara du har. Du "stämplar" ett dokument med din privata nyckel, och vem som helst kan med din publika nyckel kontrollera att stämpeln är äkta och att dokumentet inte har ändrats efteråt. Så fungerar digitala signaturer. Lär dig de här två raderna utantill:</p>
+<pre>  Kryptera till någon:      mottagarens PUBLIKA nyckel
+  Signera som dig själv:    din egen PRIVATA nyckel</pre>
+  <p>Kända algoritmer är <strong>RSA</strong> (efter uppfinnarna Rivest, Shamir och Adleman) och <strong>ECC</strong> (<em>elliptic curve cryptography</em>, elliptiska kurvor). ECC ger samma säkerhet med mycket kortare nycklar. Asymmetrisk kryptering har en nackdel: den är mycket långsam. Därför används den nästan aldrig för själva datan.</p>
 
   <h3>Bästa av två världar</h3>
-  <p>I praktiken kombinerar man. Asymmetrisk kryptografi används en gång, i början, för att två parter säkert ska komma överens om en gemensam symmetrisk nyckel. Sedan krypteras all data med den snabba symmetriska nyckeln. Det gör HTTPS, SSH och VPN. Metoden för att komma överens heter <strong>nyckelutbyte</strong>, och den vanligaste kallas <strong>ECDHE</strong>. Det fantastiska med den är att två parter kan skapa en gemensam hemlighet över en helt öppen förbindelse, utan att den som lyssnar kan räkna ut den.</p>
+  <p>I praktiken kombinerar man, en så kallad <strong>hybridmodell</strong>. Asymmetrisk kryptografi används en gång, i början, för att två parter säkert ska komma överens om en gemensam symmetrisk nyckel. Sedan krypteras all data med den snabba symmetriska nyckeln. Det gör HTTPS, SSH och VPN. Metoden för att komma överens heter <strong>nyckelutbyte</strong>, och den vanligaste kallas <strong>ECDHE</strong> (<em>elliptic curve Diffie-Hellman ephemeral</em>). Det fantastiska med den är att två parter kan skapa en gemensam hemlighet över en helt öppen förbindelse, utan att den som lyssnar kan räkna ut den.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Varför skulle det vara ett problem att använda <em>bara</em> symmetrisk kryptering på internet? Och varför inte <em>bara</em> asymmetrisk?
@@ -111,52 +137,160 @@
   </div>
 
   <div class="myth"><div class="n">VARFÖR MAN PRATAR OM KVANTDATORER</div>
-    En tillräckligt stor kvantdator skulle kunna knäcka RSA och elliptiska kurvor, men inte AES. Ingen sådan dator finns idag, men en angripare kan spara krypterad trafik nu och dekryptera den om tio år. Därför har nya, så kallade <strong>postkvantalgoritmer</strong> standardiserats (till exempel ML-KEM), och moderna webbläsare använder dem redan. Det är ett bra exempel på att säkerhet handlar om framtiden också.
+    En tillräckligt stor kvantdator skulle kunna knäcka RSA och elliptiska kurvor, men inte AES med långa nycklar. Ingen sådan dator finns idag, men en angripare kan spara krypterad trafik nu och dekryptera den om tio år. Därför har amerikanska standardiseringsorganet <strong>NIST</strong> (<em>National Institute of Standards and Technology</em>) 2024 fastställt nya, så kallade <strong>postkvantalgoritmer</strong>, till exempel <strong>ML-KEM</strong>. Moderna webbläsare kombinerar redan ECDHE med ML-KEM. Det är ett bra exempel på att säkerhet handlar om framtiden också.
   </div>
 
   <h2 id="k4">// 4. HASH: FINGERAVTRYCK</h2>
-  <p>En <strong>hashfunktion</strong> tar vilken data som helst, ett ord eller en hel film, och räknar fram ett kort "fingeravtryck" med fast längd. Den vanligaste idag, <strong>SHA-256</strong>, ger alltid 64 tecken. Tre egenskaper gör den användbar:</p>
+  <p>En <strong>hashfunktion</strong> tar vilken data som helst, ett ord eller en hel film, och räknar fram ett kort "fingeravtryck" med fast längd. Den vanligaste idag, <strong>SHA-256</strong> (<em>Secure Hash Algorithm</em>, 256 bitar), ger alltid 64 tecken. Tre egenskaper gör den användbar:</p>
   <ul>
     <li>Samma indata ger alltid samma hash.</li>
     <li>Minsta ändring, en enda bokstav, ger en helt annan hash. Det kallas <strong>lavineffekten</strong>.</li>
     <li>Det går inte att räkna baklänges från hashen till indata.</li>
   </ul>
+<pre>  Leverans till Umea 15/9  →  86e5…4a14
+  Leverans till Umea 16/9  →  26de…b5c9      (en siffra ändrad, allt ändrat)</pre>
   <p>Det gör hashar perfekta för att upptäcka ändringar. Om en leverantör publicerar hashen för ett avtal kan du räkna fram hashen på ditt exemplar. Stämmer den inte har någon ändrat något, även om det bara är två siffror i ett bankgironummer. Det är precis vad du undersöker i labbet.</p>
-  <p>Äldre hashfunktioner som <strong>MD5</strong> och <strong>SHA-1</strong> är knäckta: forskare kan skapa två olika filer med samma hash. De ska inte användas för säkerhet längre, men du kommer att se dem i gamla system (och i lektion 9).</p>
-  <p>För lösenord används hashar på ett speciellt sätt. Ett slumpat tillägg, ett <strong>salt</strong>, läggs till varje lösenord innan det hashas. Då får två personer med samma lösenord olika hashar, och angriparen kan inte använda färdiga tabeller. Hashfunktionen görs också avsiktligt långsam (bcrypt, Argon2). Kom ihåg resonemanget från bakgrund 4.</p>
+  <p>För lösenord används hashar på ett speciellt sätt. Ett slumpat tillägg, ett <strong>salt</strong>, läggs till varje lösenord innan det hashas. Då får två personer med samma lösenord olika hashar, och angriparen kan inte använda färdiga tabeller. Hashfunktionen görs också avsiktligt långsam. Kom ihåg resonemanget från bakgrund 4.</p>
+  <table>
+    <tr><th>Användning</th><th>Välj</th><th>Undvik</th></tr>
+    <tr><td>Kontrollera att en fil är oförändrad</td><td>SHA-256</td><td>MD5, SHA-1: knäckta, forskare kan skapa två olika filer med samma hash</td></tr>
+    <tr><td>Lagra lösenord</td><td>bcrypt eller Argon2, med salt</td><td>Snabba hashar som MD5 eller en ensam SHA-256. MD5-hashar (Ciscos typ 5) gissas snabbt med moderna grafikkort.</td></tr>
+  </table>
+  <p>Du kommer att se MD5 och SHA-1 i gamla system, och i lektion 9.</p>
 
   <h2 id="k5">// 5. CERTIFIKAT: ETT ID-KORT FÖR SERVRAR</h2>
   <p>Asymmetrisk kryptering har en svag punkt. När din webbläsare får en publik nyckel från <code>nordvik.se</code>, hur vet den att nyckeln verkligen tillhör Nordvik, och inte en angripare som står i mitten (bakgrund 3)?</p>
-  <p>Svaret är samma som i verkliga livet: ett id-kort utfärdat av någon som båda litar på. Ett <strong>certifikat</strong> är en publik nyckel plus ett namn, signerat av en <strong>certifikatutfärdare</strong>, en <strong>CA</strong>. CA:n har kontrollerat att den som ansökte verkligen äger namnet, ungefär som Polisen kontrollerar din identitet innan du får ett pass.</p>
-  <p>Viktiga fält i ett certifikat:</p>
-  <ul>
-    <li><strong>Subject / SAN</strong>: vilket namn certifikatet gäller. Webbläsaren jämför med adressen du skrev.</li>
-    <li><strong>Issuer</strong>: vilken CA som har signerat.</li>
-    <li><strong>Giltighetstid</strong>: från och till vilket datum.</li>
-  </ul>
-  <p>Varför litar din dator på CA:n? Det finns en lista med betrodda CA:er inbyggd i operativsystemet och webbläsaren, ett <strong>förtroendelager</strong>. CA:erna signerar sällan certifikat direkt med sin viktigaste nyckel. Den förvaras inlåst, offline. I stället finns en kedja: roten signerar en mellan-CA, som signerar serverns certifikat. Webbläsaren följer kedjan uppåt tills den hittar en rot den litar på. Det kallas <strong>PKI</strong>, <em>public key infrastructure</em>.</p>
+  <p>Svaret är samma som i verkliga livet: ett id-kort utfärdat av någon som båda litar på. Ett <strong>certifikat</strong> är en publik nyckel plus en identitet, signerat av en <strong>certifikatutfärdare</strong>, en <strong>CA</strong> (<em>certificate authority</em>). CA:n har kontrollerat att den som ansökte verkligen äger namnet, ungefär som Polisen kontrollerar din identitet innan du får ett pass.</p>
+  <p>Viktiga fält i ett certifikat, som du läser i labb 2 och i träning 6B:</p>
+  <table>
+    <tr><th>Fält</th><th>Betyder</th></tr>
+    <tr><td><strong>Subject</strong></td><td>Vem certifikatet gäller. Innehåller <strong>CN</strong> (<em>common name</em>), traditionellt servernamnet.</td></tr>
+    <tr><td><strong>SAN</strong></td><td><em>Subject Alternative Name</em>. Listan med namn som certifikatet gäller för, till exempel <code>nordvik.se</code> och <code>www.nordvik.se</code>. Moderna webbläsare kontrollerar namnet mot SAN, inte mot CN. Saknas SAN godkänns certifikatet inte.</td></tr>
+    <tr><td><strong>Issuer</strong></td><td>Vilken CA som har signerat.</td></tr>
+    <tr><td><strong>Validity</strong></td><td>Giltighetstid: från och till vilket datum.</td></tr>
+    <tr><td><strong>Public key</strong></td><td>Serverns publika nyckel.</td></tr>
+    <tr><td><strong>Signatur</strong></td><td>CA:ns signatur över allt ovan. Ändras ett enda tecken blir signaturen ogiltig.</td></tr>
+  </table>
+  <p>Varför litar din dator på CA:n? Det finns en lista med betrodda CA:er inbyggd i operativsystemet och webbläsaren, ett <strong>förtroendelager</strong> (<em>trust store</em>). CA:erna signerar sällan certifikat direkt med sin viktigaste nyckel. Den förvaras inlåst, offline. I stället finns en kedja:</p>
+<pre>  Rot-CA                (finns i förtroendelagret)
+    │
+    └─ Mellan-CA        (signerad av roten)
+         │
+         └─ webb01      (signerad av mellan-CA:n)</pre>
+  <p>Webbläsaren följer kedjan uppåt tills den hittar en rot den litar på. Hela systemet av CA:er, certifikat och förtroendelager kallas <strong>PKI</strong>, <em>public key infrastructure</em>. I labb 2 bygger du en egen liten PKI: en egen rot-CA på Kali som signerar ett certifikat för webb01.</p>
+
+  <h2 id="k6">// 6. ALLT TILLSAMMANS: TLS 1.3</h2>
+  <p>Nu kan du förstå vad som händer på en bråkdel av en sekund när du öppnar en HTTPS-sida. Protokollet heter <strong>TLS</strong> (<em>Transport Layer Security</em>), och den nyaste versionen är 1.3. Förenklat sker det i tre steg:</p>
+  <table>
+    <tr><th>Steg</th><th>Vad som skickas</th><th>Synligt?</th></tr>
+    <tr><td><strong>Client Hello</strong></td><td>Webbläsaren säger vilka algoritmer den kan, vilken webbplats den vill nå (<strong>SNI</strong>, <em>server name indication</em>, bakgrund 2) och skickar sin halva av nyckelutbytet.</td><td>Ja, i klartext</td></tr>
+    <tr><td><strong>Server Hello</strong></td><td>Servern väljer algoritm och skickar sin halva av nyckelutbytet. Nu har båda räknat fram samma symmetriska nyckel, utan att den har skickats.</td><td>Ja, i klartext</td></tr>
+    <tr><td><strong>Krypterat</strong></td><td>Servern skickar sitt certifikat och bevisar med en signatur att den har den privata nyckeln. Webbläsaren kontrollerar namnet mot SAN, giltighetstiden och kedjan. Sedan krypteras all data med den gemensamma nyckeln (AES eller ChaCha20).</td><td>Nej</td></tr>
+  </table>
+  <p>Poängen: efter Server Hello är allt krypterat, även certifikatet. I den äldre versionen TLS 1.2 skickades certifikatet i klartext, så den som lyssnade kunde se vilket certifikat servern visade. Den skillnaden ser du själv i Wireshark i labb 2.</p>
+  <p>En smart detalj: nyckeln från nyckelutbytet skapas på nytt för varje anslutning och kastas efteråt. Det är vad <em>ephemeral</em>, E:et i ECDHE, betyder: tillfällig. Även om någon stjäl serverns privata nyckel i morgon kan de inte dekryptera trafik som spelades in i går. Det kallas <strong>forward secrecy</strong>.</p>
+
+  <h2 id="k7">// 7. NÄR DET GÅR FEL</h2>
+  <p>När webbläsaren inte kan godkänna certifikatet visar den en varning. Det finns några vanliga orsaker:</p>
+  <table>
+    <tr><th>Varning</th><th>Orsak</th></tr>
+    <tr><td>Utgånget</td><td>Datumet i Validity har passerat.</td></tr>
+    <tr><td>Fel namn</td><td>Adressen du skrev finns inte i SAN.</td></tr>
+    <tr><td>Okänd CA</td><td>Roten i kedjan finns inte i förtroendelagret, till exempel ett certifikat som servern har signerat själv.</td></tr>
+    <tr><td>MITM</td><td>En angripare står i mitten, till exempel efter ARP-spoofing (bakgrund 3), och visar ett falskt certifikat.</td></tr>
+  </table>
+  <p>De tre första är oftast slarv: någon har glömt att förnya. Men webbläsaren kan inte veta skillnaden mellan slarv och angrepp. Därför är varningen skyddet.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     En angripare gör man-in-the-middle mot en HTTPS-anslutning och visar upp ett eget certifikat för <code>nordvik.se</code>. Vad händer i webbläsaren, och varför?
     <details><summary>VISA ETT SVAR</summary>Webbläsaren visar en varning. Angriparen kan skapa ett certifikat med rätt namn, men kan inte få det signerat av en CA som webbläsaren litar på. Varningen <em>är</em> skyddet. Den som klickar sig förbi den har själv slagit av skyddet. Därför är det viktigt att lära användare att aldrig göra det på en riktig webbplats.</details>
   </div>
-
-  <h2 id="k6">// 6. ALLT TILLSAMMANS: HTTPS</h2>
-  <p>Nu kan du förstå vad som händer på en bråkdel av en sekund när du öppnar en HTTPS-sida. Protokollet heter <strong>TLS</strong>, och den nyaste versionen är 1.3:</p>
-  <ol>
-    <li><strong>Hej.</strong> Webbläsaren säger vilka algoritmer den kan, vilken webbplats den vill nå (SNI, bakgrund 2) och skickar sin halva av nyckelutbytet.</li>
-    <li><strong>Hej tillbaka.</strong> Servern väljer algoritm och skickar sin halva. Nu har båda räknat fram samma symmetriska nyckel, utan att den har skickats.</li>
-    <li><strong>Visa leg.</strong> Servern skickar sitt certifikat, nu krypterat, och bevisar med en signatur att den har den privata nyckeln. Webbläsaren kontrollerar namnet, giltighetstiden och kedjan upp till en betrodd rot.</li>
-    <li><strong>Prata.</strong> All data krypteras med den gemensamma nyckeln (AES eller ChaCha20).</li>
-  </ol>
-  <p>En smart detalj: nyckeln från steg 2 skapas på nytt för varje anslutning och kastas efteråt. Även om någon stjäl serverns privata nyckel om ett år kan de inte dekryptera trafik som spelades in idag. Det kallas <strong>forward secrecy</strong>.</p>
-  <p>Och kom ihåg från bakgrund 2 vad som fortfarande syns: IP-adresser, servernamnet och DNS-uppslaget. Det finns krypterad DNS (<strong>DoH</strong> och <strong>DoT</strong>) som döljer uppslaget för den som lyssnar på vägen. För ett företag har det en baksida: om datorerna själva skickar sina DNS-uppslag krypterat till en extern tjänst ser företagets egen DNS-logg ingenting.</p>
+  <p>TLS-inspektion i en NGFW (bakgrund 5) är faktiskt samma teknik som MITM, men avsiktlig och med företagets egen CA, som alla företagets datorer har lagt till i sitt förtroendelager.</p>
+  <p>Ibland är det inte algoritmerna som går sönder utan koden. 2014 upptäcktes <strong>Heartbleed</strong>, ett fel i det mycket spridda biblioteket OpenSSL. En server kunde luras att skicka upp till 64 kB av sitt arbetsminne per förfrågan, ibland med privata nycklar i. Algoritmerna var starka, men programmet hade fel. Lärdomen: patcha biblioteken, och byt nycklar när de kan ha läckt.</p>
 
   <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
     <strong>"Hänglåset i adressfältet betyder att sidan är säker."</strong> Det betyder att förbindelsen är krypterad och att certifikatet gäller för namnet i adressfältet. Det säger ingenting om vem som driver sidan. En bedragare kan få ett giltigt certifikat för <code>nordvik-faktura.se</code> på några minuter. Hänglåset skyddar mot avlyssning, inte mot lurendrejeri.
   </div>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="k8">// 8. DET TLS INTE DÖLJER</h2>
+  <p>TLS döljer innehållet. Men en hel del syns fortfarande för den som lyssnar på nätet. Det kallas <strong>metadata</strong>, data om datan:</p>
+  <ul>
+    <li>IP-adresser: vem pratar med vem</li>
+    <li>SNI i Client Hello: vilket servernamn som efterfrågas</li>
+    <li>DNS-uppslag: vilka namn datorn slår upp</li>
+    <li>tider och mängder: när, hur ofta och hur mycket</li>
+  </ul>
+  <p>DNS-uppslagen går normalt i klartext. Det finns krypterad DNS: <strong>DoH</strong> (<em>DNS over HTTPS</em>) och <strong>DoT</strong> (<em>DNS over TLS</em>). De skyddar vägen mellan datorn och DNS-servern, resolvern. Men resolvern ser fortfarande allt. Insynen flyttas, den försvinner inte.</p>
+  <p>För ett företag har det en baksida. Om datorerna själva skickar sina DNS-uppslag krypterat till en extern tjänst ser företagets egen DNS-logg ingenting. Det är därför man i brandväggen styr DNS till den interna resolvern (bakgrund 5).</p>
+  <p>Även krypterad trafik har ett fingeravtryck. Client Hello ser olika ut för olika program, beroende på vilka algoritmer och tillägg de föreslår och i vilken ordning. Ett fingeravtryck av Client Hello kallas <strong>JA3</strong>, eller i en nyare variant <strong>JA4</strong>. Det gör det möjligt att känna igen skadlig kod utan att dekryptera något. Det kommer tillbaka i lektion 8.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Lasse på Nordvik säger: "All vår trafik är krypterad, så den som avlyssnar nätet ser ingenting." Stämmer det?
+    <details><summary>VISA ETT SVAR</summary>Nej. Innehållet är skyddat, men avlyssnaren ser vilka adresser som pratar med varandra, vilka servernamn som efterfrågas (SNI), oftast DNS-uppslagen, och när och hur mycket trafik som går. Det räcker ofta för att förstå vad som pågår, till exempel att en dator kontaktar samma okända server var 60:e sekund.</details>
+  </div>
+
+  <h2 id="ord">// ORD FRÅN FÖRELÄSNINGEN</h2>
+  <p>Orden som föreläsningen använder, i bokstavsordning. MITM och ARP-spoofing förklaras i bakgrund 3, Ciscos lösenordstyper i bakgrund 4.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>AES</td><td><em>Advanced Encryption Standard</em>. Den vanligaste symmetriska algoritmen.</td></tr>
+    <tr><td>Argon2</td><td>Modern, avsiktligt långsam hashfunktion för lösenord.</td></tr>
+    <tr><td>asymmetrisk</td><td>Kryptering med nyckelpar: en publik och en privat nyckel.</td></tr>
+    <tr><td>Base64</td><td>Kodning som skriver data med bokstäver och siffror. Inget skydd.</td></tr>
+    <tr><td>bcrypt</td><td>Avsiktligt långsam hashfunktion för lösenord.</td></tr>
+    <tr><td>CA</td><td><em>Certificate authority</em>. Certifikatutfärdare som signerar certifikat.</td></tr>
+    <tr><td>certifikat</td><td>Publik nyckel plus identitet, signerat av en CA.</td></tr>
+    <tr><td>ChaCha20</td><td>Symmetrisk algoritm, alternativ till AES.</td></tr>
+    <tr><td>Client Hello</td><td>Första meddelandet i TLS, från klienten. Syns i klartext.</td></tr>
+    <tr><td>CN</td><td><em>Common name</em>. Namnfält i certifikatets Subject.</td></tr>
+    <tr><td>DoH / DoT</td><td>DNS över HTTPS respektive DNS över TLS. Krypterar vägen till resolvern.</td></tr>
+    <tr><td>ECC</td><td><em>Elliptic curve cryptography</em>. Asymmetrisk kryptografi med korta nycklar.</td></tr>
+    <tr><td>ECDHE</td><td>Nyckelutbyte med elliptiska kurvor och tillfälliga nycklar. Ger forward secrecy.</td></tr>
+    <tr><td>forward secrecy</td><td>Stulna nycklar i morgon kan inte dekryptera trafik från i går.</td></tr>
+    <tr><td>förtroendelager</td><td>Listan över betrodda rot-CA:er i operativsystemet eller webbläsaren.</td></tr>
+    <tr><td>hash</td><td>Fingeravtryck med fast längd. Kan inte vändas.</td></tr>
+    <tr><td>Heartbleed</td><td>Fel i OpenSSL 2014 som läckte serverns minne, ibland med privata nycklar.</td></tr>
+    <tr><td>hybridmodell</td><td>Asymmetriskt nyckelutbyte, sedan symmetrisk kryptering av datan.</td></tr>
+    <tr><td>Issuer</td><td>Fält i certifikatet: vilken CA som har signerat.</td></tr>
+    <tr><td>JA3 / JA4</td><td>Fingeravtryck av Client Hello. Känner igen program i krypterad trafik.</td></tr>
+    <tr><td>KDF</td><td><em>Key derivation function</em>. Gör om ett lösenord till en nyckel.</td></tr>
+    <tr><td>lavineffekt</td><td>Minsta ändring i indata ger en helt annan hash.</td></tr>
+    <tr><td>MD5, SHA-1</td><td>Äldre, knäckta hashfunktioner.</td></tr>
+    <tr><td>mellan-CA</td><td>CA som är signerad av roten och signerar servrarnas certifikat.</td></tr>
+    <tr><td>metadata</td><td>Data om datan: vem, när, hur mycket.</td></tr>
+    <tr><td>ML-KEM</td><td>Postkvantalgoritm för nyckelutbyte, standardiserad av NIST 2024.</td></tr>
+    <tr><td>NIST</td><td>Amerikanskt standardiseringsorgan. Fastställer bland annat krypteringsstandarder.</td></tr>
+    <tr><td>OpenSSL</td><td>Bibliotek och kommandoradsverktyg för kryptering. Används i labbet.</td></tr>
+    <tr><td>PBKDF2</td><td><em>Password-based key derivation function 2</em>. Gör om lösenord till nyckel.</td></tr>
+    <tr><td>PKI</td><td><em>Public key infrastructure</em>. Hela systemet av CA:er, certifikat och förtroende.</td></tr>
+    <tr><td>privat nyckel</td><td>Den hemliga halvan av ett nyckelpar. Lämnar aldrig ägaren.</td></tr>
+    <tr><td>publik nyckel</td><td>Den offentliga halvan av ett nyckelpar.</td></tr>
+    <tr><td>rot-CA</td><td>Högsta CA:n i kedjan. Finns i förtroendelagret.</td></tr>
+    <tr><td>RSA</td><td>Klassisk asymmetrisk algoritm.</td></tr>
+    <tr><td>salt</td><td>Slumpat tillägg till ett lösenord innan det hashas.</td></tr>
+    <tr><td>SAN</td><td><em>Subject Alternative Name</em>. Namnen certifikatet gäller för. Det webbläsaren kontrollerar.</td></tr>
+    <tr><td>Server Hello</td><td>Serverns svar i TLS: vald algoritm och nyckelutbyte.</td></tr>
+    <tr><td>SHA-256</td><td>Dagens vanliga hashfunktion. 64 tecken.</td></tr>
+    <tr><td>signatur</td><td>Bevis med privat nyckel som andra kan kontrollera med den publika.</td></tr>
+    <tr><td>SNI</td><td><em>Server name indication</em>. Servernamnet i Client Hello.</td></tr>
+    <tr><td>symmetrisk</td><td>Kryptering där samma nyckel låser och låser upp.</td></tr>
+    <tr><td>TLS</td><td><em>Transport Layer Security</em>. Protokollet bakom HTTPS.</td></tr>
+    <tr><td>Validity</td><td>Fält i certifikatet: giltighetstid.</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>Diffie-Hellman med färger</h3>
+  <p>Nyckelutbytet går att förstå med färg. Anna och servern kommer öppet överens om en gemensam startfärg, säg gul. Var och en väljer en hemlig färg och blandar den med gult. Blandningarna skickas öppet. Var och en blandar sedan in sin egen hemliga färg i den andras blandning. Båda får samma slutfärg: gul plus båda hemliga färgerna. Den som lyssnade såg gult och de två blandningarna, men det är mycket svårt att "avblanda" färg. Matematiken i ECDHE fungerar på samma sätt, med räkneoperationer som är lätta åt ena hållet och praktiskt omöjliga åt det andra.</p>
+
+  <h3>Certifikat som spärras</h3>
+  <p>Vad händer om en privat nyckel läcker, som vid Heartbleed? Certifikatet måste spärras innan det har gått ut. CA:n kan publicera spärrlistor (CRL) eller svara på frågor om ett enskilt certifikat (OCSP). I praktiken har spärrning fungerat dåligt, och branschen har i stället gått mot mycket kortare giltighetstider. Det är en orsak till att tjänster som Let's Encrypt utfärdar certifikat som bara gäller i några månader och förnyas automatiskt.</p>
+
+  <h3>Certificate Transparency</h3>
+  <p>Alla certifikat som betrodda CA:er utfärdar loggas i offentliga loggar. Därför kan vem som helst söka efter certifikat för ett visst namn, till exempel på crt.sh. Försvarare använder det för att upptäcka om någon har fått ett certifikat för deras namn. Angripare och penetrationstestare använder det för att hitta servernamn som företaget inte har tänkt på, till exempel testservrar.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Vilket verktyg används för att upptäcka att en fil har ändrats?</p>
     <details><summary>VISA SVAR</summary>En hash, till exempel SHA-256.</details>
@@ -167,25 +301,41 @@
     <p>4. Vad gör en CA?</p>
     <details><summary>VISA SVAR</summary>Kontrollerar att den som ansöker äger ett namn, och signerar ett certifikat som knyter namnet till en publik nyckel.</details>
     <p>5. En fil är krypterad med AES-256 och lösenordet <code>Nordvik123</code>. Är den säker?</p>
-    <details><summary>VISA SVAR</summary>Nej. Algoritmen är stark, men lösenordet är svagt och gissas snabbt.</details>
+    <details><summary>VISA SVAR</summary>Nej. Algoritmen är stark, men nyckeln räknas fram ur lösenordet (till exempel med PBKDF2), och lösenordet gissas snabbt.</details>
+    <p>6. Är Base64 kryptering? Motivera.</p>
+    <details><summary>VISA SVAR</summary>Nej, det är kodning. Det finns ingen nyckel, och vem som helst kan vända tillbaka det.</details>
+    <p>7. Ett certifikat har CN = webb01 men inget SAN. Vad händer i en modern webbläsare?</p>
+    <details><summary>VISA SVAR</summary>Den visar en varning om fel namn. Moderna webbläsare kontrollerar namnet mot SAN, inte mot CN.</details>
+    <p>8. Vad är skillnaden i vad en avlyssnare ser mellan TLS 1.2 och TLS 1.3?</p>
+    <details><summary>VISA SVAR</summary>I TLS 1.2 skickas serverns certifikat i klartext. I TLS 1.3 är allt efter Server Hello krypterat, även certifikatet. Client Hello med SNI syns i båda.</details>
+    <p>9. Vad betyder forward secrecy?</p>
+    <details><summary>VISA SVAR</summary>Att sessionsnyckeln skapas på nytt för varje anslutning och kastas. Den som stjäl serverns privata nyckel senare kan inte dekryptera trafik som spelades in tidigare.</details>
+    <p>10. Varför kan DoH vara ett problem för ett företag?</p>
+    <details><summary>VISA SVAR</summary>Klienterna skickar då sina DNS-uppslag krypterat till en extern resolver, och företagets egen DNS-logg ser ingenting. Därför styr man DNS till den interna resolvern i brandväggen.</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
   <ul>
-    <li>Klicka på hänglåset i webbläsaren på en webbplats du ofta besöker och öppna certifikatet. Hitta Subject, Issuer, giltighetstid och kedjan upp till roten.</li>
+    <li>Klicka på hänglåset i webbläsaren på en webbplats du ofta besöker och öppna certifikatet. Hitta Subject, SAN, Issuer, giltighetstid och kedjan upp till roten.</li>
     <li><a href="https://badssl.com/" target="_blank" rel="noopener">badssl.com</a> har sidor med avsiktligt felaktiga certifikat. Prova några och se vilka varningar webbläsaren ger.</li>
   </ul>
+
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
 
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b06">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
   <a class="next" href="lektion06.html">LEKTION 6 → Kryptering</a>
 
-  <footer>BAALSTORM LABS // Background 06 · Symmetric · Asymmetric · Hash · PKI · TLS</footer>
+  <footer>BAALSTORM LABS // Background 06 · Symmetric · Asymmetric · Hash · PKI · TLS · Metadata</footer>
 </main>
 <script>
 document.querySelectorAll("[data-check]").forEach(box => {

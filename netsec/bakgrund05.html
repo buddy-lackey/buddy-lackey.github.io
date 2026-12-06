@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,59 +50,87 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 3 · LÄS FÖRE LEKTION 5</div>
   <h1><span class="tag">BAKGRUND</span>Hur en brandvägg tänker</h1>
-  <div class="status">läsning · ca 25 min · bygger på bakgrund 2 och 4<span class="cursor">_</span></div>
-  <p>I lektion 5 skriver du brandväggsregler i pfSense och granskar Nordviks regelbas i deras FortiGate. Brandväggar kan verka magiska, men de följer några få enkla principer. Den som förstår principerna kan läsa vilken regelbas som helst, oavsett tillverkare. Den här texten går igenom dem.</p>
+  <div class="status">läsning · ca 60 min · bygger på bakgrund 2 och 4<span class="cursor">_</span></div>
+  <p>I lektion 5 skriver du brandväggsregler i pfSense och granskar Nordviks regelbas i deras FortiGate. Brandväggar kan verka magiska, men de följer några få enkla principer. Den som förstår principerna kan läsa vilken regelbas som helst, oavsett tillverkare. Den här texten går igenom dem, och förklarar orden som föreläsningen använder: stateful, tillståndstabell, skuggad regel, DoS, NGFW, egress och flera till.</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
   <h2>// NÄR DU HAR LÄST KAN DU</h2>
   <ul>
-    <li>läsa en brandväggsregel och säga vad den gör</li>
-    <li>förklara skillnaden mellan en stateless och en stateful brandvägg</li>
+    <li>läsa en brandväggsregel och säga vad den gör, fält för fält</li>
+    <li>förklara skillnaden mellan en stateless och en stateful brandvägg, och vad en tillståndstabell är</li>
     <li>förklara varför ordningen på reglerna spelar roll, och vad en skuggad regel är</li>
+    <li>förklara vad en SYN flood och en DDoS är, och vad som hjälper mot dem</li>
     <li>förklara vad NAT och portöppning (portforward) är</li>
     <li>förklara varför utgående trafik också behöver regler</li>
+    <li>förklara vad en NGFW kan som en vanlig brandvägg inte kan, och varför värdbrandväggar behövs</li>
+    <li>känna igen de fem vanligaste felen i en regelbas</li>
   </ul>
 
   <div class="panel toc">
     <a href="#k1">1. Vakten med en lista</a><br>
     <a href="#k2">2. Minns brandväggen vem som gick ut?</a><br>
     <a href="#k3">3. Första träffen vinner</a><br>
-    <a href="#k4">4. NAT och portöppningar</a><br>
-    <a href="#k5">5. Ut är också en riktning</a><br>
-    <a href="#k6">6. Nästa generation, och vad som är kvar</a><br>
+    <a href="#k4">4. När minnet blir målet: DoS och DDoS</a><br>
+    <a href="#k5">5. NAT och portöppningar</a><br>
+    <a href="#k6">6. Ut är också en riktning</a><br>
+    <a href="#k7">7. Nästa generation: NGFW</a><br>
+    <a href="#k8">8. Två lager: nätverk och värd</a><br>
+    <a href="#k9">9. Regelbasens hygien</a><br>
+    <a href="#ord">Ord från föreläsningen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
   <h2 id="k1">// 1. VAKTEN MED EN LISTA</h2>
   <p>Föreställ dig en vakt vid en dörr. Vakten har en lista med regler, och för varje person som vill passera läser hen listan uppifrån tills en rad stämmer. Där står vad som ska hända. En brandvägg gör exakt samma sak med varje anslutning.</p>
   <p>En regel består av ett antal villkor och ett beslut:</p>
-<pre>  [ var kommer den in? ] [ från ] [ till ] [ protokoll / port ] → [ beslut ] [ logga? ] [ kommentar ]
-    DMZ                    webb01   any      TCP 443               släpp      ja         "uppdateringar"</pre>
-  <ul>
-    <li><strong>Källa och mål</strong> är adresser eller grupper av adresser: en enskild server, ett helt nät, eller <code>any</code> (vilken som helst).</li>
-    <li><strong>Protokoll och port</strong> säger vilken sorts trafik, till exempel TCP 443 för HTTPS. Repetera portarna i bakgrund 1 och 2 om de känns oklara.</li>
-    <li><strong>Beslutet</strong> är oftast ett av tre: <em>pass</em> (släpp igenom), <em>block</em> (släng tyst) eller <em>reject</em> (släng och säg nej). Mot internet används oftast block. Den som knackar får inget svar alls, och lär sig därför ingenting.</li>
-  </ul>
-  <p>För att slippa skriva samma adresser och portar om och om igen kan man ge dem namn, så kallade <strong>alias</strong> eller objekt. <code>WEB_PORTS</code> kan till exempel betyda 80 och 443. Det gör reglerna lättare att läsa och svårare att skriva fel.</p>
+<pre>  [ gränssnitt ] [ källa ] [ mål ] [ protokoll / port ] → [ åtgärd ] [ logga? ] [ beskrivning ]
+    DMZ           DMZ net   any     TCP 443               pass        ja         "uppdateringar, ägare: IT"</pre>
+  <p>Fälten, ett i taget:</p>
+  <table>
+    <tr><th>Fält</th><th>Vad det betyder</th></tr>
+    <tr><td>Gränssnitt</td><td>Vilken nätverksport på brandväggen trafiken <em>kommer in</em> på. I pfSense ligger reglerna under en flik per gränssnitt: LAN, DMZ, WAN. En regel för trafik från DMZ ska alltså ligga på DMZ-fliken. Det vanligaste nybörjarfelet i labbet är att lägga den på LAN-fliken.</td></tr>
+    <tr><td>Källa</td><td>Varifrån trafiken kommer: en enskild adress, ett helt nät (som "DMZ net", alla adresser i DMZ) eller <code>any</code>, vilken som helst.</td></tr>
+    <tr><td>Mål</td><td>Vart trafiken ska. Samma sorts värden som källa.</td></tr>
+    <tr><td>Protokoll och port</td><td>Vilken sorts trafik, till exempel TCP 443 för HTTPS. Repetera portarna i bakgrund 1 och 2 om de känns oklara.</td></tr>
+    <tr><td>Åtgärd</td><td>Vad som ska hända om allt ovan stämmer (se tabellen nedan).</td></tr>
+    <tr><td>Logga</td><td>Om brandväggen ska skriva en rad i loggen varje gång regeln används.</td></tr>
+    <tr><td>Beskrivning</td><td>Varför regeln finns och vem som äger den. Lika viktig som resten: den som ska städa regelbasen om två år måste förstå varför regeln finns.</td></tr>
+  </table>
+  <p>Åtgärden är oftast en av tre:</p>
+  <table>
+    <tr><th>Åtgärd</th><th>Vad händer</th><th>När används den</th></tr>
+    <tr><td><strong>pass</strong></td><td>Trafiken släpps igenom.</td><td>För det som ska fungera.</td></tr>
+    <tr><td><strong>block</strong></td><td>Trafiken kastas tyst. Avsändaren får inget svar alls.</td><td>Mot internet. Den som knackar lär sig ingenting, inte ens att det finns något där.</td></tr>
+    <tr><td><strong>reject</strong></td><td>Trafiken kastas, och brandväggen svarar med ett fel ("stängt").</td><td>Internt. Programmet får besked direkt i stället för att vänta, så felsökningen går fortare.</td></tr>
+  </table>
+  <p>För att slippa skriva samma adresser och portar om och om igen kan man ge dem namn, så kallade <strong>alias</strong> eller objekt. <code>WEB_PORTS</code> kan till exempel betyda 80 och 443, och <code>WEBB01</code> kan betyda serverns adress. Det gör reglerna lättare att läsa och svårare att skriva fel. Ändras en adress räcker det att ändra aliaset på ett ställe.</p>
 
   <h2 id="k2">// 2. MINNS BRANDVÄGGEN VEM SOM GICK UT?</h2>
   <p>Tänk dig att du går ut från ett kontor för att hämta lunch. När du kommer tillbaka med maten vill du inte att vakten ska behandla dig som en främling. Det finns två sorters vakter:</p>
   <ul>
-    <li><strong>Stateless</strong>: vakten har inget minne. Varje person bedöms för sig, efter listan. För att du ska komma tillbaka in måste det finnas en regel som släpper in alla som "ser ut som" någon som kommer tillbaka med lunch. Det kan en angripare utnyttja genom att se ut så.</li>
-    <li><strong>Stateful</strong>: vakten skriver upp alla som går ut i en anteckningsbok, en <strong>tillståndstabell</strong>. När du kommer tillbaka kollar vakten boken: "Ja, du gick ut för tio minuter sedan." Du släpps in, utan någon särskild regel.</li>
+    <li><strong>Stateless</strong> (utan tillstånd): vakten har inget minne. Varje person bedöms för sig, efter listan. För att du ska komma tillbaka in måste det finnas en regel som släpper in alla som "ser ut som" någon som kommer tillbaka med lunch. Det kan en angripare utnyttja genom att se ut så.</li>
+    <li><strong>Stateful</strong> (med tillstånd): vakten skriver upp alla som går ut i en anteckningsbok, en <strong>tillståndstabell</strong> (<em>state table</em>). När du kommer tillbaka kollar vakten boken: "Ja, du gick ut för tio minuter sedan." Du släpps in, utan någon särskild regel.</li>
   </ul>
-  <p>Enkla filter i switchar och routrar (ACL:er) är oftast stateless. Riktiga brandväggar som pfSense och FortiGate är stateful. Det har en viktig följd: du skriver regler för vem som får <em>starta</em> en anslutning, och svaren släpps igenom automatiskt.</p>
+  <table>
+    <tr><th></th><th>Paketfilter (stateless)</th><th>Stateful brandvägg</th></tr>
+    <tr><td>Vad bedöms</td><td>Varje paket för sig</td><td>Paketet och den anslutning det hör till</td></tr>
+    <tr><td>Svarstrafik</td><td>Kräver en egen regel åt andra hållet</td><td>Släpps igenom automatiskt</td></tr>
+    <tr><td>Exempel</td><td>ACL på switch och router (bakgrund 4)</td><td>pfSense, FortiGate, nftables på Linux</td></tr>
+  </table>
+  <p>Så här kan en rad i tillståndstabellen se ut, när Kali i labbet ansluter till webbservern:</p>
+<pre>  Kali:51522  → webb01:80    ESTABLISHED    (startad, släpptes av en regel på LAN)
+  webb01:80   → Kali:51522   svar           (ingen regel behövs, matchar raden ovan)</pre>
+  <p>Siffran 51522 är klientens tillfälliga källport, som datorn väljer själv för varje ny anslutning. <strong>ESTABLISHED</strong> betyder att anslutningen är upprättad: TCP:s handskakning (SYN, SYN-ACK, ACK, bakgrund 2) är klar och data kan skickas. Brandväggen följer anslutningen genom hela dess liv och stryker raden när den stängs, eller när den har varit tyst för länge.</p>
+  <p>Det har en viktig följd: <em>regeln gäller den som startar anslutningen. Svaret följer med.</em> Du skriver alltså regler för vem som får <em>starta</em> en anslutning, och behöver aldrig skriva regler för svaren. Du såg det redan i träning 4B: Kali nådde webb01 trots att DMZ-fliken i pfSense var tom. Regeln på LAN släppte ut frågan, och tillståndstabellen släppte tillbaka svaret.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     En stateless brandvägg har regeln "släpp in allt som kommer från port 80", för att svar från webbservrar ska komma fram. Hur kan en angripare utnyttja det?
     <details><summary>VISA ETT SVAR</summary>Genom att skicka sina egna paket <em>från</em> port 80, till vilken port som helst innanför. Regeln kontrollerar bara avsändarporten, och den kan angriparen välja fritt. En stateful brandvägg skulle i stället fråga: har någon på insidan startat ett samtal med den här adressen? Om inte stoppas paketet.</details>
   </div>
-
-  <h3>När minnet blir målet</h3>
-  <p>Anteckningsboken har ett begränsat antal sidor. En angripare kan fylla den genom att skicka tusentals början på samtal (TCP:s första paket, SYN, se bakgrund 2) från falska avsändare som aldrig fullföljer. Det är som en restaurang där någon bokar alla bord under falska namn. Ingen kommer, men riktiga gäster får inget bord. Det kallas <strong>SYN flood</strong>, en sorts <strong>DoS</strong>-attack (<em>denial of service</em>). Brandväggar och servrar har motmedel, till exempel gränser för hur många nya anslutningar en avsändare får starta per sekund.</p>
 
   <h2 id="k3">// 3. FÖRSTA TRÄFFEN VINNER</h2>
   <p>Vakten läser listan uppifrån och slutar vid den första rad som stämmer. Resten läses inte. Det kallas <strong>first match wins</strong>, och det är den vanligaste källan till fel i riktiga regelbaser.</p>
@@ -108,7 +139,14 @@
   2. Kontor → erp01    TCP 8080    släpp      ← når aldrig hit
   3. Kontor → erp01    RDP         blockera   ← når aldrig hit heller</pre>
   <p>Regel 1 släpper igenom allt från kontoret till servrarna. Regel 2 och 3 ser ut att begränsa, men all trafik de gäller har redan släppts av regel 1. De kallas <strong>skuggade</strong>. Det farliga är inte bara att de inte gör något, utan att den som läser regelbasen tror att de gör det. Regel 3 kan stå där i flera år och ge en falsk känsla av säkerhet.</p>
-  <p>Det finns också en sista, osynlig regel: om ingen rad stämmer gäller <strong>standardpolicyn</strong>. I pfSense och FortiGate är den att blockera. Den syns ibland som regel 0, "implicit deny".</p>
+  <p>Ordningen kan alltså ändra säkerheten helt, med exakt samma regler. Titta på de här fyra reglerna för DMZ, som liknar dem du skriver i labb 1:</p>
+<pre>  1. DMZ → pfSense     DNS          pass
+  2. DMZ → pfSense     allt annat   block
+  3. DMZ → LAN         allt         block
+  4. DMZ → any         80, 443      pass     (uppdateringar)
+     allt annat                     block    (standard)</pre>
+  <p>Som de står når webb01 internet på port 80 och 443, men inte LAN. Byt plats på regel 3 och 4, och "any" i regel 4 omfattar plötsligt även LAN. Då når webb01 LAN på port 80 och 443 innan blockeringen hinner läsas. Samma regler, annan ordning, annan säkerhet. Det prövar du själv i labb 1, steg 4.</p>
+  <p>Det finns också en sista, osynlig regel: om ingen rad stämmer gäller <strong>standardpolicyn</strong>. I pfSense och FortiGate är den att blockera. Den kallas <strong>implicit deny</strong> och syns ibland som regel 0 eller som en sista rad som inte går att ta bort.</p>
   <p>Tumregeln blir: <em>specifika regler först, breda sist</em>. Och en regel som har haft noll träffar på mycket lång tid är antingen skuggad eller onödig. Därför är brandväggens <strong>träffräknare</strong>, som räknar hur många gånger varje regel har använts, ett av de bästa verktygen för att granska en regelbas.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
@@ -116,7 +154,26 @@
     <details><summary>VISA ETT SVAR</summary>Nej. Noll träffar betyder att ingen trafik har nått fram till regeln, eftersom en regel högre upp redan släpper igenom RDP. Den som skrev regeln trodde att problemet var löst. Det är precis den situationen du hittar i labb 2.</details>
   </div>
 
-  <h2 id="k4">// 4. NAT OCH PORTÖPPNINGAR</h2>
+  <h2 id="k4">// 4. NÄR MINNET BLIR MÅLET: DOS OCH DDOS</h2>
+  <p>Anteckningsboken har ett begränsat antal sidor. Det kan en angripare utnyttja. Kom ihåg TCP:s handskakning från bakgrund 2:</p>
+<pre>  normal:     SYN → SYN-ACK → ACK            anslutningen klar
+  SYN flood:  SYN SYN SYN SYN SYN …          servern väntar på ACK som aldrig kommer</pre>
+  <p>Vid en <strong>SYN flood</strong> skickar angriparen tusentals SYN-paket, början på samtal, men fullföljer aldrig. Varje SYN tar en plats bland de halvöppna anslutningarna, både hos servern och i den stateful brandväggens tillståndstabell. Det är som en restaurang där någon bokar alla bord under falska namn. Ingen kommer, men riktiga gäster får inget bord. Avsändaradresserna är ofta förfalskade (<em>spoofade</em>), så det går inte att blockera en enskild adress.</p>
+  <p>Angrepp som syftar till att göra en tjänst otillgänglig kallas <strong>DoS</strong> (<em>denial of service</em>). Det är ett angrepp mot A:et i CIA, tillgänglighet (bakgrund 1). När trafiken kommer från tusentals datorer samtidigt kallas det <strong>DDoS</strong> (<em>distributed denial of service</em>). Datorerna är oftast kapade enheter i ett <strong>botnät</strong>: datorer, kameror och routrar som angriparen styr utan att ägarna vet om det.</p>
+  <p>Försvaret finns på tre ställen:</p>
+  <table>
+    <tr><th>Var</th><th>Vad</th></tr>
+    <tr><td>Servern</td><td><strong>SYN cookies</strong>: servern sparar inget om en ny anslutning förrän klienten har svarat med ACK. Uppgifterna göms i stället i själva SYN-ACK-svaret. Påslaget som standard i Linux.</td></tr>
+    <tr><td>Brandväggen</td><td>Gränser för hur många nya anslutningar en källa får starta per sekund, och hur många den får ha samtidigt. I pfSense finns det under <em>Advanced Options</em> på regeln.</td></tr>
+    <tr><td>Internetleverantören</td><td>Vid en stor DDoS blir internetlinan full innan trafiken ens når brandväggen. Då hjälper ingen egen utrustning. Det som hjälper är leverantören eller en DDoS-tjänst som filtrerar bort trafiken före linan.</td></tr>
+  </table>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Nordvik har en internetlina på 500 Mbit/s. En DDoS skickar 20 Gbit/s mot deras publika adress. Spelar det någon roll hur bra fw01 är?
+    <details><summary>VISA ETT SVAR</summary>Nej. Linan in till fw01 rymmer bara en fyrtiondel av trafiken, så den är full långt innan brandväggen kan sortera något. Riktig trafik kommer inte fram. Skyddet måste ligga hos någon som har större ledningar, alltså internetleverantören eller en DDoS-tjänst.</details>
+  </div>
+
+  <h2 id="k5">// 5. NAT OCH PORTÖPPNINGAR</h2>
   <p>Nordvik har många datorer på insidan men bara en adress mot internet (bakgrund 2). Hur kan alla surfa samtidigt? Brandväggen gör <strong>NAT</strong> (<em>network address translation</em>): när en dator inifrån skickar något ut byter brandväggen avsändaradressen till den publika, och antecknar vem som egentligen frågade. När svaret kommer byter den tillbaka. Det fungerar som en företagsväxel där alla ringer ut från samma nummer.</p>
   <p>Men vad händer när någon utifrån ringer in? Växeln vet inte vem samtalet ska till, så det blir inget. Om ett samtal utifrån <em>ska</em> nå en viss server måste man ställa in det: "samtal till port 443 kopplas till webb01". Det kallas <strong>portöppning</strong> eller <strong>portforward</strong>. I FortiGate heter det en <strong>VIP</strong> (virtual IP).</p>
   <p>Varje portöppning är en dörr från internet rakt in till en server. Nordvik har tre: till kundportalen, till e-posten och till RDP på erp01. Den sista öppnades "tillfälligt" 2022 för en leverantör, och står fortfarande öppen för hela internet.</p>
@@ -125,32 +182,120 @@
     <strong>"NAT är en brandvägg."</strong> NAT gör att ingen utifrån kan nå en dator innanför <em>av misstag</em>, eftersom växeln inte vet vart samtalet ska. Men det är en bieffekt, inte ett skydd. En enda portöppning, eller en dator på insidan som själv ringer ut till en angripare, och NAT hjälper inte alls.
   </div>
 
-  <h2 id="k5">// 5. UT ÄR OCKSÅ EN RIKTNING</h2>
-  <p>De flesta regelbaser är noggranna med vad som får komma in, men släpper ut allt. Det känns logiskt: det är ju våra egna datorer. Men tänk på vad skadlig kod behöver göra när den väl har kommit in:</p>
+  <h2 id="k6">// 6. UT ÄR OCKSÅ EN RIKTNING</h2>
+  <p>De flesta regelbaser är noggranna med vad som får komma in, men släpper ut allt. Det känns logiskt: det är ju våra egna datorer. Men tänk på vad skadlig kod behöver göra när den väl har kommit in. Allt det kräver <em>utgående</em> trafik:</p>
+  <table>
+    <tr><th>Vad</th><th>Varför den skadliga koden behöver det</th></tr>
+    <tr><td><strong>C2</strong> (<em>command and control</em>)</td><td>Kontakta angriparens server för att få order. Ofta med jämna mellanrum, så kallad <strong>beaconing</strong>. Du såg det i träning 2B: en dator kontaktade samma adress var 60:e sekund på port 80.</td></tr>
+    <tr><td><strong>Nedladdning</strong></td><td>Hämta fler verktyg, till exempel program för att samla lösenord eller kryptera filer.</td></tr>
+    <tr><td><strong>Exfiltrering</strong></td><td>Skicka ut stulen data. Ordet betyder ungefär "smuggla ut". Vid ransomware stjäls ofta data före krypteringen, så att angriparen kan hota med att publicera den.</td></tr>
+  </table>
+  <p>Hos Nordvik släpper regel 7 i fw01 ut allt från kontorsnätet till internet. Därför kunde beaconingen pågå utan att någon märkte den.</p>
+  <p>Att filtrera utgående trafik kallas <strong>egress filtering</strong>. Det är svårare att få rätt än inkommande, eftersom det kräver att man vet vad varje system faktiskt behöver. Men det ger mycket. Tre principer räcker långt:</p>
   <ul>
-    <li>kontakta angriparens server för att få order, så kallad <strong>C2</strong> (<em>command and control</em>)</li>
-    <li>ladda ner fler verktyg</li>
-    <li>skicka ut stulen data</li>
+    <li><strong>Servrar når bara det de behöver</strong>, till exempel sin uppdateringstjänst, inte hela internet. En server surfar inte.</li>
+    <li><strong>Klienter går ut via en proxy eller ett webbfilter.</strong> En <em>proxy</em> är en mellanhand som gör webbanropet åt klienten och kan stoppa kända skadliga adresser och logga allt.</li>
+    <li><strong>DNS bara via den interna resolvern</strong> (hos Nordvik dc01), så att alla uppslag loggas. Skadlig kod som försöker fråga en egen DNS-server ute på internet stoppas, och syns i loggen.</li>
   </ul>
-  <p>Allt det är <em>utgående</em> trafik. En server som bara behöver nå en uppdateringstjänst ska bara få nå den, inte hela internet. Klienter kan gå ut via ett webbfilter. Och DNS bör bara få gå via företagets egen DNS-server, så att alla uppslag syns i en logg. Att filtrera utgående trafik kallas <strong>egress filtering</strong>, och det är ett av de mest effektiva och mest bortglömda skydden.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
-    I träning 2B (fredag vecka 1) hittade du en dator som kontaktade en okänd server med jämna mellanrum. Vilken regel i en brandvägg hade kunnat stoppa det, och vilken hade åtminstone gjort det synligt?
+    I träning 2B hittade du en dator som kontaktade en okänd server med jämna mellanrum. Vilken regel i en brandvägg hade kunnat stoppa det, och vilken hade åtminstone gjort det synligt?
     <details><summary>VISA ETT SVAR</summary>Stoppa: en regel som bara släpper ut klienternas webbtrafik via ett webbfilter, eller bara till godkända mål. Göra synligt: loggning av utgående trafik. Då hade någon kunnat se att samma dator pratade med samma okända adress med jämna mellanrum hela dagen. Det är just det du gör med Zeek-loggar i lektion 8.</details>
   </div>
 
-  <h2 id="k6">// 6. NÄSTA GENERATION, OCH VAD SOM ÄR KVAR</h2>
-  <p>En traditionell brandvägg ser adresser, protokoll och portar. En <strong>NGFW</strong> (<em>next generation firewall</em>), som Nordviks FortiGate, kan dessutom:</p>
-  <ul>
-    <li>känna igen <strong>applikationer</strong>, alltså se att trafiken på port 443 är Teams, Dropbox eller ett fjärrstyrningsprogram</li>
-    <li>skriva regler för <strong>användare och grupper</strong> i stället för bara adresser</li>
-    <li>leta efter angrepp och skadlig kod i trafiken (IPS och antivirus, som du möter i lektion 8 och 10)</li>
-    <li>göra <strong>TLS-inspektion</strong>: öppna krypterad trafik, granska den och kryptera den igen. Det kräver att alla datorer litar på brandväggens certifikat, och det väcker frågor om de anställdas integritet.</li>
-  </ul>
+  <h2 id="k7">// 7. NÄSTA GENERATION: NGFW</h2>
+  <p>En traditionell brandvägg ser adresser, protokoll och portar. Men i dag går nästan allt över port 443. Teams, Dropbox, ett fjärrstyrningsprogram och skadlig kod ser likadana ut för en brandvägg som bara ser portar. En <strong>NGFW</strong> (<em>next generation firewall</em>), som Nordviks FortiGate, kan dessutom:</p>
+  <table>
+    <tr><th>Funktion</th><th>Vad den gör</th></tr>
+    <tr><td>Applikationer</td><td>Känner igen Teams, Dropbox eller fjärrstyrning oavsett port, och kan ha regler per program.</td></tr>
+    <tr><td>Användare</td><td>Regler per AD-grupp (bakgrund 4), inte bara per IP-adress: "ekonomi får nå erp01" i stället för en lista med adresser.</td></tr>
+    <tr><td>IPS och filter</td><td>Letar efter angrepp i trafiken (IPS, lektion 8), stoppar kända skadliga webbplatser (webbfilter) och skadlig kod (antivirus, lektion 10).</td></tr>
+    <tr><td>TLS-inspektion</td><td>Bryter upp krypterad trafik, granskar den och krypterar den igen.</td></tr>
+  </table>
+  <p>TLS-inspektion behöver en förklaring. Krypterad trafik skyddas av ett certifikat som en <strong>CA</strong> (<em>certificate authority</em>, certifikatutfärdare) har gått i god för. Webbläsaren litar på en lista med kända CA:er. För att kunna läsa trafiken låtsas brandväggen vara webbplatsen, med ett certifikat som den själv har skapat. Det fungerar bara om alla klienter har lagt till brandväggens egen CA i sin lista. Annars får användarna varningar. Det väcker också frågor om de anställdas integritet: brandväggen ser plötsligt även bankärenden och vårdkontakter. Mer om det i lektion 6.</p>
   <p>Men alla funktioner kräver licens, inställningar och någon som läser larmen. Nordviks IPS-licens har gått ut. En dyr brandvägg med dåliga regler är fortfarande en dålig brandvägg.</p>
-  <p>Till sist: en <strong>nätverksbrandvägg</strong> som fw01 eller pfSense styr trafiken <em>mellan</em> zoner. Den ser inte trafik mellan två datorer i samma zon. Därför har varje dator också en egen <strong>värdbrandvägg</strong> (Windows Defender-brandväggen, eller ufw på Linux). Du sätter upp en sådan på webb01 i 5A. Två lager, igen.</p>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="k8">// 8. TVÅ LAGER: NÄTVERK OCH VÄRD</h2>
+  <p>En <strong>nätverksbrandvägg</strong> som fw01 eller pfSense styr trafiken <em>mellan</em> zoner. Trafik mellan två datorer i samma zon passerar aldrig brandväggen, så den ser den inte. Därför har varje dator också en egen <strong>värdbrandvägg</strong> (<em>host firewall</em>).</p>
+  <table>
+    <tr><th></th><th>Nätverksbrandvägg</th><th>Värdbrandvägg</th></tr>
+    <tr><td>Var</td><td>Vid gränsen mellan zoner</td><td>På varje server eller dator</td></tr>
+    <tr><td>Exempel</td><td>pfSense, FortiGate</td><td>ufw och nftables på Linux, Windows Defender-brandväggen</td></tr>
+    <tr><td>Styrka</td><td>En plats att styra och logga många system</td><td>Skyddar även mot grannar i samma zon. Följer med om servern flyttas.</td></tr>
+    <tr><td>Svaghet</td><td>Ser inte trafik inom zonen</td><td>Måste skötas på varje maskin</td></tr>
+  </table>
+  <p>Om nätverksbrandväggen har ett fel, eller angriparen redan står i samma zon, finns värdbrandväggen kvar. Det är försvar på djupet (bakgrund 1) igen. <strong>ufw</strong> (<em>uncomplicated firewall</em>) är ett enkelt verktyg för att skriva regler på Ubuntu. Du sätter upp det på webb01 i träning 5A.</p>
+
+  <h2 id="k9">// 9. REGELBASENS HYGIEN</h2>
+  <p>En <strong>regelbas</strong> är alla regler i en brandvägg tillsammans. Den växer med åren. Varje ny leverantör, varje projekt och varje "kan du bara öppna" lägger till en rad, och ingen vågar ta bort något. Det här är de fem vanligaste felen, och det är dem du letar efter i labb 2:</p>
+  <table>
+    <tr><th>Fel</th><th>Varför det är farligt</th></tr>
+    <tr><td><strong>any/any</strong></td><td>En regel som tillåter allt mellan två zoner. Då finns ingen segmentering i praktiken.</td></tr>
+    <tr><td><strong>Skuggad regel</strong></td><td>Ser ut att skydda men gör ingenting, eftersom en bredare regel ovanför redan har fångat trafiken.</td></tr>
+    <tr><td><strong>"Tillfälligt"</strong></td><td>Öppningar som lades till för en person eller ett projekt och blev kvar. Efter några år vet ingen varför de finns.</td></tr>
+    <tr><td><strong>Ingen loggning</strong></td><td>Särskilt på den sista blockeringsregeln. Utan logg ser ingen angreppsförsök.</td></tr>
+    <tr><td><strong>Ingen beskrivning eller ägare</strong></td><td>Ingen vågar ta bort något, eftersom ingen vet vad som slutar fungera.</td></tr>
+  </table>
+  <p>Träffräknaren avslöjar mycket. Noll träffar på en tillåt-regel betyder ofta att den är skuggad eller inte behövs längre. Väldigt många träffar på en bred regel betyder att mycket trafik går igenom som ingen har tänkt på i detalj.</p>
+  <p>Ett hållbart arbetssätt är enkelt att beskriva: varje regel har en beskrivning, en ägare och gärna ett datum. Regelbasen gås igenom regelbundet, till exempel en gång per år. Och en regel som ingen kan förklara stängs av en tid, med loggning, innan den tas bort helt.</p>
+
+  <h2 id="ord">// ORD FRÅN FÖRELÄSNINGEN</h2>
+  <p>Orden som föreläsningen använder, i bokstavsordning. TCP, portar och handskakningen förklaras i bakgrund 2, ACL och AD i bakgrund 4.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>alias</td><td>Ett namn på en grupp adresser eller portar, till exempel <code>WEB_PORTS</code> = 80, 443.</td></tr>
+    <tr><td>any</td><td>Vilken adress eller port som helst.</td></tr>
+    <tr><td>beaconing</td><td>När skadlig kod kontaktar angriparens server med jämna mellanrum.</td></tr>
+    <tr><td>block</td><td>Kasta trafiken tyst, utan svar.</td></tr>
+    <tr><td>botnät</td><td>Många kapade enheter som en angripare styr, till exempel för DDoS.</td></tr>
+    <tr><td>C2</td><td><em>Command and control</em>. Angriparens server som skadlig kod hämtar order från.</td></tr>
+    <tr><td>CA</td><td><em>Certificate authority</em>. Utfärdare som går i god för certifikat. Webbläsare litar på en lista med CA:er.</td></tr>
+    <tr><td>DDoS</td><td><em>Distributed denial of service</em>. Överbelastning från många källor samtidigt.</td></tr>
+    <tr><td>DoS</td><td><em>Denial of service</em>. Angrepp som gör en tjänst otillgänglig.</td></tr>
+    <tr><td>egress filtering</td><td>Filtrering av utgående trafik.</td></tr>
+    <tr><td>ESTABLISHED</td><td>Upprättad anslutning i tillståndstabellen. Handskakningen är klar.</td></tr>
+    <tr><td>exfiltrering</td><td>Att föra ut stulen data från ett nätverk.</td></tr>
+    <tr><td>first match wins</td><td>Brandväggen läser reglerna uppifrån och använder den första som passar.</td></tr>
+    <tr><td>FortiGate</td><td>NGFW från Fortinet. Nordviks brandvägg fw01.</td></tr>
+    <tr><td>gränssnitt</td><td>En nätverksport på brandväggen (LAN, DMZ, WAN). Regler gäller där trafiken kommer in.</td></tr>
+    <tr><td>implicit deny</td><td>Den osynliga sista regeln: allt som inte uttryckligen tillåts blockeras.</td></tr>
+    <tr><td>IPS</td><td><em>Intrusion prevention system</em>. Letar efter och stoppar angrepp i trafiken (lektion 8).</td></tr>
+    <tr><td>NAT</td><td><em>Network address translation</em>. Byter adresser, så att många interna datorer delar en publik adress.</td></tr>
+    <tr><td>nftables</td><td>Linux inbyggda brandvägg. ufw är ett enklare skal ovanpå.</td></tr>
+    <tr><td>NGFW</td><td><em>Next generation firewall</em>. Brandvägg som även känner igen program och användare och kan granska innehåll.</td></tr>
+    <tr><td>pass</td><td>Släpp igenom trafiken.</td></tr>
+    <tr><td>pfSense</td><td>Fri brandvägg som du använder i labbet.</td></tr>
+    <tr><td>portforward</td><td>Portöppning: trafik från internet till en viss port skickas vidare till en intern server.</td></tr>
+    <tr><td>proxy</td><td>Mellanhand som gör webbanrop åt klienterna och kan filtrera och logga.</td></tr>
+    <tr><td>regelbas</td><td>Alla regler i en brandvägg tillsammans.</td></tr>
+    <tr><td>reject</td><td>Kasta trafiken och svara med ett fel.</td></tr>
+    <tr><td>skuggad regel</td><td>Regel som aldrig kan matcha, eftersom en bredare regel ovanför redan fångar trafiken.</td></tr>
+    <tr><td>stateful</td><td>Brandvägg som minns anslutningar och släpper svar automatiskt.</td></tr>
+    <tr><td>stateless</td><td>Filter som bedömer varje paket för sig, utan minne.</td></tr>
+    <tr><td>SYN cookies</td><td>Teknik där servern inte sparar något om en ny anslutning förrän klienten har svarat.</td></tr>
+    <tr><td>SYN flood</td><td>DoS där angriparen skickar massor av SYN utan att fullfölja handskakningen.</td></tr>
+    <tr><td>tillståndstabell</td><td>Brandväggens lista över pågående anslutningar (<em>state table</em>).</td></tr>
+    <tr><td>TLS-inspektion</td><td>Brandväggen öppnar krypterad trafik, granskar den och krypterar den igen.</td></tr>
+    <tr><td>träffräknare</td><td>Räknar hur många gånger varje regel har använts.</td></tr>
+    <tr><td>ufw</td><td><em>Uncomplicated firewall</em>. Enkel värdbrandvägg på Ubuntu.</td></tr>
+    <tr><td>VIP</td><td><em>Virtual IP</em>. FortiGates namn på en portöppning.</td></tr>
+    <tr><td>värdbrandvägg</td><td>Brandvägg på själva datorn eller servern.</td></tr>
+    <tr><td>webbfilter</td><td>Stoppar webbplatser efter kategori eller kända skadliga adresser.</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>Första eller sista träffen?</h3>
+  <p>pfSense bygger på brandväggen <em>pf</em> från OpenBSD. pf läser egentligen hela listan och använder den <em>sista</em> regeln som passar. Men pfSense sätter nyckelordet <code>quick</code> på alla regler, och <code>quick</code> betyder "sluta läsa här om regeln passar". Därför beter sig pfSense som first match wins. Det är ett bra exempel på varför man ska läsa dokumentationen för just den brandvägg man arbetar med.</p>
+
+  <h3>Tillstånd för UDP</h3>
+  <p>UDP har ingen handskakning och inga anslutningar. Hur kan en stateful brandvägg då släppa igenom svar på en DNS-fråga? Den låtsas. När en UDP-fråga går ut antecknar brandväggen adresser och portar, och släpper in ett svar som har dem omvända inom en kort tid, ofta 30–60 sekunder. Det kallas ibland en pseudo-anslutning.</p>
+
+  <h3>Förstärkningsangrepp</h3>
+  <p>De största DDoS-angreppen använder <em>reflektion och förstärkning</em>. Angriparen skickar en liten fråga till en öppen server på internet, till exempel en DNS- eller NTP-server, men förfalskar avsändaradressen så att den pekar på offret. Svaret är många gånger större än frågan och går till offret. Tusentals sådana servrar blir då ofrivilliga förstärkare. Därför ska en egen DNS-server aldrig svara på frågor från hela internet om den inte måste.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Vad gör en stateful brandvägg som en stateless inte gör?</p>
     <details><summary>VISA SVAR</summary>Den kommer ihåg vilka anslutningar som har startats och släpper automatiskt igenom svar som hör till dem. Paket som inte hör till någon känd anslutning stoppas.</details>
@@ -161,7 +306,17 @@
     <p>4. Vad är en portforward, och varför är den en risk?</p>
     <details><summary>VISA SVAR</summary>En inställning som kopplar trafik från internet på en viss port till en intern server. Den gör servern nåbar för hela internet.</details>
     <p>5. Varför ska utgående trafik filtreras?</p>
-    <details><summary>VISA SVAR</summary>Skadlig kod behöver ta sig ut för att få order, hämta verktyg och skicka ut data. Utan filter och loggning syns det inte.</details>
+    <details><summary>VISA SVAR</summary>Skadlig kod behöver ta sig ut för att få order (C2), hämta verktyg och skicka ut data (exfiltrering). Utan filter och loggning syns det inte.</details>
+    <p>6. Du skriver en regel för trafik från DMZ till internet, men den har ingen effekt. Vilket är det vanligaste skälet i pfSense?</p>
+    <details><summary>VISA SVAR</summary>Att regeln ligger på fel gränssnitt, till exempel på LAN-fliken. Regler gäller på gränssnittet där trafiken kommer in, alltså DMZ-fliken.</details>
+    <p>7. Hur fungerar en SYN flood, och varför går den inte att stoppa genom att blockera avsändaren?</p>
+    <details><summary>VISA SVAR</summary>Angriparen skickar massor av SYN utan att fullfölja handskakningen, så att servern och brandväggen fylls av halvöppna anslutningar. Avsändaradresserna är ofta förfalskade och byts hela tiden, så det finns ingen enskild adress att blockera.</details>
+    <p>8. Varför hjälper inte en bra brandvägg mot en stor DDoS?</p>
+    <details><summary>VISA SVAR</summary>Internetlinan blir full innan trafiken når brandväggen. Skyddet måste ligga hos internetleverantören eller en DDoS-tjänst.</details>
+    <p>9. Vad krävs för att en NGFW ska kunna göra TLS-inspektion utan att användarna får varningar?</p>
+    <details><summary>VISA SVAR</summary>Alla klienter måste lita på brandväggens egen CA, alltså ha dess certifikat installerat.</details>
+    <p>10. Varför behövs en värdbrandvägg när det redan finns en nätverksbrandvägg?</p>
+    <details><summary>VISA SVAR</summary>Nätverksbrandväggen ser inte trafik inom samma zon. Om den har fel, eller angriparen redan finns i zonen, skyddar värdbrandväggen fortfarande servern. Försvar på djupet.</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
@@ -170,16 +325,22 @@
     <li>Läs Nordviks regelbas i lektion 5 redan nu, och försök hitta den regel som har en flagga i kommentaren.</li>
   </ul>
 
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
+
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b05">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
   <a class="next" href="lektion05.html">LEKTION 5 → Brandväggar</a>
 
-  <footer>BAALSTORM LABS // Background 05 · Firewalls · State · Rule order · NAT</footer>
+  <footer>BAALSTORM LABS // Background 05 · Firewalls · State · Rule order · NAT · Egress</footer>
 </main>
 <script>
 document.querySelectorAll("[data-check]").forEach(box => {

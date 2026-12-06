@@ -73,7 +73,7 @@
     <div>Varje dag i kursen har en egen sida. Öppna dagens sida och gör uppgifterna <strong>i ordning</strong>.</div>
     <div><span class="tag">LEKTION</span>Lärarledd dag på skolan (6 h) i ett fast mönster: <strong>Teori 1 → Labb 1 → Teori 2 → Labb 2</strong>.</div>
     <div><span class="tag self">EGEN TRÄNING</span>Du jobbar själv: repetition, ett träningsmoment och ett steg i inlämningsuppgiften.</div>
-    <div><span class="tag bg">LÄS FÖRE</span>Bakgrund till lektionen: förklarar begreppen och sammanhanget med exempel och tankefrågor. Läs den kvällen före, så kan lektionen ägnas åt diskussion och labbar.</div>
+    <div><span class="tag bg">LÄS FÖRE</span>Bakgrund till lektionen: förklarar begreppen och sammanhanget med exempel och tankefrågor. Ca en timme. Läs den på dagen före lektionen, som en del av arbetsdagen, så kan lektionen ägnas åt fördjupning, diskussion och labbar. Finns även som PDF på Omniway.</div>
     <div><span class="tag extra">ÖVERKURS</span>Frivilligt. Bara för dig som är klar och vill gå djupare.</div>
     <div>Föreläsningar (PDF), inlämning och information om tentan finns på <strong>skolans kurshemsida</strong>.</div>
   </div>
@@ -258,7 +258,7 @@ const root = document.getElementById("schedule");
       <div class="card">${lock}
         <div class="title">${TAGG[d.typ]||""}${titel}</div>
         <ol>${d.steg.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-        ${d.bakgrund && d.oppen ? `<div class="extra-line"><span class="tag bg">LÄS FÖRE</span><a href="${esc(d.bakgrund)}">Bakgrund: begrepp och sammanhang inför lektionen (ca 25 min)</a></div>` : ""}
+        ${d.bakgrund && d.oppen ? `<div class="extra-line"><span class="tag bg">LÄS FÖRE</span><a href="${esc(d.bakgrund)}">Bakgrund: begrepp och sammanhang inför lektionen (ca 60 min)</a></div>` : ""}
         ${d.notis ? `<div class="note">! ${esc(d.notis)}</div>` : ""}
         ${d.overkurs ? `<div class="extra-line"><span class="tag extra">ÖVERKURS</span>${esc(d.overkurs)}</div>` : ""}
       </div></div>`;

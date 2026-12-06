@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,10 +50,10 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 1 · LÄS FÖRE LEKTION 2</div>
   <h1><span class="tag">BAKGRUND</span>Paket, lager och klartext</h1>
-  <div class="status">läsning · ca 25 min · bygger på bakgrund 1<span class="cursor">_</span></div>
+  <div class="status">läsning · ca 60 min · bygger på bakgrund 1<span class="cursor">_</span></div>
   <p>I lektion 2 öppnar du Wireshark och tittar rakt in i nätverkstrafik, din egen och Nordviks. Det första intrycket brukar vara en vägg av rader och siffror. Den här texten förklarar vad det är du ser, så att du på lektionen kan fokusera på vad det <em>betyder</em>: vem pratar med vem, och vad kan en avlyssnare läsa?</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
@@ -59,17 +62,24 @@
     <li>förklara vad ett paket är och hur det byggs upp i lager (inkapsling)</li>
     <li>skilja på MAC-adress, IP-adress och port, och vad var och en används till</li>
     <li>förklara skillnaden mellan TCP och UDP, och vad en handskakning är</li>
+    <li>hitta i Wiresharks tre rutor och skilja på fångstfilter och visningsfilter</li>
     <li>förklara vad "klartext" betyder och vad kryptering döljer, och inte döljer</li>
-    <li>beskriva var i ett nät någon kan avlyssna trafik</li>
+    <li>nämna de vanligaste klartextprotokollen och deras säkra ersättare</li>
+    <li>beskriva var i ett nät någon kan avlyssna trafik, och när det är tillåtet att göra det</li>
   </ul>
 
   <div class="panel toc">
     <a href="#k1">1. Ett paket är ett brev i flera kuvert</a><br>
     <a href="#k2">2. Tre sorters adresser</a><br>
     <a href="#k3">3. TCP och UDP: samtal och vykort</a><br>
-    <a href="#k4">4. Klartext, och vad kryptering döljer</a><br>
-    <a href="#k5">5. Var kan någon lyssna?</a><br>
-    <a href="#k6">6. Sessionskakor och andra fynd</a><br>
+    <a href="#k4">4. Wireshark: tre rutor och två filter</a><br>
+    <a href="#k5">5. Klartext, och vad kryptering döljer</a><br>
+    <a href="#k6">6. Säkra ersättare</a><br>
+    <a href="#k7">7. Var kan någon lyssna?</a><br>
+    <a href="#k8">8. Etik och lag</a><br>
+    <a href="#k9">9. Sessionskakor och andra fynd</a><br>
+    <a href="#ord">Ord från föreläsningen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
@@ -88,11 +98,20 @@
   │  └─────────────────────────────────────────────────────────┘  │
   └───────────────────────────────────────────────────────────────┘</pre>
   <p>Varje kuvert har en egen uppgift, och varje utrustning i nätet läser bara de kuvert den behöver. En switch tittar på det yttersta kuvertet. En router öppnar det och läser nästa. Först den mottagande datorn öppnar allt och läser själva datan. Det kallas <strong>inkapsling</strong>, och de olika kuverten kallas <strong>lager</strong>. Numren (2, 3, 4, 7) kommer från OSI-modellen, en gammal referensmodell som alla fortfarande använder när de pratar om nätverk.</p>
+  <p>OSI-modellen har sju lager. I praktiken behöver du kunna fyra av dem, de som Wireshark visar och som föreläsningen ritar:</p>
+  <table>
+    <tr><th>Lager</th><th>Namn</th><th>Innehåller</th><th>Exempel</th></tr>
+    <tr><td>2</td><td>Länklagret</td><td>MAC-adresser, för leverans på det lokala nätet</td><td><strong>Ethernet</strong>, Wi-Fi</td></tr>
+    <tr><td>3</td><td>Nätverkslagret</td><td>IP-adresser, för vägen genom nät</td><td>IP</td></tr>
+    <tr><td>4</td><td>Transportlagret</td><td>Portar, och hur datan levereras</td><td>TCP, UDP</td></tr>
+    <tr><td>7</td><td>Applikationslagret</td><td>Själva innehållet som programmen pratar</td><td>HTTP, DNS, FTP, SMTP</td></tr>
+  </table>
+  <p>Lager 1 är själva kabeln eller radiovågorna, och lager 5 och 6 används sällan i vardagligt tal. <strong>Ethernet</strong> är standarden för trådbundna lokala nät, alltså det som går i nätverkskabeln till din dator. Den ramen ser du ytterst i varje paket i Wireshark.</p>
   <p>Wireshark visar alla kuvert på en gång. I mittenrutan kan du fälla ut dem ett i taget. Det är därför det ser så mycket ut: du ser samma paket från alla nivåer samtidigt.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Om det innersta kuvertet, datan, är krypterat men de yttre inte är det: vad kan en avlyssnare då fortfarande läsa?
-    <details><summary>VISA ETT SVAR</summary>Allt i de yttre kuverten: vilka MAC-adresser och IP-adresser som pratar med varandra, vilka portar som används (och därmed ofta vilken typ av tjänst) och hur stora paketen är. Det är som att läsa avsändare och mottagare på ett brev utan att kunna öppna det. Det kommer tillbaka i kapitel 4.</details>
+    <details><summary>VISA ETT SVAR</summary>Allt i de yttre kuverten: vilka MAC-adresser och IP-adresser som pratar med varandra, vilka portar som används (och därmed ofta vilken typ av tjänst) och hur stora paketen är. Det är som att läsa avsändare och mottagare på ett brev utan att kunna öppna det. Det kommer tillbaka i kapitel 5.</details>
   </div>
 
   <h2 id="k2">// 2. TRE SORTERS ADRESSER</h2>
@@ -124,9 +143,50 @@
     <details><summary>VISA ETT SVAR</summary>Att något på vägen stoppar paketet, till exempel en brandvägg, eller att servern inte finns eller inte lyssnar på den porten (då brukar den i stället svara med ett "nej", RST). Just det här, att skicka SYN och se vem som svarar, är grunden för portskanning. Du kommer att se det i vecka 3 och i 10B.</details>
   </div>
 
-  <h2 id="k4">// 4. KLARTEXT, OCH VAD KRYPTERING DÖLJER</h2>
-  <p><strong>Klartext</strong> betyder att datan skickas precis som den är, läsbar för vem som helst som ser paketet. Många av internets äldre protokoll skapades på 1970- och 80-talen, när nätet var ett litet nätverk av universitet där alla kände varandra. Ingen tänkte på att någon kunde lyssna. Därför skickar till exempel <strong>Telnet</strong> (fjärrinloggning), <strong>FTP</strong> (filöverföring) och <strong>HTTP</strong> (webb) allt i klartext, även lösenord.</p>
-  <p>Ett klartextprotokoll är som ett vykort. Alla som hanterar det på vägen kan läsa det. Ett krypterat protokoll, som <strong>HTTPS</strong> eller <strong>SSH</strong>, är som ett förseglat brev.</p>
+  <h2 id="k4">// 4. WIRESHARK: TRE RUTOR OCH TVÅ FILTER</h2>
+  <p><strong>Wireshark</strong> är ett gratis program som fångar nätverkstrafik och visar den paket för paket. På Windows behöver det en drivrutin, <strong>Npcap</strong>, för att kunna läsa trafiken från nätverkskortet. Den installeras tillsammans med Wireshark. Trafik som har fångats kan sparas i en fil, en <strong>pcap</strong>-fil (<em>packet capture</em>). Det är sådana filer du får av Nordviks IT-tekniker på lektionen.</p>
+
+  <h3>Tre rutor</h3>
+  <p>Wiresharks fönster är uppdelat i tre rutor, och de visar samma sak på tre detaljnivåer:</p>
+  <table>
+    <tr><th>Ruta</th><th>Visar</th><th>Används till</th></tr>
+    <tr><td><strong>Paketlistan</strong> (överst)</td><td>Ett paket per rad: nummer, tid, avsändare, mottagare, protokoll och en kort sammanfattning</td><td>Överblick, och för att hitta det intressanta</td></tr>
+    <tr><td><strong>Paketdetaljerna</strong> (mitten)</td><td>Alla kuvert för det paket du har markerat, som du fäller ut med ▸: Ethernet, IP, TCP och sist datan</td><td>Läsa fälten i ett enskilt paket</td></tr>
+    <tr><td><strong>Bytes</strong> (nederst)</td><td>Paketets rådata, i hexadecimal form till vänster och som tecken till höger</td><td>Se exakt vad som skickades</td></tr>
+  </table>
+  <p>Nederst ser du siffror som <code>75 73 65 72</code>. Det är <strong>hexadecimal</strong> form: varje byte skrivs som två tecken mellan 00 och ff. Till höger står samma bytes översatta till bokstäver enligt <strong>ASCII</strong>, en gammal tabell där varje tecken har ett nummer (<code>75</code> = <code>u</code>, <code>73</code> = <code>s</code>). Om det står läsbara ord i högerkolumnen, som <code>username=anna</code>, är datan okrypterad. Krypterad data ser ut som slumpmässiga tecken.</p>
+  <p>Två menyval använder du hela tiden: <em>Follow → TCP Stream</em> (som du läste om i kapitel 3), som visar ett helt samtal som text, och menyn <em>Statistics</em>, där till exempel <em>Protocol Hierarchy</em> visar vilka protokoll som finns i fångsten och <em>Conversations</em> visar vilka som har pratat med vilka, och hur mycket.</p>
+
+  <h3>Fångstfilter och visningsfilter</h3>
+  <p>Det här är ett av de vanligaste missförstånden. Wireshark har två sorters filter, med olika syntax, som används vid olika tidpunkter:</p>
+  <table>
+    <tr><th></th><th>Fångstfilter</th><th>Visningsfilter</th></tr>
+    <tr><td>När</td><td>Innan fångsten startar</td><td>Efter fångsten, när som helst</td></tr>
+    <tr><td>Avgör</td><td>Vad som <em>sparas</em></td><td>Vad som <em>visas</em></td></tr>
+    <tr><td>Syntax</td><td><strong>BPF</strong> (<em>Berkeley Packet Filter</em>): <code>port 53</code>, <code>host 10.10.10.5</code></td><td>Wiresharks egen: <code>dns</code>, <code>ip.addr == 10.10.10.5</code></td></tr>
+    <tr><td>Ångra</td><td>Går inte. Det som filtrerades bort fångades aldrig.</td><td>Ta bort filtret, så syns allt igen</td></tr>
+  </table>
+  <p>Fångstfilter används när man fångar länge och inte vill spara allt. På lektionen använder du bara visningsfilter. Här är de som föreläsningen visar:</p>
+<pre>dns                          namnuppslag
+http                         okrypterad webb
+tls.handshake.type == 1      Client Hello (början på en krypterad anslutning)
+ip.addr == 10.10.20.30       all trafik till eller från en adress
+tcp.port == 23               Telnet</pre>
+  <p>Visningsfilter kan kombineras med <code>and</code>, <code>or</code> och <code>not</code>, till exempel <code>ip.addr == 10.10.10.23 and not dns</code>. Fältet blir grönt när filtret är giltigt och rött när det inte är det.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Du fångar trafik i en timme med fångstfiltret <code>port 80</code>. Efteråt vill du se vilka DNS-uppslag datorn gjorde. Går det?
+    <details><summary>VISA ETT SVAR</summary>Nej. DNS går på port 53, och fångstfiltret gjorde att bara trafik på port 80 sparades. DNS-paketen fångades aldrig. Med ett visningsfilter hade du kunnat byta från <code>http</code> till <code>dns</code> när som helst. Det är därför man börjar med att fånga allt, om det är möjligt, och filtrerar efteråt.</details>
+  </div>
+
+  <h2 id="k5">// 5. KLARTEXT, OCH VAD KRYPTERING DÖLJER</h2>
+  <p><strong>Klartext</strong> betyder att datan skickas precis som den är, läsbar för vem som helst som ser paketet. Många av internets äldre protokoll skapades på 1970- och 80-talen, när nätet var ett litet nätverk av universitet där alla kände varandra. Ingen tänkte på att någon kunde lyssna. Därför skickar till exempel <strong>Telnet</strong> (fjärrinloggning, 1969), <strong>FTP</strong> (filöverföring, 1971), <strong>SMTP</strong> (e-post) och <strong>HTTP</strong> (webb) allt i klartext, även lösenord.</p>
+  <p>Säkerheten lades till senare, antingen som nya protokoll eller som tillägg till de gamla. Men de gamla protokollen försvann inte. De finns kvar för att de fungerar och för att ingen har tagit bort dem: switchar som administreras med Telnet, filer som skickas till partners med FTP, skrivare med webbgränssnitt över HTTP. Nordvik har alla tre.</p>
+  <p>Ett klartextprotokoll är som ett vykort. Alla som hanterar det på vägen kan läsa det. Ett krypterat protokoll, som <strong>HTTPS</strong> eller <strong>SSH</strong>, är som ett förseglat brev. Krypteringen i HTTPS kommer från <strong>TLS</strong> (<em>Transport Layer Security</em>), ett lager som läggs mellan TCP och applikationen och krypterar allt däremellan. Samma TLS används för att skydda e-post, filöverföring och mycket annat. HTTPS är alltså helt enkelt HTTP inuti TLS. SSH har sin egen kryptering men bygger på samma idéer. Hur krypteringen fungerar är ämnet för lektion 6.</p>
+
+  <h3>Telnet och de dubbla bokstäverna</h3>
+  <p>Telnet skickar varje tangenttryckning som ett eget paket, i klartext. Servern skickar sedan tillbaka tecknet, ett <em>eko</em>, så att det syns på skärmen. När du följer en Telnet-ström i Wireshark ser användarnamnet därför ut som <code>aaddmmiinn</code>: varje bokstav en gång från klienten och en gång som eko.</p>
+  <p>När lösenordet skrivs skickar servern inget eko, så att det inte syns på skärmen. Men klienten skickar ändå varje tecken över nätet, i klartext. I strömmen står det därför <code>Nordvik123</code> med enkla bokstäver. Att lösenordet inte visas på skärmen betyder alltså bara att servern inte skickar tillbaka det. Det säger ingenting om att det är skyddat på vägen.</p>
   <p>Men även ett förseglat brev avslöjar en del. Kuvertet syns. Med HTTPS kan en avlyssnare fortfarande se:</p>
   <ul>
     <li>vilka IP-adresser som pratar med varandra, och när</li>
@@ -135,12 +195,52 @@
     <li>hur mycket data som skickas</li>
   </ul>
   <p>Det som döljs är <em>innehållet</em>: vilken sida du läste, vad du skrev i formulär, cookies och lösenord. Sådan information om trafiken, alltså vem, när, hur mycket och vart, kallas <strong>metadata</strong>. Den visar sig vara mycket användbar även för försvarare. I lektion 8 hittar du skadlig kod enbart med hjälp av metadata.</p>
+  <p>En nyans: det finns en nyare teknik, <strong>ECH</strong> (<em>Encrypted Client Hello</em>), som krypterar även SNI-fältet. Då syns inte längre webbplatsens namn, bara IP-adressen. ECH stöds ännu bara av en del webbplatser och webbläsare, så i de flesta fångster ser du fortfarande SNI i klartext. Sammanfattningen från föreläsningen gäller alltså än så länge: kryptering döljer vad du gör, men inte vart du ansluter.</p>
 
   <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
     <strong>"Det är bara internt, så det gör inget att det är okrypterat."</strong> Om en enda dator på insidan blir smittad, eller om en besökare kommer in på nätet, kan klartext på insidan läsas. Det är ofta så angripare samlar lösenord för att ta sig vidare. Interna nät ska behandlas som om någon redan lyssnar.
   </div>
 
-  <h2 id="k5">// 5. VAR KAN NÅGON LYSSNA?</h2>
+  <h2 id="k6">// 6. SÄKRA ERSÄTTARE</h2>
+  <p>För nästan varje klartextprotokoll finns en säker ersättare. Det är därför ett av kursens mål är att kunna föreslå <em>modifikationer av säkerhetsprotokoll</em>: ofta handlar det om att byta ett gammalt protokoll mot dess säkra efterföljare. Tabellen kan du använda direkt i uppgift B.</p>
+  <table>
+    <tr><th>Klartext</th><th>Port</th><th>Används till</th><th>Säker ersättare</th><th>Port</th></tr>
+    <tr><td>Telnet</td><td>23</td><td>Fjärrinloggning med kommandorad</td><td><strong>SSH</strong></td><td>22</td></tr>
+    <tr><td>FTP</td><td>21</td><td>Filöverföring</td><td><strong>SFTP</strong> (filöverföring via SSH) eller <strong>FTPS</strong> (FTP med TLS)</td><td>22 / 990</td></tr>
+    <tr><td>HTTP</td><td>80</td><td>Webb</td><td><strong>HTTPS</strong></td><td>443</td></tr>
+    <tr><td>SNMP v1/v2c</td><td>161</td><td>Övervaka och styra nätverksutrustning</td><td><strong>SNMPv3</strong> med inställningen <em>authPriv</em> (både inloggning och kryptering)</td><td>161</td></tr>
+    <tr><td>POP3 / IMAP</td><td>110 / 143</td><td>Hämta e-post från en server</td><td><strong>POP3S</strong> / <strong>IMAPS</strong></td><td>995 / 993</td></tr>
+    <tr><td>LDAP</td><td>389</td><td>Fråga en katalogtjänst om användare och grupper</td><td><strong>LDAPS</strong></td><td>636</td></tr>
+  </table>
+  <p>Några av protokollen är nya för dig:</p>
+  <ul>
+    <li><strong>SMTP</strong> (<em>Simple Mail Transfer Protocol</em>) används för att <em>skicka</em> e-post, både från ditt e-postprogram och mellan e-postservrar.</li>
+    <li><strong>POP3</strong> och <strong>IMAP</strong> används för att <em>hämta</em> e-post från servern till ditt program. POP3 laddar ner och tar oftast bort från servern, IMAP låter posten ligga kvar och synkroniserar.</li>
+    <li><strong>LDAP</strong> är protokollet som program använder för att fråga en katalog, till exempel Active Directory, om användare, grupper och lösenord. En LDAP-inloggning i klartext kan avslöja ett servicekontos lösenord.</li>
+  </ul>
+  <p>Lägg märke till mönstret i namnen: ett <strong>S</strong> på slutet betyder nästan alltid "samma protokoll, inuti TLS". HTTPS, FTPS, POP3S, IMAPS och LDAPS är alla det gamla protokollet med ett TLS-lager runt. SFTP är ett undantag: det är ett eget protokoll som körs inuti SSH, inte FTP med kryptering.</p>
+
+  <h3>Fyra steg för att byta protokoll</h3>
+  <p>Föreläsningen visar ett mönster som fungerar för vilket protokollbyte som helst. Ta Telnet på Nordviks switch core-sw01 som exempel:</p>
+  <table>
+    <tr><th>Steg</th><th>Fråga</th><th>Exempel</th></tr>
+    <tr><td>1. Identifiera</td><td>Vilket osäkert protokoll används, var och av vem?</td><td>Telnet mot core-sw01, port 23</td></tr>
+    <tr><td>2. Ersätt</td><td>Vilken säker ersättare finns, och hur slås den på?</td><td>Aktivera SSH version 2, stäng av Telnet</td></tr>
+    <tr><td>3. Verifiera</td><td>Fungerar det, och är det gamla verkligen avstängt?</td><td>Fånga trafiken: syns lösenordet? Går det fortfarande att ansluta med Telnet?</td></tr>
+    <tr><td>4. Dokumentera</td><td>Vad gjordes, varför, och vilka risker finns med bytet?</td><td>Beskrivning, motivering och vad som kan gå sönder (gamla skript som använder Telnet)</td></tr>
+  </table>
+  <p>Steg 3 glöms ofta. Det räcker inte att slå på det nya. Det gamla måste stängas av, och man måste kontrollera att det verkligen är avstängt. På switchen ser det ut så här, och detaljerna kommer i lektion 7:</p>
+<pre>core-sw01(config)# ip ssh version 2
+core-sw01(config)# line vty 0 15
+core-sw01(config-line)# transport input ssh</pre>
+  <p>Den sista raden säger att fjärrinloggningar (<code>vty</code>, de virtuella terminalerna) bara får använda SSH. Därmed är Telnet avstängt.</p>
+
+  <div class="think"><div class="n">TÄNK EFTER</div>
+    Nordvik skickar varje natt en fil med orderdata till en partner via FTP. Varför kan man inte bara "slå på SFTP" hos Nordvik och vara klar?
+    <details><summary>VISA ETT SVAR</summary>Partnern måste också stödja SFTP, och båda sidor måste byta samtidigt. Det kräver kontakt, planering och test. Det är ett typiskt exempel på steg 4: dokumentera risker med bytet. Under övergången kan man behöva köra båda parallellt, och då måste det finnas ett datum när FTP stängs. Annars blir det tillfälliga permanent.</details>
+  </div>
+
+  <h2 id="k7">// 7. VAR KAN NÅGON LYSSNA?</h2>
   <p>För att läsa trafik måste man få se paketen. I ett modernt nät är det inte självklart, eftersom en <strong>switch</strong> bara skickar varje paket till den port där mottagaren sitter. Din grannes trafik passerar alltså normalt inte din dator. Men det finns flera sätt:</p>
   <ul>
     <li><strong>SPAN-port</strong> (även kallad mirror-port): en administratör ställer in switchen så att den skickar en kopia av all trafik till en viss port. Används för felsökning och för övervakning (IDS, vecka 4). Det är så Nordviks IT-tekniker fångade trafiken du analyserar på lektionen.</li>
@@ -148,14 +248,25 @@
     <li><strong>Trådlöst</strong>: Wi-Fi sänds genom luften. På ett öppet nät, eller om nyckeln är känd, kan den som är i närheten fånga trafiken.</li>
     <li><strong>En utrustning på vägen</strong>: en router, brandvägg eller server som angriparen har tagit över ser all trafik som passerar.</li>
   </ul>
-  <p>Wireshark har två sorters filter, och de används vid olika tidpunkter. <strong>Fångstfilter</strong> bestämmer vad som sparas medan du fångar (bra när det är mycket trafik). <strong>Visningsfilter</strong> bestämmer vad som visas av det som redan är fångat. På lektionen använder du bara visningsfilter, till exempel <code>http</code>, <code>dns</code> eller <code>ip.addr == 10.10.10.5</code>.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Nordviks IT-tekniker har en SPAN-port som ser all trafik. Är det en säkerhetsrisk eller ett säkerhetsverktyg?
     <details><summary>VISA ETT SVAR</summary>Båda. Den behövs för felsökning och för att kunna upptäcka angrepp. Men den dator som är kopplad dit ser allt, inklusive alla lösenord i klartext, och den som tar över den datorn får samma insyn. Sådana verktyg behöver skyddas lika noga som det de övervakar. Det är ett mönster du kommer att se ofta i kursen: försvarets verktyg är också mål.</details>
   </div>
 
-  <h2 id="k6">// 6. SESSIONSKAKOR OCH ANDRA FYND</h2>
+  <h2 id="k8">// 8. ETIK OCH LAG</h2>
+  <p>Allt du har läst om hittills kan användas till både försvar och angrepp. Verktygen är desamma. Det som skiljer är om du har <em>tillstånd</em>.</p>
+  <table>
+    <tr><th>Tillåtet</th><th>Inte tillåtet</th></tr>
+    <tr><td>Din egen dator och ditt eget hemnät<br>Kursens labbmiljöer och virtuella maskiner<br>Nät där du har ett skriftligt uppdrag att testa</td><td>Skolans eller arbetsplatsens nät utan tillstånd<br>Öppna Wi-Fi-nät på kaféer<br>Någon annans trafik "bara för att testa"</td></tr>
+  </table>
+  <p>Att skaffa sig obehörig åtkomst till andras system eller data kan vara <strong>dataintrång</strong> enligt brottsbalken 4 kap. 9 c §. Att avlyssna andras kommunikation kan dessutom vara olaga avlyssning, och fångar du personuppgifter gäller GDPR. Det spelar ingen roll att nätet var öppet eller att det var lätt. Det som avgör är om du hade rätt att göra det.</p>
+  <p>Även med tillstånd finns ett ansvar. Den som får analysera trafik i sitt arbete ser ofta saker som inte har med uppdraget att göra: privata mejl, sjukdomar, lönelistor. Det man ser i tjänsten stannar i tjänsten. Den regeln gäller i den här kursen, i cyber range-kursen och i arbetslivet.</p>
+  <div class="myth"><div class="n">VANLIGT MISSFÖRSTÅND</div>
+    <strong>"Det är okej om jag inte gör något med det jag ser."</strong> Själva avlyssningen eller intrånget kan vara brottet, oavsett vad du gör efteråt. Är du osäker: fråga först, och få svaret skriftligt.
+  </div>
+
+  <h2 id="k9">// 9. SESSIONSKAKOR OCH ANDRA FYND</h2>
   <p>När du loggar in på en webbplats vill du inte skriva lösenordet för varje sida du klickar på. Därför ger servern din webbläsare en lång slumpad lapp, en <strong>sessionskaka</strong> (cookie), efter inloggningen. Webbläsaren visar upp lappen vid varje klick, och servern känner igen dig.</p>
   <p>Lappen fungerar som en garderobslapp: den som har lappen får rocken, oavsett vem som lämnade in den. Därför är en sessionskaka nästan lika värdefull som lösenordet. Om inloggningen sker över HTTP syns både lösenordet och kakan i klartext. På lektionen hittar du en sådan kaka, <code>JSESSIONID</code>, i Nordviks trafik.</p>
   <p>Några andra saker du kommer att stöta på:</p>
@@ -170,7 +281,55 @@
     <details><summary>VISA ETT SVAR</summary>Servern kontrollerar bara att kakan är giltig, inte vem som visar upp den. Skydd: skicka allt över HTTPS så att kakan inte kan avlyssnas, sätt flaggan <code>Secure</code> så att kakan aldrig skickas okrypterat, låt sessioner gå ut efter en tid och skapa en ny kaka vid varje inloggning. Du möter cookie-flaggorna igen i lektion 9.</details>
   </div>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="ord">// ORD FRÅN FÖRELÄSNINGEN</h2>
+  <p>Orden som föreläsningen använder, i bokstavsordning. Ord från bakgrund 1 (till exempel MITM och VPN) förklaras där.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>ASCII</td><td>Tabell där varje tecken har ett nummer. Wireshark visar paketens bytes som ASCII-tecken.</td></tr>
+    <tr><td>BPF</td><td><em>Berkeley Packet Filter</em>. Syntaxen för fångstfilter, t.ex. <code>port 53</code>.</td></tr>
+    <tr><td>Bytes-rutan</td><td>Wiresharks nedersta ruta: paketets rådata i hex och ASCII.</td></tr>
+    <tr><td>Client Hello</td><td>Första meddelandet när en TLS-anslutning startar. Innehåller SNI.</td></tr>
+    <tr><td>DNS</td><td>Internets telefonkatalog: översätter namn till IP-adresser. Oftast UDP port 53, oftast okrypterat.</td></tr>
+    <tr><td>ECH</td><td><em>Encrypted Client Hello</em>. Krypterar även SNI. Stöds ännu bara delvis.</td></tr>
+    <tr><td>Ethernet</td><td>Standarden för trådbundna lokala nät (lager 2), med MAC-adresser.</td></tr>
+    <tr><td>Follow TCP Stream</td><td>Wireshark-funktion som visar ett helt TCP-samtal som text.</td></tr>
+    <tr><td>FTP / SFTP / FTPS</td><td>Filöverföring i klartext (port 21) / via SSH (22) / FTP inuti TLS (990).</td></tr>
+    <tr><td>Fångstfilter / visningsfilter</td><td>Avgör vad som sparas (före fångst, BPF) / vad som visas (efter, Wiresharks syntax).</td></tr>
+    <tr><td>Handskakning</td><td>TCP:s uppkoppling: SYN, SYN-ACK, ACK.</td></tr>
+    <tr><td>Hex</td><td>Hexadecimal form: varje byte som två tecken 00–ff.</td></tr>
+    <tr><td>HTTP / HTTPS</td><td>Webb i klartext (port 80) / inuti TLS (443).</td></tr>
+    <tr><td>Inkapsling</td><td>Att varje lager lägger sitt "kuvert" runt datan.</td></tr>
+    <tr><td>LDAP / LDAPS</td><td>Fråga en katalogtjänst om användare och grupper (389) / inuti TLS (636).</td></tr>
+    <tr><td>Metadata</td><td>Uppgifter <em>om</em> trafiken: vem, när, hur mycket, vart. Syns även när innehållet är krypterat.</td></tr>
+    <tr><td>Npcap</td><td>Drivrutin som låter Wireshark fånga trafik på Windows.</td></tr>
+    <tr><td>OSI-modellen</td><td>Referensmodell med sju lager. Lager 2, 3, 4 och 7 används mest.</td></tr>
+    <tr><td>Paketlistan / paketdetaljerna</td><td>Wiresharks övre ruta (ett paket per rad) / mittenruta (alla lager i ett paket).</td></tr>
+    <tr><td>pcap</td><td>Filformat för fångad nätverkstrafik.</td></tr>
+    <tr><td>POP3 / IMAP (S)</td><td>Hämta e-post (110 / 143). Med S: inuti TLS (995 / 993).</td></tr>
+    <tr><td>SMTP</td><td>Skicka e-post, mellan program och servrar.</td></tr>
+    <tr><td>SNI</td><td><em>Server Name Indication</em>. Webbplatsens namn, i klartext i Client Hello.</td></tr>
+    <tr><td>SNMP / SNMPv3</td><td>Övervaka och styra nätverksutrustning. v1/v2c i klartext, v3 med <em>authPriv</em> krypterat.</td></tr>
+    <tr><td>SPAN / mirror-port</td><td>Switchport som får en kopia av annan trafik, för felsökning och övervakning.</td></tr>
+    <tr><td>SSH</td><td>Krypterad fjärrinloggning, port 22. Ersätter Telnet.</td></tr>
+    <tr><td>Telnet</td><td>Fjärrinloggning i klartext, port 23.</td></tr>
+    <tr><td>TLS</td><td><em>Transport Layer Security</em>. Krypteringslagret i HTTPS och de flesta andra "S"-protokoll.</td></tr>
+    <tr><td>TCP / UDP</td><td>Lager 4: samtal med kvittens / vykort utan.</td></tr>
+    <tr><td>Wireshark</td><td>Program som fångar och visar nätverkstrafik paket för paket.</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>OSI-modellen och TCP/IP-modellen</h3>
+  <p>OSI-modellen togs fram på 1970- och 80-talen som en teoretisk standard. Internet byggdes i stället på en enklare modell, <em>TCP/IP-modellen</em>, med fyra lager: länk, internet, transport och applikation. OSI:s lager 5 (session) och 6 (presentation) finns inte som egna lager i TCP/IP, utan deras uppgifter görs av applikationerna själva. Det är därför vi bara pratar om lager 2, 3, 4 och 7: lagernumren kommer från OSI, men verkligheten följer TCP/IP. Var hör då TLS hemma? Det är en fråga utan bra svar. TLS ligger mellan transport och applikation, och folk placerar det i lager 4, 5, 6 eller 7 beroende på vem man frågar.</p>
+
+  <h3>Implicit och explicit TLS</h3>
+  <p>Det finns två sätt att lägga TLS på ett gammalt protokoll. Med <em>implicit</em> TLS använder man en egen port där allt är krypterat från första paketet: HTTPS på 443, IMAPS på 993, FTPS på 990. Med <em>explicit</em> TLS börjar anslutningen i klartext på den vanliga porten, och klienten ber sedan att få byta till kryptering med kommandot <code>STARTTLS</code> (eller <code>AUTH TLS</code> i FTP). Explicit TLS är vanligt i e-post mellan servrar. Svagheten är att en angripare i mitten kan ta bort erbjudandet om kryptering innan klienten ser det, så att allt fortsätter i klartext. Det kallas en nedgraderingsattack (<em>downgrade</em>), och skyddet är att kräva kryptering i stället för att bara erbjuda den.</p>
+
+  <h3>Hur mycket syns egentligen i metadata?</h3>
+  <p>Forskning har visat att man ofta kan gissa vilken sida någon tittar på inom en krypterad webbplats bara utifrån storleken och tidpunkterna på paketen, eftersom varje sida har sitt eget "mönster" av bilder och filer. Samma sak gäller videoströmmar. Kryptering skyddar innehållet mycket bra, men trafikens form avslöjar mer än man tror. Det här är också grunden för hur försvarare kan upptäcka skadlig kod i krypterad trafik, som du ser i lektion 8.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Vilket lager, och vilken adress, används för att leverera ett paket till rätt <em>program</em> på en dator?</p>
     <details><summary>VISA SVAR</summary>Lager 4, porten.</details>
@@ -182,6 +341,16 @@
     <details><summary>VISA SVAR</summary>En switchport som får en kopia av trafiken från andra portar eller VLAN, för felsökning och övervakning.</details>
     <p>5. Är <code>Sommar2026%21</code> krypterat?</p>
     <details><summary>VISA SVAR</summary>Nej. Det är URL-kodat. <code>%21</code> är bara ett utropstecken. Lösenordet är <code>Sommar2026!</code>.</details>
+    <p>6. Vad är skillnaden mellan ett fångstfilter och ett visningsfilter?</p>
+    <details><summary>VISA SVAR</summary>Fångstfiltret avgör vad som sparas och sätts innan fångsten. Det som filtreras bort är borta. Visningsfiltret avgör bara vad som visas och kan ändras när som helst efteråt.</details>
+    <p>7. Vilken säker ersättare finns för FTP, Telnet och SNMP v2c?</p>
+    <details><summary>VISA SVAR</summary>SFTP eller FTPS, SSH, och SNMPv3 med authPriv.</details>
+    <p>8. I en Telnet-ström står användarnamnet som <code>lliiss</code> men lösenordet som <code>Vinter1</code>. Varför?</p>
+    <details><summary>VISA SVAR</summary>Servern ekar tillbaka varje tecken i användarnamnet så att det syns på skärmen, så varje bokstav syns två gånger. Lösenordet ekas inte, men klienten skickar det ändå i klartext, så det syns en gång.</details>
+    <p>9. Vad betyder S:et i IMAPS och LDAPS?</p>
+    <details><summary>VISA SVAR</summary>Att det är samma protokoll, men inuti TLS.</details>
+    <p>10. Får du fånga trafiken på ett öppet Wi-Fi-nät på ett kafé om du inte sparar något?</p>
+    <details><summary>VISA SVAR</summary>Nej. Du har inget tillstånd, och själva avlyssningen kan vara brottslig oavsett vad du gör med det du ser.</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
@@ -190,11 +359,17 @@
     <li>Installera Wireshark på din dator före lektionen och starta en fångst i en minut. Hur många olika protokoll ser du under <em>Statistics → Protocol Hierarchy</em>?</li>
   </ul>
 
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
+
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b02">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
   <a class="next" href="lektion02.html">LEKTION 2 → Trafikanalys med Wireshark</a>

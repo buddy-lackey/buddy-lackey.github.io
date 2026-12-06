@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,86 +50,172 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 4 · LÄS FÖRE LEKTION 8</div>
   <h1><span class="tag">BAKGRUND</span>Att upptäcka det som redan har kommit in</h1>
-  <div class="status">läsning · ca 30 min · bygger på bakgrund 2, 5 och 6<span class="cursor">_</span></div>
-  <p>Hittills i kursen har det mesta handlat om att <em>förebygga</em>: stänga dörrar, kryptera, segmentera. Lektion 8 handlar om nästa lager i försvaret på djupet: att <em>upptäcka</em> när något ändå har gått fel. Du kör ett IDS mot trafik du redan känner till och jagar sedan en angripare i en hel dags loggar. Den här texten förklarar hur detektion fungerar, varför den är svårare än den låter, och hur du läser kommandona du kommer att använda.</p>
+  <div class="status">läsning · ca 60 min · bygger på bakgrund 2, 5 och 6<span class="cursor">_</span></div>
+  <p>Hittills i kursen har det mesta handlat om att <em>förebygga</em>: stänga dörrar, kryptera, segmentera. Lektion 8 handlar om nästa lager i försvaret på djupet: att <em>upptäcka</em> när något ändå har gått fel. Du kör ett IDS mot trafik du redan känner till och jagar sedan en angripare i en hel dags loggar. Den här texten förklarar hur detektion fungerar, varför den är svårare än den låter, och hur du läser regler och kommandon du kommer att använda. Den går också igenom orden föreläsningen använder: SPAN, TAP, NIDS, HIDS, undanglidning, NetFlow, IPFIX, JA3, DGA, NXDOMAIN och base rate fallacy.</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
   <h2>// NÄR DU HAR LÄST KAN DU</h2>
   <ul>
-    <li>förklara skillnaden mellan IDS och IPS, och var en sensor placeras</li>
-    <li>förklara signaturbaserad och anomalibaserad detektion, med styrkor och svagheter</li>
-    <li>förklara vad metadata och NDR är, och varför de blivit viktigare</li>
+    <li>förklara skillnaden mellan IDS och IPS, och mellan NIDS och HIDS</li>
+    <li>förklara var en sensor placeras och vad den då ser och missar</li>
+    <li>förklara signaturbaserad och anomalibaserad detektion, och hotinformation, med styrkor och svagheter</li>
+    <li>läsa en Suricata-regel och veta var larmen hamnar</li>
+    <li>förklara hur en angripare kan försöka ta sig förbi ett IDS, och vad IDS:et gör mot det</li>
+    <li>förklara vad metadata och NDR är, och vilka källor som används</li>
     <li>förklara varför de flesta larm kan vara falska även om systemet är "99 % träffsäkert"</li>
     <li>läsa en enkel kommandokedja med <code>grep</code>, <code>awk</code>, <code>sort</code> och <code>uniq</code></li>
   </ul>
 
   <div class="panel toc">
     <a href="#k1">1. Brandvarnare och sprinkler</a><br>
-    <a href="#k2">2. Signalement och stamkunder</a><br>
-    <a href="#k3">3. När innehållet är krypterat</a><br>
-    <a href="#k4">4. Att jaga i stället för att vänta</a><br>
-    <a href="#k5">5. Matematiken bakom falsklarm</a><br>
-    <a href="#k6">6. Att läsa en kommandokedja</a><br>
+    <a href="#k2">2. Var ska varnaren sitta?</a><br>
+    <a href="#k3">3. Signalement och stamkunder</a><br>
+    <a href="#k4">4. Att läsa en Suricata-regel</a><br>
+    <a href="#k5">5. Att ta sig förbi ett IDS</a><br>
+    <a href="#k6">6. När innehållet är krypterat: NDR</a><br>
+    <a href="#k7">7. Att jaga i stället för att vänta</a><br>
+    <a href="#k8">8. Matematiken bakom falsklarm</a><br>
+    <a href="#k9">9. Att läsa en kommandokedja</a><br>
+    <a href="#ord">Ord från föreläsningen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
   <h2 id="k1">// 1. BRANDVARNARE OCH SPRINKLER</h2>
   <p>En brandvarnare tjuter när den känner rök. Den släcker ingenting, men den ser till att någon vet. En sprinkler släcker, men om den löser ut av misstag förstör den allt i rummet. Det är skillnaden mellan IDS och IPS:</p>
+  <table>
+    <tr><th></th><th>IDS: passiv</th><th>IPS: aktiv</th></tr>
+    <tr><td>Står för</td><td><em>Intrusion detection system</em></td><td><em>Intrusion prevention system</em></td></tr>
+    <tr><td>Placering</td><td>Vid sidan av, får en kopia av trafiken</td><td>I trafikflödet (<em>inline</em>), ofta inbyggt i brandväggen</td></tr>
+    <tr><td>Gör</td><td>Larmar</td><td>Larmar och stoppar</td></tr>
+    <tr><td>Risk</td><td>Någon måste läsa larmen, annars händer inget</td><td>Ett falsklarm stoppar riktig trafik</td></tr>
+  </table>
+  <p>Ett IDS får sin kopia av trafiken från en <strong>SPAN-port</strong> på switchen (bakgrund 2), eller från en <strong>TAP</strong>, en liten låda som kopierar trafiken på en kabel. Om ett IDS larmar fel störs ingen.</p>
+  <p>En IPS är bara så bra som dess falsklarm. Och om den går sönder måste någon ha bestämt i förväg: släpps allt igenom (<em>fail-open</em>) eller stoppas allt (<em>fail-closed</em>)? Det är ett affärsbeslut, inte ett tekniskt. Är det värre att lagret står still eller att ett angrepp kan passera i en timme? Nordviks FortiGate har IPS inbyggd, men licensen har gått ut (bakgrund 5).</p>
+  <p>Det finns också två sorters sensorer:</p>
   <ul>
-    <li>Ett <strong>IDS</strong> (<em>intrusion detection system</em>) sitter vid sidan av och får en kopia av trafiken, från en SPAN-port (bakgrund 2) eller en <strong>TAP</strong>, en liten låda som kopierar trafiken på en kabel. Det larmar, men stoppar inget. Om det larmar fel störs ingen.</li>
-    <li>Ett <strong>IPS</strong> (<em>intrusion prevention system</em>) sitter <em>i</em> trafikflödet, ofta inbyggt i brandväggen. Det kan stoppa angrepp innan de når fram, men ett falsklarm stoppar riktig trafik. Och om det går sönder måste någon ha bestämt i förväg: släpps allt igenom (<em>fail-open</em>) eller stoppas allt (<em>fail-closed</em>)?</li>
+    <li>Ett <strong>NIDS</strong> (<em>network IDS</em>) tittar på nätverkstrafik. Exempel: <strong>Suricata</strong>, som du använder i labbet, och <strong>Snort</strong>, som du möter i träning 8A.</li>
+    <li>Ett <strong>HIDS</strong> (<em>host IDS</em>) tittar på en enskild dator: dess loggar, filer och processer. Exempel: Wazuh och Microsoft Defender. Mer om det i lektion 10.</li>
   </ul>
-  <p>Det finns också två sorters sensorer. Ett <strong>NIDS</strong> tittar på nätverkstrafik (Suricata, Snort). Ett <strong>HIDS</strong> tittar på en enskild dator: dess loggar, filer och processer.</p>
-  <h3>Var ska varnaren sitta?</h3>
-  <p>En brandvarnare i hallen hör inte branden i källaren. På samma sätt ser en sensor bara den trafik som passerar där den sitter. Bakom brandväggen ser den allt som går in och ut, men inte trafik mellan två datorer på insidan. För det behövs en sensor på kärnswitchen. Att en angripare rör sig i sidled från receptionen till kamerorna (lateral movement, bakgrund 4) passerar aldrig brandväggen.</p>
 
-  <h2 id="k2">// 2. SIGNALEMENT OCH STAMKUNDER</h2>
+  <h2 id="k2">// 2. VAR SKA VARNAREN SITTA?</h2>
+  <p>En brandvarnare i hallen hör inte branden i källaren. På samma sätt ser en sensor bara den trafik som passerar där den sitter. Tre platser är vanliga:</p>
+  <table>
+    <tr><th>Placering</th><th>Ser</th><th>Missar</th></tr>
+    <tr><td><strong>In och ut</strong>, bakom brandväggen</td><td>Angrepp utifrån, C2-trafik och exfiltrering ut (bakgrund 5)</td><td>Trafik mellan datorer på insidan</td></tr>
+    <tr><td><strong>Inom nätet</strong>, SPAN på kärnswitchen</td><td>Trafik mellan zoner och datorer på insidan: lateral movement (bakgrund 4)</td><td>Det som aldrig når kärnswitchen</td></tr>
+    <tr><td><strong>DMZ</strong></td><td>Trafiken till servrarna som internet når</td><td>Resten av nätet</td></tr>
+  </table>
+  <p>I träning 2B såg du att receptionsdatorn kontaktade kamerorna. Den trafiken passerade aldrig brandväggen. En sensor bakom brandväggen hade aldrig sett den. Bara en sensor inne i nätet hade kunnat göra det.</p>
+
+  <h2 id="k3">// 3. SIGNALEMENT OCH STAMKUNDER</h2>
   <p>Det finns två grundläggande sätt att känna igen något misstänkt, och de liknar hur en butik letar efter snattare.</p>
-  <p><strong>Signaturbaserad detektion</strong> är som ett signalement från polisen: "Leta efter en man i röd jacka med en blå ryggsäck." Systemet har en lista med kända mönster, <strong>regler</strong> eller <strong>signaturer</strong>, och larmar när något stämmer. Det är exakt, och larmet säger precis vad som hittades. Men den som har bytt jacka passerar. En signatur kan bara hitta det man redan vet om. Stora gratis regelsamlingar som <em>ET Open</em> innehåller tiotusentals sådana signalement.</p>
+  <p><strong>Signaturbaserad detektion</strong> är som ett signalement från polisen: "Leta efter en man i röd jacka med en blå ryggsäck." Systemet har en lista med kända mönster, <strong>regler</strong> eller <strong>signaturer</strong>, och larmar när något stämmer. Det är exakt, och larmet säger precis vad som hittades. Men den som har bytt jacka passerar. En signatur kan bara hitta det man redan vet om. Stora gratis regelsamlingar som <strong>ET Open</strong> (<em>Emerging Threats</em>) innehåller tiotusentals sådana signalement.</p>
   <p><strong>Anomalibaserad detektion</strong> är som en butiksägare som känner sina stamkunder. Hen vet inte hur en snattare ser ut, men märker när något avviker från det vanliga: någon som går runt i en halvtimme utan att titta på varorna. Det kan hitta helt nya angrepp. Men det kräver att man först vet vad som är normalt, och allt ovanligt är inte farligt. Det ger många falsklarm.</p>
-  <p>Ett tredje sätt är <strong>hotinformation</strong> (<em>threat intelligence</em>): listor över kända dåliga IP-adresser, domäner och filer som andra har hittat. Snabbt och enkelt, men listorna blir gamla fort, eftersom angripare byter adresser ofta.</p>
+  <p>Ett tredje sätt är <strong>hotinformation</strong> (<em>threat intelligence</em>): listor över kända dåliga IP-adresser, domäner och filer som andra har hittat.</p>
+  <table>
+    <tr><th>Metod</th><th>Styrka</th><th>Svaghet</th></tr>
+    <tr><td>Signatur</td><td>Exakt, förklarar vad som hittades</td><td>Bara det kända. Blind för krypterat innehåll.</td></tr>
+    <tr><td>Anomali</td><td>Kan hitta det okända</td><td>Kräver en bild av det normala. Många falsklarm.</td></tr>
+    <tr><td>Hotinformation</td><td>Snabbt och enkelt</td><td>Blir gammal fort, eftersom angripare byter adresser. Lågt förtroende: en delad molnadress kan vara både dålig och helt vanlig.</td></tr>
+  </table>
+  <p>Ingen metod räcker ensam. Riktiga system kombinerar alla tre.</p>
 
-  <h3>Hur en regel ser ut</h3>
-  <p>En Suricata-regel är ett signalement skrivet så att en dator förstår det. Du behöver inte kunna skriva regler för att förstå dem:</p>
-<pre>  alert http  $HOME_NET any -&gt; $EXTERNAL_NET any
-        (msg:"Möjlig beacon"; http.method; content:"POST"; http.uri; content:"/api/ping"; sid:9000004;)
+  <h2 id="k4">// 4. ATT LÄSA EN SURICATA-REGEL</h2>
+  <p>En Suricata-regel är ett signalement skrivet så att en dator förstår det. Du behöver inte kunna skriva regler för att förstå dem. Här är en ur kursens regelfil <code>nordvik.rules</code>:</p>
+<pre>  alert http $HOME_NET any -&gt; $EXTERNAL_NET any (
+    msg:"NORDVIK Mojlig beacon: POST /api/ping";
+    flow:to_server,established;
+    http.method; content:"POST";
+    http.uri;    content:"/api/ping";
+    sid:9000004; rev:1;)</pre>
+  <p>En regel har ett <strong>huvud</strong> och <strong>villkor</strong> inom parentes:</p>
+  <table>
+    <tr><th>Del</th><th>Betyder</th></tr>
+    <tr><td><code>alert http</code></td><td>Åtgärd och protokoll: larma om HTTP-trafik. En IPS kan i stället ha <code>drop</code>.</td></tr>
+    <tr><td><code>$HOME_NET any -&gt; $EXTERNAL_NET any</code></td><td>Från vårt nät, vilken port som helst, till internet, vilken port som helst. Variablerna sätts i Suricatas inställningar.</td></tr>
+    <tr><td><code>msg</code></td><td>Texten som står i larmet.</td></tr>
+    <tr><td><code>flow:to_server,established</code></td><td>Bara trafik från klient till server, i en upprättad anslutning (ESTABLISHED, bakgrund 5).</td></tr>
+    <tr><td><code>http.method; content:"POST"</code></td><td>HTTP-metoden ska vara POST.</td></tr>
+    <tr><td><code>http.uri; content:"/api/ping"</code></td><td>Adressen ska innehålla <code>/api/ping</code>.</td></tr>
+    <tr><td><code>sid</code>, <code>rev</code></td><td>Regelns unika nummer och version.</td></tr>
+  </table>
+  <p>På vanlig svenska: <em>"Larma om en HTTP-förfrågan från vårt nät till internet använder metoden POST och har /api/ping i adressen."</em> Lägg märke till att regeln skrevs <em>efter</em> att vi visste vad vi letade efter. Det är signaturernas styrka och svaghet.</p>
 
-  "Larma om en HTTP-förfrågan från vårt nät till internet
-   använder metoden POST och har /api/ping i adressen."</pre>
+  <h3>Var hamnar larmen?</h3>
+  <p>I labb 1 kör du Suricata offline mot kursens pcap-filer, med <code>suricata -r fil.pcap</code> (r som i <em>read</em>). Suricata skriver larmen till två filer:</p>
+  <ul>
+    <li><code>fast.log</code>: en rad per larm, lätt att läsa för en människa.</li>
+    <li><code>eve.json</code>: allt, i formatet <strong>JSON</strong>, med en post per händelse. Lätt att läsa för ett program. Verktyget <strong>jq</strong> används för att plocka ut fält ur JSON på kommandoraden.</li>
+  </ul>
+  <p>En viktig iakttagelse från labbet: ARP-spoofingen från lektion 3 syns inte alls i Suricata. Suricata analyserar IP-trafik, och ARP ligger under IP (bakgrund 3). Ett verktyg ser bara det det är byggt för att se.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     En angripare vill ta sig förbi regeln ovan. Nämn två sätt.
-    <details><summary>VISA ETT SVAR</summary>Byta sökväg, till exempel <code>/api/status</code>. Använda GET i stället för POST. Kryptera trafiken med HTTPS, så att varken metod eller sökväg syns. Det sista är det viktigaste, eftersom det fungerar mot nästan alla innehållsregler. Det leder till nästa kapitel.</details>
+    <details><summary>VISA ETT SVAR</summary>Byta sökväg, till exempel <code>/api/status</code>. Använda GET i stället för POST. Kryptera trafiken med HTTPS, så att varken metod eller sökväg syns. Det sista är det viktigaste, eftersom det fungerar mot nästan alla innehållsregler. Det leder till kapitel 6.</details>
   </div>
 
-  <h2 id="k3">// 3. NÄR INNEHÅLLET ÄR KRYPTERAT</h2>
-  <p>Nästan all trafik på internet är idag krypterad. Ett IDS som letar efter mönster i innehållet ser alltså allt mindre. Är detektion då meningslös? Nej, för som du vet från bakgrund 2 syns kuvertet fortfarande: vem som pratar med vem, när, hur ofta och hur mycket. Det är <strong>metadata</strong>.</p>
+  <h2 id="k5">// 5. ATT TA SIG FÖRBI ETT IDS</h2>
+  <p>Angripare vet att IDS finns, och försöker ta sig förbi dem. Det kallas <strong>undanglidning</strong> (<em>evasion</em>). Ett klassiskt knep är att dela upp angreppet så att inget enskilt paket innehåller hela mönstret. Ta SQL-injektionen som du möter i lektion 9:</p>
+<pre>  paket 1:  SELECT * FROM users WHERE nam
+  paket 2:  e='' O
+  paket 3:  R '1'='1'                         ← inget paket matchar ensamt</pre>
+  <p>Ett IDS som tittar på ett paket i taget ser inget farligt. Ett modernt IDS som Suricata gör därför samma arbete som mottagaren skulle göra innan reglerna körs:</p>
+  <table>
+    <tr><th>Angriparen…</th><th>IDS:et…</th></tr>
+    <tr><td>delar upp i många paket eller IP-fragment</td><td>sätter ihop strömmen (<em>stream reassembly</em>)</td></tr>
+    <tr><td>kodar om innehållet, till exempel med URL-kodning eller Base64</td><td>avkodar protokollet (HTTP, DNS, SMB) innan det letar</td></tr>
+    <tr><td>krypterar</td><td>tittar på metadata (NDR), eller får hjälp av TLS-inspektion (bakgrund 5)</td></tr>
+  </table>
+  <p>Det finns också en gräns för vad ett IDS vid sidan av kan göra. Det kan inte stoppa ett paket, bara försöka bryta anslutningen i efterhand genom att skicka förfalskade TCP-paket med flaggan <strong>RST</strong> (<em>reset</em>, "lägg på") till båda parter. Så fungerar till exempel Kinas nationella filter. Men då kan de första paketen redan ha nått fram. Bara en IPS i flödet hinner stoppa innan något når målet.</p>
+
+  <h2 id="k6">// 6. NÄR INNEHÅLLET ÄR KRYPTERAT: NDR</h2>
+  <p>Nästan all trafik på internet är idag krypterad. Ett IDS som letar efter mönster i innehållet ser alltså allt mindre. Är detektion då meningslös? Nej, för som du vet från bakgrund 2 och 6 syns kuvertet fortfarande: vem som pratar med vem, när, hur ofta och hur mycket. Det är <strong>metadata</strong>.</p>
   <p>Tänk på en telefonräkning. Den visar inte vad som sades, men om ett nummer ringer samma utländska nummer var femte minut dygnet runt, i exakt trettio sekunder, behöver du inte höra samtalen för att förstå att något är fel. Skadlig kod som kontaktar sin server med jämna mellanrum kallas <strong>beaconing</strong>, och den syns tydligt i metadata.</p>
-  <p>Detektion som bygger på metadata kallas <strong>NDR</strong> (<em>network detection and response</em>). Ett av de bästa verktygen är <strong>Zeek</strong>. Zeek larmar inte själv. Det gör om all trafik till prydliga loggar, en rad per anslutning eller förfrågan, uppdelade per protokoll:</p>
+  <p>Detektion som bygger på metadata kallas <strong>NDR</strong> (<em>network detection and response</em>). Det är samma idé som IDS men med tyngden på mönster: vem, när, hur ofta, hur mycket. "Response" betyder att NDR ofta kopplas till automatiska åtgärder, till exempel att isolera en dator. Det finns flera källor att välja mellan:</p>
+  <table>
+    <tr><th>Källa</th><th>Innehåll</th><th>Kostnad</th></tr>
+    <tr><td><strong>Full pcap</strong></td><td>Allt, varje paket</td><td>Enorma mängder lagring</td></tr>
+    <tr><td><strong>NetFlow / IPFIX</strong></td><td>En rad per anslutning: vem, vart, port, när, hur mycket. NetFlow kommer från Cisco, IPFIX (<em>IP Flow Information Export</em>) är den öppna standarden. Kan ofta slås på direkt i routrar och switchar.</td><td>Liten</td></tr>
+    <tr><td><strong>Zeek</strong></td><td>Strukturerade loggar per protokoll (se nedan)</td><td>Måttlig</td></tr>
+    <tr><td><strong>JA3 / JA4</strong></td><td>Klientens fingeravtryck i TLS Client Hello (bakgrund 6). Känner igen program, även skadlig kod, utan att dekryptera.</td><td>Liten</td></tr>
+    <tr><td><strong>DNS-loggar</strong></td><td>Vilka domäner som slås upp, av vem</td><td>Liten</td></tr>
+  </table>
+
+  <h3>Zeek: loggar man kan ställa frågor till</h3>
+  <p><strong>Zeek</strong> är ett av de bästa verktygen för NDR. Zeek är inte ett IDS: det har inga larmregler. Det gör om all trafik till prydliga loggar, en rad per anslutning eller förfrågan, uppdelade per protokoll, så att du kan söka i efterhand:</p>
   <table>
     <tr><th>Logg</th><th>Innehåll</th><th>Exempel på fråga</th></tr>
     <tr><td><code>conn.log</code></td><td>Alla anslutningar: vem, vart, port, tid, mängd data</td><td>Vem skickade mest data ut?</td></tr>
-    <tr><td><code>dns.log</code></td><td>Alla DNS-uppslag</td><td>Vem slår upp konstiga namn?</td></tr>
-    <tr><td><code>http.log</code></td><td>Webbförfrågningar som inte är krypterade</td><td>Vilka program (user-agent) används?</td></tr>
+    <tr><td><code>dns.log</code></td><td>Alla DNS-uppslag och svar</td><td>Vem slår upp konstiga namn?</td></tr>
+    <tr><td><code>http.log</code></td><td>Webbförfrågningar som inte är krypterade: metod, värd, sökväg, user-agent</td><td>Vilka program (user-agent) används?</td></tr>
     <tr><td><code>ssl.log</code></td><td>TLS: version, servernamn, certifikat</td><td>Vem använder gamla TLS-versioner?</td></tr>
   </table>
-  <p>Några mönster som syns i metadata, och som du letar efter på lektionen: stora mängder data ut till en okänd tjänst (<strong>exfiltrering</strong>), regelbundna anslutningar till samma mål (beaconing), och massor av misslyckade DNS-uppslag av slumpade namn. Det sista kallas <strong>DGA</strong> (<em>domain generation algorithm</em>): skadlig kod som provar hundratals påhittade domännamn tills den hittar det som angriparen faktiskt har registrerat.</p>
+  <p>Några mönster som syns i metadata, och som du letar efter på lektionen:</p>
+  <ul>
+    <li>stora mängder data ut till en okänd tjänst: <strong>exfiltrering</strong> (bakgrund 5)</li>
+    <li>regelbundna anslutningar till samma mål: beaconing</li>
+    <li>massor av misslyckade DNS-uppslag av slumpade namn. Svaret "namnet finns inte" heter <strong>NXDOMAIN</strong> (<em>non-existent domain</em>). Många NXDOMAIN från samma dator tyder på <strong>DGA</strong> (<em>domain generation algorithm</em>): skadlig kod som provar hundratals påhittade domännamn tills den hittar det som angriparen faktiskt har registrerat.</li>
+    <li>många inloggningsförsök mot samma tjänst från många adresser</li>
+    <li>gamla, osäkra TLS-versioner, till exempel på en <strong>NAS</strong> (<em>network attached storage</em>, en nätverksansluten lagringsenhet)</li>
+  </ul>
 
-  <h2 id="k4">// 4. ATT JAGA I STÄLLET FÖR ATT VÄNTA</h2>
+  <h2 id="k7">// 7. ATT JAGA I STÄLLET FÖR ATT VÄNTA</h2>
   <p>Ett larmsystem väntar på att något ska hända. Men om angriparen inte gör något som en regel känner igen kommer larmet aldrig. <strong>Threat hunting</strong> vänder på det: en människa börjar med en hypotes och letar aktivt.</p>
   <p>Det liknar en läkare som inte väntar på att patienten ska klaga, utan säger: "Om det här vore en infektion borde vi se förhöjda värden i blodet. Låt oss kolla." En jägare säger: "Om någon dator hade skadlig kod som ringer hem borde vi se samma par av adresser väldigt många gånger, med jämna mellanrum. Låt oss räkna."</p>
   <p>Arbetsgången är alltid densamma:</p>
   <ol>
-    <li><strong>Hypotes</strong>: vad skulle ett angrepp lämna för spår?</li>
-    <li><strong>Fråga</strong>: hur letar jag efter just de spåren i loggarna?</li>
-    <li><strong>Granska</strong>: vad sticker ut? Är det farligt, eller bara ovanligt?</li>
+    <li><strong>Hypotes</strong>: vad skulle ett angrepp lämna för spår? Till exempel: skadlig kod ringer hem regelbundet.</li>
+    <li><strong>Fråga</strong>: hur letar jag efter just de spåren i loggarna? Till exempel: räkna anslutningar per par av adresser.</li>
+    <li><strong>Granska</strong>: vad sticker ut? Är det farligt, eller bara ovanligt? Till exempel: ett par med över hundra anslutningar, med nästan exakt samma tid emellan.</li>
     <li><strong>Förbättra</strong>: kan jag skriva en regel så att detta larmar automatiskt nästa gång?</li>
   </ol>
+  <p>Svaret leder ofta till nästa hypotes. I labb 2 gör du fem sådana jakter i en hel dags Zeek-loggar från Nordvik.</p>
 
-  <h2 id="k5">// 5. MATEMATIKEN BAKOM FALSKLARM</h2>
+  <h2 id="k8">// 8. MATEMATIKEN BAKOM FALSKLARM</h2>
   <p>Det här är kanske det viktigaste kapitlet. Det förklarar varför så många säkerhetssystem drunknar i larm som ingen läser.</p>
   <p>Ett larm kan vara rätt eller fel på två sätt:</p>
   <table>
@@ -136,14 +225,19 @@
   </table>
   <p>Föreställ dig nu ett sjukdomstest som är 99 % säkert, och en sjukdom som bara en på tiotusen har. Om du testar en miljon personer har hundra sjukdomen, och testet hittar dem. Men 1 % av de 999 900 friska får också positivt svar, alltså nästan tiotusen personer. Av alla som får beskedet "du är sjuk" är bara ungefär en av hundra verkligen sjuk.</p>
   <p>Samma sak gäller larm. Angrepp är sällsynta jämfört med all vanlig trafik. Även ett system som nästan aldrig gör fel ger därför fler falsklarm än riktiga larm, ofta mycket fler. Felet att glömma hur sällsynt det man letar efter är kallas <strong>base rate fallacy</strong>, ungefär "basfrekvensfelet".</p>
-  <p>Konsekvensen kallas <strong>larmtrötthet</strong>. När nittionio av hundra larm är falska slutar människor läsa dem, och det hundrade, det riktiga, drunknar. Bra detektion handlar därför lika mycket om att <em>minska falsklarmen</em> som om att hitta angrepp: kräva flera tecken samtidigt, lägga till sammanhang (är det en server eller en klient?) och prioritera larm på viktiga system.</p>
+  <p>Konsekvensen kallas <strong>larmtrötthet</strong>. När nittionio av hundra larm är falska slutar människor läsa dem, och det hundrade, det riktiga, drunknar. Bra detektion handlar därför lika mycket om att <em>minska falsklarmen</em> som om att hitta angrepp:</p>
+  <ul>
+    <li>kräv flera tecken samtidigt, inte bara ett</li>
+    <li>lägg till sammanhang: är det en server eller en klient, ett viktigt system eller inte?</li>
+    <li>prioritera efter tillgångens värde, och automatisera det uppenbara</li>
+  </ul>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Nordvik har ungefär 27 000 anslutningar per dag. Fem av dem är skadliga. Ett system hittar alla fem men larmar också fel på 1 % av den vanliga trafiken. Hur många larm blir det per dag, och hur stor andel är riktiga? (Räkna ungefär.)
     <details><summary>VISA ETT SVAR</summary>1 % av cirka 27 000 är ungefär 270 falsklarm, plus 5 riktiga. Bara omkring 2 % av larmen är riktiga. Med 1,5 personer på IT kommer de inte att läsas. Samma uträkning finns på lektionen, så nu har du ett försprång.</details>
   </div>
 
-  <h2 id="k6">// 6. ATT LÄSA EN KOMMANDOKEDJA</h2>
+  <h2 id="k9">// 9. ATT LÄSA EN KOMMANDOKEDJA</h2>
   <p>På lektionen ställer du frågor till Zeek-loggarna med kommandon som ser skrämmande ut. De är byggda av några få enkla verktyg som kopplas ihop med <code>|</code>, en <strong>pipe</strong>. Utdata från det ena kommandot blir indata till nästa, som ett löpande band där varje station gör en sak.</p>
 <pre>grep -v '^#' conn.log | awk -F'\t' '$6==443 {print $3, $5}' | sort | uniq -c | sort -rn | head -5</pre>
   <table>
@@ -155,14 +249,68 @@
     <tr><td><code>sort -rn</code></td><td>Sortera igen, nu efter antal, störst först</td></tr>
     <tr><td><code>head -5</code></td><td>Visa bara de fem första</td></tr>
   </table>
-  <p>Hela kedjan svarar alltså på frågan: <em>vilka fem par av adresser har flest anslutningar på port 443?</em> Det är beaconing-hypotesen från kapitel 4, uttryckt som ett kommando. Mönstret <code>sort | uniq -c | sort -rn</code> är värt att lägga på minnet. Det svarar på "vad är vanligast?" i nästan vilken logg som helst.</p>
+  <p>Hela kedjan svarar alltså på frågan: <em>vilka fem par av adresser har flest anslutningar på port 443?</em> Det är beaconing-hypotesen från kapitel 7, uttryckt som ett kommando. Mönstret <code>sort | uniq -c | sort -rn</code> är värt att lägga på minnet. Det svarar på "vad är vanligast?" i nästan vilken logg som helst.</p>
+  <p>Kommersiella verktyg (SIEM, bakgrund 1) låter dig ställa samma sorts frågor i ett frågespråk som påminner om SQL: välj fält, filtrera, gruppera och räkna. Tanken är densamma som i kedjan ovan.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Hur skulle du ändra kedjan för att i stället räkna vilka <em>källor</em> som har flest anslutningar totalt, på alla portar?
     <details><summary>VISA ETT SVAR</summary>Ta bort villkoret och skriv bara ut kolumn 3: <code>grep -v '^#' conn.log | awk -F'\t' '{print $3}' | sort | uniq -c | sort -rn | head -5</code>. Du behöver inte kunna awk utantill. Det räcker att förstå vad varje station gör, så kan du ändra en sak i taget.</details>
   </div>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="ord">// ORD FRÅN FÖRELÄSNINGEN</h2>
+  <p>Orden som föreläsningen använder, i bokstavsordning. SPAN förklaras i bakgrund 2, C2 och exfiltrering i bakgrund 5, JA3 och TLS i bakgrund 6.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>anomalibaserad</td><td>Detektion som larmar på avvikelser från det normala.</td></tr>
+    <tr><td>base rate fallacy</td><td>Basfrekvensfelet: att glömma hur sällsynt det man letar efter är.</td></tr>
+    <tr><td>beaconing</td><td>Skadlig kod som kontaktar sin server med jämna mellanrum.</td></tr>
+    <tr><td>conn.log</td><td>Zeeks logg över alla anslutningar.</td></tr>
+    <tr><td>DGA</td><td><em>Domain generation algorithm</em>. Skadlig kod som provar många påhittade domännamn.</td></tr>
+    <tr><td>ET Open</td><td>Gratis regelsamling för Suricata och Snort (<em>Emerging Threats</em>).</td></tr>
+    <tr><td>eve.json</td><td>Suricatas detaljerade logg i JSON-format.</td></tr>
+    <tr><td>fail-open / fail-closed</td><td>Om en trasig IPS släpper igenom allt respektive stoppar allt.</td></tr>
+    <tr><td>falsklarm</td><td>Falskt positivt: larm utan att något angrepp pågår.</td></tr>
+    <tr><td>fast.log</td><td>Suricatas korta larmlogg, en rad per larm.</td></tr>
+    <tr><td>HIDS</td><td><em>Host IDS</em>. Övervakar en dators loggar, filer och processer.</td></tr>
+    <tr><td>hotinformation</td><td><em>Threat intelligence</em>. Listor över kända dåliga adresser, domäner och filer.</td></tr>
+    <tr><td>IDS</td><td><em>Intrusion detection system</em>. Larmar men stoppar inte.</td></tr>
+    <tr><td>inline</td><td>I trafikflödet. All trafik passerar igenom.</td></tr>
+    <tr><td>IPFIX</td><td><em>IP Flow Information Export</em>. Öppen standard för flödesdata.</td></tr>
+    <tr><td>IPS</td><td><em>Intrusion prevention system</em>. Larmar och stoppar.</td></tr>
+    <tr><td>jq</td><td>Verktyg för att läsa och filtrera JSON på kommandoraden.</td></tr>
+    <tr><td>JSON</td><td>Textformat för strukturerad data med fält och värden.</td></tr>
+    <tr><td>larmtrötthet</td><td>När så många larm är falska att ingen längre läser dem.</td></tr>
+    <tr><td>NAS</td><td><em>Network attached storage</em>. Nätverksansluten lagringsenhet.</td></tr>
+    <tr><td>NDR</td><td><em>Network detection and response</em>. Detektion med fokus på metadata och mönster.</td></tr>
+    <tr><td>NetFlow</td><td>Ciscos format för flödesdata: en rad per anslutning.</td></tr>
+    <tr><td>NIDS</td><td><em>Network IDS</em>. Övervakar nätverkstrafik.</td></tr>
+    <tr><td>NXDOMAIN</td><td>DNS-svaret "namnet finns inte".</td></tr>
+    <tr><td>pipe</td><td><code>|</code>, kopplar ihop kommandon så att utdata blir indata.</td></tr>
+    <tr><td>RST</td><td>TCP-flagga som bryter en anslutning.</td></tr>
+    <tr><td>sid</td><td>En Suricata-regels unika nummer.</td></tr>
+    <tr><td>signatur</td><td>Känt mönster som en regel letar efter.</td></tr>
+    <tr><td>Snort</td><td>Äldre NIDS med nästan samma regelsyntax som Suricata.</td></tr>
+    <tr><td>stream reassembly</td><td>IDS:et sätter ihop paketen till hela strömmen innan reglerna körs.</td></tr>
+    <tr><td>Suricata</td><td>NIDS/IPS som används i labbet.</td></tr>
+    <tr><td>TAP</td><td>Liten enhet som kopierar trafiken på en kabel till en sensor.</td></tr>
+    <tr><td>threat hunting</td><td>Att aktivt leta efter angrepp utifrån en hypotes.</td></tr>
+    <tr><td>undanglidning</td><td><em>Evasion</em>. Knep för att ta sig förbi ett IDS.</td></tr>
+    <tr><td>Zeek</td><td>Verktyg som gör om trafik till loggar per protokoll. Inget IDS.</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>Precision och täckning</h3>
+  <p>Två mått används för att beskriva ett detektionssystem. <em>Precision</em> är andelen larm som är riktiga: i exemplet med Nordvik cirka 2 %. <em>Täckning</em> (<em>recall</em>) är andelen riktiga angrepp som systemet hittar: i exemplet 100 %. De drar ofta åt olika håll. En känsligare regel hittar fler angrepp men ger fler falsklarm. Att välja var gränsen ska gå är ett beslut om vad organisationen har råd med: missade angrepp eller timmar av granskning.</p>
+
+  <h3>Att mäta beaconing</h3>
+  <p>Riktig skadlig kod väntar sällan exakt 300 sekunder, eftersom det vore för lätt att hitta. Den lägger till slumpmässig variation, <em>jitter</em>, till exempel 300 sekunder plus eller minus 20 %. Analysverktyg mäter därför inte bara medelvärdet av tiden mellan anslutningarna utan också hur mycket den varierar. Låg variation över många anslutningar är misstänkt. Människor och vanliga program surfar inte så regelbundet.</p>
+
+  <h3>Sigma: regler för loggar</h3>
+  <p>Suricata-regler beskriver mönster i nätverkstrafik. För loggar från datorer och servrar finns ett motsvarande öppet format som heter Sigma. En Sigma-regel kan översättas automatiskt till frågespråket i olika SIEM-system. Det gör att försvarare kan dela detektionsregler med varandra, oavsett vilket verktyg de använder.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Vad är den största risken med en IPS jämfört med ett IDS?</p>
     <details><summary>VISA SVAR</summary>Ett falsklarm i en IPS stoppar riktig trafik. Den sitter i flödet, så om den går sönder påverkas också trafiken.</details>
@@ -174,6 +322,16 @@
     <details><summary>VISA SVAR</summary>Angrepp är så sällsynta jämfört med vanlig trafik att även en liten andel fel på den vanliga trafiken blir fler än de riktiga larmen (base rate fallacy).</details>
     <p>5. Vad gör <code>uniq -c</code>?</p>
     <details><summary>VISA SVAR</summary>Slår ihop likadana rader som ligger intill varandra och räknar dem. Därför sorterar man först.</details>
+    <p>6. En sensor sitter bakom brandväggen. Varför ser den inte när en angripare rör sig från receptionen till kamerorna?</p>
+    <details><summary>VISA SVAR</summary>Den trafiken går inom nätet och passerar aldrig brandväggen. Det kräver en sensor inne i nätet, till exempel via SPAN på kärnswitchen.</details>
+    <p>7. Vad betyder <code>flow:to_server,established</code> i en Suricata-regel?</p>
+    <details><summary>VISA SVAR</summary>Regeln gäller bara trafik från klient till server, i en anslutning där handskakningen är klar.</details>
+    <p>8. En angripare delar upp en SQL-injektion i tre paket. Hur kan Suricata ändå upptäcka den?</p>
+    <details><summary>VISA SVAR</summary>Suricata sätter ihop strömmen (stream reassembly) och avkodar protokollet innan reglerna körs, så att regeln ser hela förfrågan.</details>
+    <p>9. En dator gör 235 DNS-uppslag som får svaret NXDOMAIN under en dag. Vad kan det tyda på?</p>
+    <details><summary>VISA SVAR</summary>DGA: skadlig kod som provar påhittade domännamn tills den hittar det angriparen har registrerat.</details>
+    <p>10. Vad är skillnaden mellan Zeek och Suricata?</p>
+    <details><summary>VISA SVAR</summary>Suricata är ett IDS/IPS med regler som larmar. Zeek har inga larmregler. Det beskriver trafiken i loggar per protokoll, så att man kan söka och jaga i efterhand.</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
@@ -182,16 +340,22 @@
     <li>Öppna en terminal på Kali och prova <code>sort | uniq -c | sort -rn</code> på något du har, till exempel <code>cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn</code>. Vilket skal är vanligast?</li>
   </ul>
 
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
+
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b08">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
   <a class="next" href="lektion08.html">LEKTION 8 → IDS / IPS</a>
 
-  <footer>BAALSTORM LABS // Background 08 · IDS · IPS · NDR · Zeek · False positives</footer>
+  <footer>BAALSTORM LABS // Background 08 · IDS · IPS · NDR · Zeek · Evasion · False positives</footer>
 </main>
 <script>
 document.querySelectorAll("[data-check]").forEach(box => {

@@ -27,6 +27,9 @@
   .nordvik { border-left:3px solid var(--soft); background:var(--panel2); padding:10px 16px; margin:16px 0; }
   .nordvik .n { color:var(--soft); font-size:.8rem; letter-spacing:.08em; }
   .tag { display:inline-block; font-size:.72rem; letter-spacing:.06em; padding:1px 8px; border:1px solid var(--soft); color:var(--soft); margin-right:8px; white-space:nowrap; }
+  h2 .tag { margin:0 0 0 10px; vertical-align:middle; }
+  .tag.ok { border-color:var(--warm); color:var(--warm); }
+  .ord td:first-child { white-space:nowrap; color:var(--soft); }
   details { margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   summary { cursor:pointer; color:var(--soft); font-size:.82rem; letter-spacing:.06em; }
   table { border-collapse:collapse; width:100%; font-size:.92rem; margin:10px 0; }
@@ -47,10 +50,10 @@
   <a class="back" href="index.html">&lt; RETURN TO INDEX</a>
   <div class="kicker">BAALSTORM // NÄTVERKSSÄKERHET // VECKA 6 · LÄS FÖRE LEKTION 11</div>
   <h1><span class="tag">BAKGRUND</span>Loggar som vittnen</h1>
-  <div class="status">läsning · ca 30 min · bygger på bakgrund 4, 8 och 10<span class="cursor">_</span></div>
-  <p>Lektion 11 är kursens mest utredande dag. Du får loggar från tre dagar hos Nordvik och ska ta reda på vad en anställd har gjort, och sedan hur en angripare tog sig in en natt. Ingen enskild logg ger svaret. Det är först när du lägger ihop dem som bilden blir tydlig. Den här texten förklarar hur loggar fungerar som bevis, hur man tänker när man korrelerar dem, och hur ett företag ska agera när något har hänt.</p>
+  <div class="status">läsning · ca 60 min · bygger på bakgrund 4, 8 och 10<span class="cursor">_</span></div>
+  <p>Lektion 11 är kursens mest utredande dag. Du får loggar från tre dagar hos Nordvik och ska ta reda på vad en anställd har gjort, och sedan hur en angripare tog sig in en natt. Ingen enskild logg ger svaret. Det är först när du lägger ihop dem som bilden blir tydlig. Den här texten förklarar hur loggar fungerar som bevis, hur man tänker när man korrelerar dem, och hur ett företag ska agera när något har hänt. Den går också igenom orden föreläsningen använder: insiderhot, IOC, TTP, Pyramid of Pain, canary, SIEM, WEF, NAC, 802.1X, NPS och NIST SP 800-61.</p>
   <div class="panel">
-    <strong>Så läser du texten:</strong> läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv innan du öppnar svaret. Allt behöver inte sitta efter en läsning. Lektionen går igenom det igen.
+    <strong>Så läser du texten:</strong> texten är din förberedelse inför lektionen och tar ungefär en timme. Läs den gärna på dagen före lektionen, som en del av arbetsdagen. Läs ett kapitel i taget. När du kommer till en ruta <span style="color:var(--accent)">TÄNK EFTER</span>, stanna och svara för dig själv, gärna med en mening på papper, innan du öppnar svaret. Det är i de rutorna lärandet sker. Orden som föreläsningen använder finns samlade i <a href="#ord">ORD FRÅN FÖRELÄSNINGEN</a>. Avsnittet <a href="#fordjupning">FÖRDJUPNING</a> är överkurs. Allt behöver inte sitta efter en läsning: lektionen bygger vidare på texten och går djupare i det som är svårt.
   </div>
 
 
@@ -59,27 +62,37 @@
     <li>förklara tre sorters insiderhot och varför de är svåra att upptäcka</li>
     <li>läsa en loggrad och förstå vad de vanligaste fälten och händelse-ID:na betyder</li>
     <li>förklara varför tid, tidszoner och NTP är avgörande i en utredning</li>
-    <li>förklara vad korrelation, SIEM och canaries är</li>
-    <li>förklara 802.1X och incidenthanteringens faser</li>
+    <li>förklara korrelation, och varför TTP:er är bättre att leta efter än hashar och adresser</li>
+    <li>beskriva hur en SIEM samlar och bearbetar loggar, och vad den kräver</li>
+    <li>förklara vad canaries är och varför de nästan aldrig ger falsklarm</li>
+    <li>förklara 802.1X och hur NAC bestämmer vem som släpps in i nätet</li>
+    <li>beskriva incidenthanteringens faser enligt NIST och när en incident ska rapporteras</li>
   </ul>
 
   <div class="panel toc">
     <a href="#k1">1. När hotet redan har nyckel</a><br>
     <a href="#k2">2. En loggrad är ett vittnesmål</a><br>
     <a href="#k3">3. Klockan: det tysta problemet</a><br>
-    <a href="#k4">4. Korrelation, SIEM och snubbeltrådar</a><br>
-    <a href="#k5">5. Vem får komma in i nätet?</a><br>
-    <a href="#k6">6. När det har hänt: incidenthantering</a><br>
+    <a href="#k4">4. Korrelation: en signal räcker inte</a><br>
+    <a href="#k5">5. Pyramid of Pain</a><br>
+    <a href="#k6">6. SIEM: från loggar till beslut</a><br>
+    <a href="#k7">7. Snubbeltrådar: canaries</a><br>
+    <a href="#k8">8. Vem får komma in i nätet?</a><br>
+    <a href="#k9">9. När det har hänt: incidenthantering</a><br>
+    <a href="#ord">Ord från föreläsningen</a><br>
+    <a href="#fordjupning">Fördjupning (överkurs)</a><br>
     <a href="#test">Självtest</a>
   </div>
 
   <h2 id="k1">// 1. NÄR HOTET REDAN HAR NYCKEL</h2>
-  <p>Nästan allt i kursen hittills har handlat om att hålla obehöriga ute. Men vad händer när den som gör skada redan har behörighet? Det kallas <strong>insiderhot</strong>, och det finns tre sorter:</p>
-  <ul>
-    <li><strong>Illvillig</strong>: en anställd som medvetet tar med sig data eller saboterar, till exempel inför ett byte till en konkurrent.</li>
-    <li><strong>Oaktsam</strong>: en anställd som inte menar något illa men gör något riskabelt, som att lägga lösenord i en delad mapp. Det är den vanligaste sorten.</li>
-    <li><strong>Komprometterad</strong>: ett riktigt konto som en angripare har tagit över. I loggarna ser angriparen ut som en anställd.</li>
-  </ul>
+  <p>Nästan allt i kursen hittills har handlat om att hålla obehöriga ute. Men vad händer när den som gör skada redan har behörighet? Det kallas <strong>insiderhot</strong>. Kursplanen nämner uttryckligen interna överträdelser mot etablerade säkerhetsregler, och det finns tre sorter:</p>
+  <table>
+    <tr><th>Sort</th><th>Vad</th><th>Exempel</th></tr>
+    <tr><td><strong>Illvillig</strong></td><td>En anställd som medvetet tar med sig data eller saboterar</td><td>Säljaren som slutar och tar med sig kundregistret till en konkurrent</td></tr>
+    <tr><td><strong>Oaktsam</strong></td><td>En anställd som inte menar något illa men gör något riskabelt. Den vanligaste sorten.</td><td>Lösenord i en delad mapp. "Så har vi alltid gjort."</td></tr>
+    <tr><td><strong>Komprometterad</strong></td><td>Ett riktigt konto som en angripare har tagit över. I loggarna ser angriparen ut som en anställd.</td><td>En angripare med en konsults inloggning</td></tr>
+  </table>
+  <p>Alla tre finns i loggarna du arbetar med på lektionen.</p>
   <p>Insiderhot är svåra av en enkel anledning: brandväggar, behörigheter och signaturer gör precis det de ska. Trafiken är tillåten. Det som avslöjar något är när beteendet <strong>avviker från det normala</strong>: fel tid, fel mängd, fel plats, fel data. En säljare som läser säljavtal på dagtid är normal. Samma säljare som läser 250 filer i ekonomimappen klockan elva på kvällen, hemifrån, är det inte.</p>
   <p>Men kom ihåg basfrekvensen från bakgrund 8. De flesta som loggar in sent har goda skäl. En enda avvikelse är sällan ett bevis. Det är när <em>flera</em> pekar åt samma håll som det blir intressant.</p>
   <div class="myth"><div class="n">ETIK</div>
@@ -108,54 +121,155 @@
 
   <h2 id="k3">// 3. KLOCKAN: DET TYSTA PROBLEMET</h2>
   <p>Om tre vittnen till en olycka har klockor som går olika, blir det svårt att lägga ihop deras berättelser. Kom bilen före eller efter att ljuset slog om? Samma sak gäller loggar. Om en server går sex minuter efter ser det ut som att saker hände i fel ordning.</p>
-  <p>Därför ska alla enheter synka sin klocka mot samma källa med <strong>NTP</strong> (<em>network time protocol</em>). Det är en av de enklaste och mest underskattade säkerhetsåtgärderna som finns. Utan den blir varje utredning ett pussel med bitar från olika tider.</p>
+  <p>Därför ska alla enheter synka sin klocka mot samma källa med <strong>NTP</strong> (<em>network time protocol</em>, bakgrund 4). Det är en av de enklaste och mest underskattade säkerhetsåtgärderna som finns. Utan den blir varje utredning ett pussel med bitar från olika tider. I labb 2 upptäcker du att en av Nordviks servrar inte går rätt, och måste räkna om dess tider.</p>
   <p>Den andra fällan är <strong>tidszoner</strong>. Många system, till exempel molntjänster, loggar i <strong>UTC</strong>, världens gemensamma tid. Svensk tid är UTC+1 på vintern och UTC+2 på sommaren. Ett larm som säger 01:14 UTC i mars betyder alltså 02:14 i Sverige. Skriv alltid ut vilken tidszon en tidslinje gäller, och räkna om allt till samma innan du jämför.</p>
 
-  <h2 id="k4">// 4. KORRELATION, SIEM OCH SNUBBELTRÅDAR</h2>
+  <h2 id="k4">// 4. KORRELATION: EN SIGNAL RÄCKER INTE</h2>
   <p>Att lägga ihop händelser från flera källor till en sammanhängande bild kallas <strong>korrelation</strong>. Det är det en detektiv gör med vittnesmål: var för sig säger de lite, tillsammans pekar de ut någon.</p>
-  <p>Att göra det för hand, som du gör på lektionen, fungerar för tre dagars loggar. Ett företag behöver göra det hela tiden. Systemet som gör det heter <strong>SIEM</strong> (<em>security information and event management</em>). Det samlar in loggar från alla källor, gör om dem till samma format, kör korrelationsregler och larmar. En korrelationsregel kan till exempel vara: "Larma om samma användare loggar in sent, läser fler än hundra filer utanför sin avdelning <em>och</em> skickar mycket data ut, inom samma timme." Ingen av händelserna larmar ensam. Tillsammans gör de det.</p>
-  <p>Kom ihåg vad som krävs för att en SIEM ska fungera: rätt loggar, rätt tid (NTP), lagring så länge att intrång som upptäcks sent kan utredas, och framför allt <strong>någon som läser larmen</strong>.</p>
+  <p>Ett exempel från lektionen. Fyra personer loggade in sent via VPN en kväll. Det är inget konstigt. Men för en av dem säger tre källor tre saker:</p>
+  <table>
+    <tr><th>Källa</th><th>Ser</th><th>Ensam</th></tr>
+    <tr><td>VPN</td><td>Inloggning 22:47</td><td>Förklarligt: övertid</td></tr>
+    <tr><td>Filserver</td><td>250 filer lästa i Ekonomi</td><td>Förklarligt: ett projekt</td></tr>
+    <tr><td>Brandvägg</td><td>440 MB uppladdat till internet</td><td>Förklarligt: en stor bilaga</td></tr>
+  </table>
+  <p>Var för sig är de förklarliga. Tillsammans, från samma person under samma timme, är bilden tydlig. Det är kopplingen till basfrekvensen i bakgrund 8: genom att kräva flera tecken samtidigt sjunker falsklarmen kraftigt.</p>
 
-  <h3>Snubbeltrådar: canaries</h3>
-  <p>Det finns ett elegant sätt att slippa basfrekvensproblemet. Lägg ut något som <em>ingen</em> har anledning att röra, och larma när någon gör det. En sådan snubbeltråd kallas <strong>canary</strong> eller <strong>honeytoken</strong>, efter gruvarbetarnas kanariefåglar som varnade för gas. Det kan vara ett dokument som heter <code>Lonelista_2027_FINAL.docx</code> i en mapp som alla kan läsa, ett AD-konto som aldrig används, eller falska inloggningsuppgifter i en gammal konfigurationsfil.</p>
-  <p>Eftersom ingen behörig har skäl att röra den är nästan varje larm värt att undersöka. En canary säger att något har hänt, men inte vem. Det svaret får du i loggarna.</p>
+  <h2 id="k5">// 5. PYRAMID OF PAIN</h2>
+  <p>Vad ska man leta efter? Säkerhetsforskaren David Bianco ritade 2013 en pyramid som har blivit ett av de mest använda verktygen för att tänka kring det, <strong>Pyramid of Pain</strong>. Den sorterar spår efter hur ont det gör för angriparen att byta ut dem när försvararen har upptäckt dem:</p>
+<pre>  TTP:er (beteende)              svårt att ändra ↑
+  Verktyg
+  Spår i nät och på datorer
+  Domännamn
+  IP-adresser
+  Hashar                         lätt att ändra ↓</pre>
+  <p>Längst ned ligger <strong>IOC</strong>:er (<em>indicators of compromise</em>, bakgrund 10) som hashar och IP-adresser. Lektion 10 visade att en hash byts genom att ändra en enda byte, och en ny IP-adress kostar nästan ingenting. Längst upp ligger <strong>TTP</strong>:er (<em>tactics, techniques and procedures</em>): <em>hur</em> angriparen arbetar. Till exempel att hen alltid tar sig in med lösenordssprejning mot VPN, packar data med 7-Zip och laddar upp till en fildelningstjänst. Att ändra sitt arbetssätt är dyrt och tar tid.</p>
+  <p>Ju högre upp i pyramiden försvararen kan upptäcka, desto mer ont gör det för angriparen. Det är också därför MITRE ATT&amp;CK (bakgrund 1) beskriver tekniker och inte hashar.</p>
+
+  <h2 id="k6">// 6. SIEM: FRÅN LOGGAR TILL BESLUT</h2>
+  <p>Att korrelera för hand, som du gör på lektionen, fungerar för tre dagars loggar. Ett företag behöver göra det hela tiden. Systemet som gör det heter <strong>SIEM</strong> (<em>security information and event management</em>, bakgrund 1). Arbetet sker i fem steg:</p>
+  <table>
+    <tr><th>Steg</th><th>Vad</th></tr>
+    <tr><td>Källor</td><td>fw01, dc01, fil01, EDR och allt annat som loggar</td></tr>
+    <tr><td>Samla</td><td>Via <strong>syslog</strong> (bakgrund 4), <strong>WEF</strong> (<em>Windows Event Forwarding</em>, Windows inbyggda sätt att skicka händelser till en central server) eller en <strong>agent</strong>, ett litet program på varje dator</td></tr>
+    <tr><td>Normalisera</td><td>Gör om allt till samma fält. Brandväggen skriver <code>srcip</code>, Windows <code>IpAddress</code>. SIEM:en kallar båda "källadress".</td></tr>
+    <tr><td>Korrelera</td><td>Regler över flera källor</td></tr>
+    <tr><td>Larma</td><td>Till någon som läser</td></tr>
+  </table>
+  <p>En korrelationsregel kan till exempel vara: "Larma om samma användare loggar in sent, läser fler än hundra filer utanför sin avdelning <em>och</em> skickar mycket data ut, inom samma timme." Ingen av händelserna larmar ensam. Tillsammans gör de det.</p>
+  <p>Vanliga verktyg är <strong>Wazuh</strong> och <strong>Elastic</strong> (öppen källkod) samt <strong>Microsoft Sentinel</strong> och <strong>Splunk</strong> (kommersiella). <strong>Security Onion</strong> är en färdig samling som paketerar Zeek, Suricata och Elastic, och du kommer troligen att möta den i cyber range-övningen.</p>
+  <p>Tre krav måste vara uppfyllda för att en SIEM ska fungera:</p>
+  <ul>
+    <li><strong>Rätt tid</strong>: alla enheter synkar mot samma källa (NTP). Annars blir det ingen tidslinje.</li>
+    <li><strong>Lång lagring</strong>: månader, inte dagar, eftersom intrång ofta upptäcks sent. Och loggarna ska vara skyddade mot radering, för det första en skicklig angripare gör är att sopa igen spåren.</li>
+    <li><strong>Någon som läser</strong>: ett larm som ingen läser är bara en logg.</li>
+  </ul>
+
+  <h2 id="k7">// 7. SNUBBELTRÅDAR: CANARIES</h2>
+  <p>Det finns ett elegant sätt att slippa basfrekvensproblemet. Lägg ut något som <em>ingen</em> har anledning att röra, och larma när någon gör det. En sådan snubbeltråd kallas <strong>canary</strong> eller <strong>honeytoken</strong>, efter gruvarbetarnas kanariefåglar som varnade för gas (bakgrund 10).</p>
+  <table>
+    <tr><th>Canary</th><th>Larmar när</th></tr>
+    <tr><td>Word-dokument med lockande namn, till exempel <code>Lonelista_2027_FINAL.docx</code> i en mapp som alla kan läsa</td><td>någon öppnar det</td></tr>
+    <tr><td>Falska nycklar eller inloggningsuppgifter i en gammal konfigurationsfil</td><td>någon använder dem</td></tr>
+    <tr><td>Unikt DNS-namn</td><td>någon slår upp det</td></tr>
+    <tr><td>AD-konto som aldrig används</td><td>någon försöker logga in</td></tr>
+  </table>
+  <p>Eftersom ingen behörig har skäl att röra den ger en canary nästan inga falsklarm. Varje larm är värt att undersöka. Tjänsten <strong>canarytokens.org</strong> är gratis, och du skapar egna canaries där i slutet av labb 1.</p>
+  <p>En canary säger att något har hänt, men inte vem. Det svaret får du i loggarna, och det är precis vad labb 2 handlar om.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     En canary larmar klockan två på natten. Larmet hamnar i IT-avdelningens gemensamma inkorg. Vad är problemet, och vad borde ha bestämts i förväg?
-    <details><summary>VISA ETT SVAR</summary>Ingen läser inkorgen förrän på morgonen. Larmet fungerade, men ingen agerade. Det borde ha bestämts vem som får larmet, hur (telefon, inte bara mejl), och vad den personen ska göra. Det är precis vad första fasen i kapitel 6, förberedelse, handlar om.</details>
+    <details><summary>VISA ETT SVAR</summary>Ingen läser inkorgen förrän på morgonen. Larmet fungerade, men ingen agerade. Det borde ha bestämts vem som får larmet, hur (telefon, inte bara mejl), och vad den personen ska göra. Det är precis vad första fasen i kapitel 9, förberedelse, handlar om.</details>
   </div>
 
-  <h2 id="k5">// 5. VEM FÅR KOMMA IN I NÄTET?</h2>
-  <p>Hos Nordvik hamnar den som kopplar in en dator i ett nätverksuttag, eller den som har Wi-Fi-nyckeln från lappen i fikarummet, direkt i nätet. Ingen frågar vem det är. <strong>NAC</strong> (<em>network access control</em>) ändrar på det.</p>
+  <h2 id="k8">// 8. VEM FÅR KOMMA IN I NÄTET?</h2>
+  <p>Hos Nordvik hamnar den som kopplar in en dator i ett nätverksuttag, eller den som har Wi-Fi-nyckeln från lappen i fikarummet, direkt i nätet. Den som går med i gästnätet hamnar till och med i kontorsnätet, eftersom det är bryggat. Ingen frågar vem det är. <strong>NAC</strong> (<em>network access control</em>) ändrar på det.</p>
   <p>Tänk dig en fest med vakt i dörren. Gästen visar legitimation, vakten ringer värden och frågar om personen står på listan, och först när värden säger ja öppnas dörren, kanske bara till ett visst rum. Standarden för det heter <strong>802.1X</strong>, och rollerna heter så här:</p>
-<pre>  datorn (supplicant)  ──►  switchen eller Wi-Fi (authenticator)  ──►  server (authentication server)
-     "Här är mitt leg."        "Vänta, jag kollar."                     "Ja, släpp in i VLAN 10."</pre>
-  <p>Servern pratar oftast <strong>RADIUS</strong> och är kopplad till företagets användarkatalog, precis som i AAA i bakgrund 4. Porten öppnas först när servern säger ja. Starkast är om datorn bevisar sin identitet med ett <strong>certifikat</strong> (EAP-TLS). I Wi-Fi heter samma sak <strong>WPA2/WPA3-Enterprise</strong>, och den ersätter den delade nyckeln på lappen med personliga inloggningar.</p>
-  <p>Skrivare, kameror och handskannrar klarar ofta inte 802.1X. De släpps in på sin MAC-adress, <strong>MAB</strong>. Det är svagt, eftersom en MAC-adress kan förfalskas (bakgrund 3), så sådana enheter läggs i ett eget, begränsat VLAN.</p>
+<pre>  datorn (supplicant)  ──►  switch eller AP (authenticator)  ──►  server (authentication server)
+     "Här är mitt leg."        "Vänta, jag kollar."                "Ja, släpp in i VLAN 10."</pre>
+  <p><strong>AP</strong> står för <em>access point</em>, den trådlösa basstationen. Servern pratar oftast <strong>RADIUS</strong> och är kopplad till företagets användarkatalog, precis som i AAA i bakgrund 4. I en Windows-miljö är det ofta <strong>NPS</strong> (<em>Network Policy Server</em>) på en server som frågar AD. Porten öppnas först när servern säger ja, och servern kan samtidigt bestämma vilket VLAN datorn hamnar i.</p>
+  <p>Själva legitimationen skickas med <strong>EAP</strong> (<em>Extensible Authentication Protocol</em>), som finns i flera varianter. Starkast är <strong>EAP-TLS</strong>, där datorn bevisar sin identitet med ett <strong>certifikat</strong> (bakgrund 6). I <strong>Wi-Fi</strong> heter samma sak <strong>WPA2/WPA3-Enterprise</strong>, och den ersätter den delade nyckeln på lappen med personliga inloggningar. En anställd som slutar spärras i AD, och kommer då inte längre in i nätet.</p>
+  <p>Skrivare, kameror och handskannrar klarar ofta inte 802.1X. De släpps in på sin MAC-adress, <strong>MAB</strong> (<em>MAC authentication bypass</em>). Det är svagt, eftersom en MAC-adress kan förfalskas (bakgrund 3), så sådana enheter läggs i ett eget, begränsat VLAN.</p>
 
-  <h2 id="k6">// 6. NÄR DET HAR HÄNT: INCIDENTHANTERING</h2>
-  <p>En räddningstjänst börjar inte planera när det brinner. Den har övat, vet vem som gör vad och har utrustningen klar. När larmet går följer den en känd ordning. <strong>Incidenthantering</strong> är samma sak för IT, och den vanligaste modellen kommer från amerikanska NIST:</p>
+  <h2 id="k9">// 9. NÄR DET HAR HÄNT: INCIDENTHANTERING</h2>
+  <p>En räddningstjänst börjar inte planera när det brinner. Den har övat, vet vem som gör vad och har utrustningen klar. När larmet går följer den en känd ordning. <strong>Incidenthantering</strong> är samma sak för IT. Den vanligaste modellen kommer från amerikanska <strong>NIST</strong> (bakgrund 6), i dokumentet <strong>SP 800-61</strong>:</p>
   <table>
     <tr><th>Fas</th><th>Räddningstjänsten</th><th>IT</th></tr>
     <tr><td>1. Förberedelse</td><td>Övning, utrustning, larmkedja</td><td>Plan, roller, kontaktlista, loggning, övningar</td></tr>
-    <tr><td>2. Upptäckt och analys</td><td>Larmet går. Vad brinner, och hur mycket?</td><td>Larm, bedömning, omfattning, tidslinje</td></tr>
-    <tr><td>3. Begränsning, utrotning, återställning</td><td>Hindra spridning, släck, sanera</td><td>Isolera, stäng vägen in, ta bort angriparen, återställ</td></tr>
+    <tr><td>2. Upptäckt och analys</td><td>Larmet går. Vad brinner, och hur mycket?</td><td>Larm, bedömning (<em>triage</em>), omfattning, tidslinje</td></tr>
+    <tr><td>3. Begränsning, utrotning, återställning</td><td>Hindra spridning, släck, sanera</td><td>Stoppa, säkra bevis, ta bort angriparen, återställ</td></tr>
     <tr><td>4. Efterarbete</td><td>Vad lärde vi oss?</td><td>Orsak, åtgärder, ägare, uppdaterad plan</td></tr>
   </table>
-  <p>Några regler som skiljer en bra incidenthantering från en dålig:</p>
+  <p>Den senaste versionen av dokumentet, Rev. 3, ordnar arbetet efter NIST:s ramverk <strong>CSF 2.0</strong> (<em>Cybersecurity Framework</em>), med funktionerna styra, identifiera, skydda, upptäcka, hantera och återställa. Men de fyra faserna ovan används fortfarande överallt, och det är dem du arbetar med.</p>
+  <p><strong>Triage</strong> är ett ord från sjukvården: att snabbt sortera vad som är allvarligast och ska tas först. Några regler som skiljer en bra incidenthantering från en dålig:</p>
   <ul>
     <li><strong>Säkra bevis innan du städar.</strong> Datorns minne och vissa loggar försvinner om den startas om. Isolera hellre än att stänga av.</li>
     <li><strong>Begränsa med verksamheten i tankarna.</strong> En server som lagret behöver kan kanske inte stängas av. Då får man begränsa vad den når i stället.</li>
-    <li><strong>Rapportera i tid.</strong> En personuppgiftsincident ska anmälas till <strong>IMY</strong> inom 72 timmar från att man fick kännedom om den (GDPR). Verksamheter som omfattas av NIS2 (i Sverige cybersäkerhetslagen) har ännu kortare tid för en första varning.</li>
+    <li><strong>Rapportera i tid.</strong></li>
   </ul>
-  <p>På lektionen ser du en typisk väg in: <strong>lösenordssprejning</strong>. I stället för att gissa tusen lösenord mot ett konto, vilket får kontot att spärras, gissar angriparen ett eller två vanliga lösenord mot väldigt många konton. Inget konto når gränsen för spärr, men bland hundra konton är det ofta någon som har <code>Vinter2027!</code>. I loggarna syns det som många olika konton som misslyckas, ett försök var, från samma källa.</p>
+  <table>
+    <tr><th>Till</th><th>När</th><th>Gäller</th></tr>
+    <tr><td><strong>IMY</strong> (Integritetsskyddsmyndigheten)</td><td>Inom 72 timmar från att man fick kännedom</td><td>Personuppgiftsincidenter, enligt GDPR</td></tr>
+    <tr><td>Tillsynsmyndighet enligt <strong>NIS2</strong></td><td>Första varning inom 24 timmar</td><td>Verksamheter som omfattas av NIS2, i Sverige genom cybersäkerhetslagen</td></tr>
+  </table>
+  <p>På lektionen ser du en typisk väg in: <strong>lösenordssprejning</strong>. I stället för att gissa tusen lösenord mot ett konto, vilket får kontot att spärras, gissar angriparen ett eller två vanliga lösenord mot väldigt många konton. Inget konto når gränsen för spärr, men bland hundra konton är det ofta någon som har <code>Vinter2027!</code>. I loggarna syns det som många olika konton som misslyckas (4625), ett försök var, från samma källa, och sedan en lyckad inloggning (4624).</p>
+  <p>Lektionen avslutas med en <strong>bordsövning</strong> (<em>tabletop exercise</em>): en grupp går igenom ett påhittat scenario runt ett bord och diskuterar vem som gör vad, utan att röra några system. Det är det billigaste sättet att testa en incidentplan.</p>
 
   <div class="think"><div class="n">TÄNK EFTER</div>
     Varför kallas förberedelsefasen ofta den viktigaste, fast inget har hänt än?
     <details><summary>VISA ETT SVAR</summary>För att allt i de andra faserna beror på den. Utan loggning finns inget att analysera. Utan NTP går tidslinjen inte att lita på. Utan en kontaktlista vet ingen vem som ska ringas klockan två på natten. Utan en plan fattas viktiga beslut i panik. Det mesta som går fel i en incident gick egentligen fel långt innan.</details>
   </div>
 
-  <h2 id="test">// SJÄLVTEST · 5 MIN</h2>
+  <h2 id="ord">// ORD FRÅN FÖRELÄSNINGEN</h2>
+  <p>Orden som föreläsningen använder, i bokstavsordning. RADIUS och AAA förklaras i bakgrund 4, MAC-förfalskning i bakgrund 3, IOC i bakgrund 10.</p>
+  <table class="ord">
+    <tr><th>Ord</th><th>Betyder</th></tr>
+    <tr><td>802.1X</td><td>Standard för att kontrollera vem som släpps in i nätet via switch eller Wi-Fi.</td></tr>
+    <tr><td>agent</td><td>Litet program på en dator som skickar loggar till SIEM:en.</td></tr>
+    <tr><td>AP</td><td><em>Access point</em>. Trådlös basstation.</td></tr>
+    <tr><td>authenticator</td><td>Switchen eller AP:n som släpper in eller stoppar i 802.1X.</td></tr>
+    <tr><td>bordsövning</td><td>Genomgång av ett påhittat scenario runt ett bord.</td></tr>
+    <tr><td>canary</td><td>Snubbeltråd som larmar när någon rör den. Kallas också honeytoken.</td></tr>
+    <tr><td>CSF 2.0</td><td>NIST:s <em>Cybersecurity Framework</em>, version 2.0.</td></tr>
+    <tr><td>EAP-TLS</td><td>Inloggning i 802.1X med certifikat. Starkast.</td></tr>
+    <tr><td>händelse-ID</td><td>Nummer för en typ av händelse i Windows logg, till exempel 4624.</td></tr>
+    <tr><td>IMY</td><td>Integritetsskyddsmyndigheten. Tar emot anmälningar om personuppgiftsincidenter.</td></tr>
+    <tr><td>insiderhot</td><td>Hot från någon som redan har behörighet: illvillig, oaktsam eller komprometterad.</td></tr>
+    <tr><td>korrelation</td><td>Att lägga ihop händelser från flera källor till en bild.</td></tr>
+    <tr><td>lösenordssprejning</td><td>Få vanliga lösenord provas mot många konton.</td></tr>
+    <tr><td>MAB</td><td><em>MAC authentication bypass</em>. Insläpp på MAC-adress för enheter utan 802.1X.</td></tr>
+    <tr><td>NAC</td><td><em>Network access control</em>. Kontroll av vem som släpps in i nätet.</td></tr>
+    <tr><td>NIS2</td><td>EU-direktiv om cybersäkerhet. I Sverige genomfört i cybersäkerhetslagen.</td></tr>
+    <tr><td>NIST SP 800-61</td><td>NIST:s vägledning för incidenthantering.</td></tr>
+    <tr><td>normalisera</td><td>Göra om loggar från olika källor till samma fält.</td></tr>
+    <tr><td>NPS</td><td><em>Network Policy Server</em>. Microsofts RADIUS-server.</td></tr>
+    <tr><td>NTP</td><td><em>Network time protocol</em>. Synkar klockor.</td></tr>
+    <tr><td>Pyramid of Pain</td><td>Modell som sorterar spår efter hur svåra de är för angriparen att byta.</td></tr>
+    <tr><td>Security Onion</td><td>Färdig samling med Zeek, Suricata och Elastic.</td></tr>
+    <tr><td>SIEM</td><td><em>Security information and event management</em>. Samlar, normaliserar och korrelerar loggar.</td></tr>
+    <tr><td>supplicant</td><td>Datorn som vill in i nätet i 802.1X.</td></tr>
+    <tr><td>syslog</td><td>Standard för att skicka loggar över nätet.</td></tr>
+    <tr><td>triage</td><td>Snabb sortering av vad som är allvarligast.</td></tr>
+    <tr><td>TTP</td><td><em>Tactics, techniques and procedures</em>. Hur angriparen arbetar.</td></tr>
+    <tr><td>UTC</td><td>Världens gemensamma tid. Svensk tid är UTC+1 (vinter) eller UTC+2 (sommar).</td></tr>
+    <tr><td>Wazuh</td><td>SIEM och HIDS med öppen källkod.</td></tr>
+    <tr><td>WEF</td><td><em>Windows Event Forwarding</em>. Skickar Windows-händelser till en central server.</td></tr>
+    <tr><td>WPA2/3-Enterprise</td><td>802.1X i Wi-Fi. Personliga inloggningar i stället för delad nyckel.</td></tr>
+  </table>
+
+  <h2 id="fordjupning">// FÖRDJUPNING <span class="tag ok">ÖVERKURS</span></h2>
+  <p>Frivilligt, för den som vill förstå lite mer.</p>
+
+  <h3>UEBA: att räkna ut det normala</h3>
+  <p>Kapitel 1 sa att insiderhot syns som avvikelser från det normala. Men vad är normalt för sextio anställda? <em>UEBA</em> (<em>user and entity behavior analytics</em>) är funktioner i moderna SIEM-system som lär sig varje användares och servers vanliga mönster: vilka tider, vilka servrar, hur mycket data. Sedan larmar de på avvikelser. Det är anomalidetektion från bakgrund 8, men per person. Samma problem gäller: det normala förändras, och allt ovanligt är inte farligt.</p>
+
+  <h3>Bevis som håller</h3>
+  <p>Om en incident kan sluta i domstol, eller i en arbetsrättslig tvist, måste bevisen kunna visas vara oförändrade. Därför räknar man fram en hash (bakgrund 6) på varje fil man säkrar, och dokumenterar vem som har haft den, när och var. Det kallas <em>chain of custody</em>, beviskedja. Man arbetar alltid på en kopia, aldrig på originalet.</p>
+
+  <h3>Ordningen när bevis försvinner</h3>
+  <p>Allt försvinner inte lika fort. Det som är mest flyktigt ska säkras först: först datorns minne och pågående nätverksanslutningar, sedan tillfälliga filer, sedan disken, och sist loggar som redan är skickade till en central server. Principen kallas <em>order of volatility</em>. Det är skälet till regeln i kapitel 9: isolera från nätet hellre än att stänga av.</p>
+
+  <h2 id="test">// SJÄLVTEST · 10 MIN</h2>
   <div class="panel">
     <p>1. Ge ett exempel på en oaktsam insider.</p>
     <details><summary>VISA SVAR</summary>Till exempel en IT-tekniker som lägger en fil med lösenord i en mapp som alla kan läsa.</details>
@@ -167,6 +281,16 @@
     <details><summary>VISA SVAR</summary>Ingen behörig har anledning att röra den, så nästan varje träff är misstänkt.</details>
     <p>5. Vilka är incidenthanteringens fyra faser?</p>
     <details><summary>VISA SVAR</summary>Förberedelse; upptäckt och analys; begränsning, utrotning och återställning; efterarbete.</details>
+    <p>6. Varför är det bättre att upptäcka en angripares TTP:er än hens IP-adresser?</p>
+    <details><summary>VISA SVAR</summary>IP-adresser och hashar är billiga att byta. TTP:er, alltså hur angriparen arbetar, är dyra och tidskrävande att ändra. Det gör mer ont för angriparen (Pyramid of Pain).</details>
+    <p>7. Vad betyder det att en SIEM normaliserar loggar?</p>
+    <details><summary>VISA SVAR</summary>Att den gör om loggar från olika källor till samma fält, så att till exempel källadressen heter likadant oavsett om den kommer från brandväggen eller Windows. Annars går de inte att korrelera.</details>
+    <p>8. Vilka tre roller finns i 802.1X?</p>
+    <details><summary>VISA SVAR</summary>Supplicant (datorn), authenticator (switchen eller AP:n) och authentication server (RADIUS, till exempel NPS).</details>
+    <p>9. Varför räcker inte MAB som skydd för en skrivare?</p>
+    <details><summary>VISA SVAR</summary>MAC-adressen kan förfalskas. Därför läggs sådana enheter i ett eget, begränsat VLAN.</details>
+    <p>10. Hur syns lösenordssprejning i Windows loggar?</p>
+    <details><summary>VISA SVAR</summary>Många misslyckade inloggningar (4625) mot många olika konton, ett eller ett par försök per konto, från samma källa. Ibland följt av en lyckad inloggning (4624).</details>
   </div>
 
   <h2>// VILL DU VETA MER?</h2>
@@ -175,16 +299,22 @@
     <li><a href="https://www.imy.se/verksamhet/dataskydd/det-har-galler-enligt-gdpr/personuppgiftsincidenter/" target="_blank" rel="noopener">IMY om personuppgiftsincidenter</a>: vad som räknas som en incident och när den ska anmälas.</li>
   </ul>
 
+  <h2>// INFÖR LEKTIONEN</h2>
+  <div class="panel">
+    <p><strong>Vad var svårast?</strong> Skriv ner en eller två saker i texten som du inte riktigt förstod, eller som du vill veta mer om. Ta med dem till lektionen. Genomgången går djupare i det som många tyckte var svårt.</p>
+  </div>
+
   <h2>// KLAR?</h2>
   <div class="panel check" data-check="b11">
     <label><input type="checkbox"> Jag har läst alla kapitel och svarat på TÄNK EFTER-frågorna</label>
+    <label><input type="checkbox"> Jag kan förklara orden i ORD FRÅN FÖRELÄSNINGEN</label>
     <label><input type="checkbox"> Jag har gjort självtestet</label>
-    <label><input type="checkbox"> Jag har skrivit ner minst en sak som jag vill fråga om på lektionen</label>
+    <label><input type="checkbox"> Jag har skrivit ner vad som var svårast, att ta med till lektionen</label>
   </div>
 
-  <a class="next" href="lektion11.html">LEKTION 11 → Interna hot, loggning & incidenter</a>
+  <a class="next" href="lektion11.html">LEKTION 11 → Interna hot, loggning &amp; incidenter</a>
 
-  <footer>BAALSTORM LABS // Background 11 · Insiders · Logs · Correlation · NAC · Incident response</footer>
+  <footer>BAALSTORM LABS // Background 11 · Insiders · Logs · Correlation · SIEM · NAC · Incident response</footer>
 </main>
 <script>
 document.querySelectorAll("[data-check]").forEach(box => {
