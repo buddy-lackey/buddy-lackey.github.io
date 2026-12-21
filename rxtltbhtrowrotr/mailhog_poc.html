@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MailHog Token Interceptor — PoC</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#c0c0c0;font-family:'Courier New',monospace;padding:20px}
+h1{color:#ff6600;font-size:22px;margin-bottom:4px}
+.subtitle{color:#888;font-size:13px;margin-bottom:20px}
+.panel{background:#111;border:1px solid #333;border-radius:6px;padding:16px;margin-bottom:16px}
+.panel-title{color:#ff6600;font-size:14px;font-weight:bold;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.status{padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:12px}
+.status.polling{background:#1a1a00;border:1px solid #555500;color:#cccc00}
+.status.found{background:#001a00;border:1px solid #005500;color:#00cc00}
+.status.idle{background:#111;border:1px solid #333;color:#888}
+.log{background:#0a0a0a;border:1px solid #222;padding:12px;font-size:12px;line-height:1.8;max-height:500px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+.log .ts{color:#666}
+.log .ok{color:#00cc00}
+.log .info{color:#6699cc}
+.log .warn{color:#cccc00}
+.log .data{color:#cc99ff}
+.btn{background:#ff6600;color:#fff;border:none;padding:10px 20px;font-family:'Courier New',monospace;font-size:13px;cursor:pointer;border-radius:4px;margin-right:8px}
+.btn:hover{background:#ff8833}
+.btn.stop{background:#cc0000}
+.btn.stop:hover{background:#ff3333}
+.controls{margin-bottom:16px}
+.desc{background:#1a1000;border:1px solid #332200;border-radius:4px;padding:12px;margin-bottom:16px;font-size:12px;color:#cc9966;line-height:1.6}
+.victim{background:#0a0a1a;border:1px solid #223;border-radius:4px;padding:12px;margin-bottom:16px}
+.victim summary{color:#6699cc;cursor:pointer;font-size:13px}
+.victim .steps{padding:10px 0 0 18px;font-size:12px;line-height:2;color:#99aacc}
+.victim .steps b{color:#ff6600}
+</style>
+</head>
+<body>
+
+<h1>Attacker Listener</h1>
+<p class="subtitle">Keep this page open. When the victim requests a password reset, the token will appear below.</p>
+
+<div class="desc">
+<strong>Target:</strong> mail.pt.2c8.com (MailHog — unauthenticated)<br>
+<strong>Vulnerability:</strong> The test mail server exposes all captured emails via a public API without authentication.
+Any password-reset link, invitation, or verification code the platform sends can be read by an attacker in real time.
+</div>
+
+<details class="victim">
+<summary>How to reproduce (click to expand)</summary>
+<div class="steps">
+<b>1.</b> Attacker opens this page and clicks <b>Start Listening</b><br>
+<b>2.</b> Victim goes to <b>portal.pt.2c8.com</b> and clicks "Forgot password"<br>
+<b>3.</b> Victim enters their email address and submits<br>
+<b>4.</b> The password-reset email appears here within seconds<br>
